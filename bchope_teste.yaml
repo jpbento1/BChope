@@ -1,12 +1,8 @@
 # ==============================================================================
-# BChope@ - TESTE
+# BChope@ - Entrada de TESTE (bchope_teste.yaml)
 # ==============================================================================
 
 substitutions: !include parameters_teste.yaml
-
-esphome:
-  name: bchope
-  friendly_name: "BChope Lava-Chopeira (TESTE)"
 
 packages:
   core: !include bchope_core.yaml
