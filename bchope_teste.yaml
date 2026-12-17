@@ -8,5 +8,5 @@ esphome:
   name: bchope
   friendly_name: "BChope Lava-Chopeira (TESTE)"
 
-  packages:
-    core: !include bchope_core.yaml
+packages:
+  core: !include bchope_core.yaml
