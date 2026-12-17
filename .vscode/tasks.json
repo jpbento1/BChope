@@ -6,17 +6,18 @@
       "dependsOrder": "parallel",
       "dependsOn": [
         "builder",
-        "ngrok"
+        "ngrok",
+        "abrir_paginas"
       ],
       "runOptions": {
         "runOn": "folderOpen"
       },
       "problemMatcher": []
-    }
-   ,{
+    },
+    {
       "label": "ngrok",
       "type": "shell",
-      "command": "ngrok http http://192.168.31.86:80 --traffic-policy-file \"${workspaceFolder}/ngrok_policy.yaml\"",
+      "command": "ngrok http http://192.168.31.86:80 --traffic-policy-file \"${workspaceFolder}/.vscode/ngrok_policy.yaml\"",
       "isBackground": true,
       "problemMatcher": [],
       "presentation": {
@@ -24,8 +25,8 @@
         "panel": "dedicated",
         "clear": true
       }
-    }
-   ,{
+    },
+    {
       "label": "builder",
       "type": "shell",
       "command": "esphome-device-builder \"${workspaceFolder}\"",
@@ -35,6 +36,18 @@
         "reveal": "always",
         "panel": "dedicated",
         "clear": true
+      }
+    },
+    {
+      "label": "abrir_paginas",
+      "type": "shell",
+      "isBackground": true,
+      "command": "powershell -NoProfile -Command \"Start-Sleep -Seconds 6; Start-Process 'http://localhost:6052'; Start-Process 'http://192.168.31.86'; try { $u = (Invoke-RestMethod 'http://127.0.0.1:4040/api/tunnels').tunnels[0].public_url; if ($u) { Start-Process $u } } catch {}; exit\"",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent",
+        "panel": "shared",
+        "close": true
       }
     }
   ]
