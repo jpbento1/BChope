@@ -1,43 +1,26 @@
-// BChope@ - Ajuste visual + título do grupo "Testes & Utilidades" recolhível/expansível (ESPHome Web Server v3)
+// BChope@ - Todos os grupos recolhíveis/expansíveis + alinhamento/indentação (ESPHome Web Server v3)
 (function() {
-  let testesOpen = false;
-
-  const GROUP_TITLE = 'Testes & Utilidades';
-  const NEXT_GROUP_TITLE = '1. Status e Telemetria';
-
-  const TEST_ENTITY_EXACT = new Set([
-    'Bomba',
-    'Resistência',
-    'Compressor',
-    'Válvula Torneira',
-    'Válvula Bomba ( Balde x Tanque )',
-    'Válvula Retorno ( Descarte x Tanque )',
-    'Válvula Dispenser',
-    'Válvula Ar ( Torneira x Balde )',
-    'Misturador',
-    'Esvaziar Tanque',
-    'Esvaziar Tanque & Serpentina',
-    'Encher Tanque',
-    'Circulação de Água no Tanque',
-    'Circulação de Água no Dispenser'
-  ]);
-
-  const OTHER_GROUP_MARKERS = [
-    '1. Status e Telemetria',
-    '2. Sensores e Optoacoplador',
-    '3. Ciclo',
-    '4. Comandos de Ciclos',
-    '5. Params (Flash)',
-    '6. Params (Flash)',
-    '7. Params (Flash)',
-    '8. Params (Flash)',
-    '9. Params (Flash)',
-    '10. Params (Flash)',
-    'OTA Update',
-    'Debug Log'
+  const GROUP_LIST = [
+    'Testes',
+    'Utilidades',
+    '1. Status & Telemetria',
+    '2. Sensores & Estados',
+    '3. Ciclos',
+    '4. Params ( Flash )',
+    '5. Params ( Flash ): Válvulas e Hidráulica',
+    '6. Params ( Flash ): Limpeza e Enxágue',
+    '7. Params ( Flash ): Térmicos',
+    '8. Params ( Flash ): Pneumáticos ( Secagem )',
+    '9. Params ( Flash ): Segurança'
   ];
 
-  function getCleanTitleText(node) {
+  // Todos iniciam expandidos (true), exceto Testes e Utilidades (false)
+  const groupOpen = {};
+  GROUP_LIST.forEach(g => {
+    groupOpen[g] = (g !== 'Testes' && g !== 'Utilidades');
+  });
+
+  function cleanText(node) {
     if (!node) return '';
     return (node.textContent || '')
       .replace(/[▾▴]/g, '')
@@ -45,164 +28,84 @@
       .trim();
   }
 
-  function getRowEntityName(row) {
-    const cells = Array.from(row.children || []);
-    for (const cell of cells) {
-      const t = (cell.textContent || '').replace(/\s+/g, ' ').trim();
-      if (t && t !== 'ON' && t !== 'OFF' && t !== 'PRESS') {
-        return t;
-      }
-    }
-    return (row.textContent || '').replace(/\s+/g, ' ').trim();
-  }
-
-  function containsOtherGroup(node) {
-    if (!node) return false;
-    const t = node.textContent || '';
-    return OTHER_GROUP_MARKERS.some(m => t.includes(m));
-  }
-
-  function isChildOf(node, ancestor) {
-    let cur = node;
-    while (cur && cur !== ancestor) {
-      cur = cur.parentNode;
-    }
-    return cur === ancestor;
-  }
-
-  function updateCaret(titleEl) {
-    let caret = titleEl.querySelector('.bchope-testes-caret');
+  function updateCaret(titleEl, isOpen) {
+    let caret = titleEl.querySelector('.bchope-caret');
     if (!caret) {
       caret = document.createElement('span');
-      caret.className = 'bchope-testes-caret';
+      caret.className = 'bchope-caret';
       caret.style.setProperty('margin-left', '8px', 'important');
       caret.style.setProperty('font-size', '0.9em', 'important');
       caret.style.setProperty('opacity', '0.85', 'important');
       titleEl.appendChild(caret);
     }
-    const arrow = testesOpen ? '▴' : '▾';
-    if (caret.textContent !== arrow) {
-      caret.textContent = arrow;
-    }
+    const arrow = isOpen ? '▴' : '▾';
+    if (caret.textContent !== arrow) caret.textContent = arrow;
   }
 
-  function bindTitleClick(targetEl) {
-    if (!targetEl || targetEl.nodeType !== 1) return;
-    targetEl.style.setProperty('cursor', 'pointer', 'important');
-    targetEl.style.setProperty('user-select', 'none', 'important');
-    targetEl.style.setProperty('pointer-events', 'auto', 'important');
-
-    if (!targetEl.dataset.bchopeTitleBound) {
-      targetEl.dataset.bchopeTitleBound = '1';
-      targetEl.setAttribute('role', 'button');
-      targetEl.setAttribute('tabindex', '0');
-      targetEl.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        testesOpen = !testesOpen;
-        applyAll();
-      });
-      targetEl.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          e.stopPropagation();
-          testesOpen = !testesOpen;
-          applyAll();
-        }
-      });
-    }
-  }
-
-  function collectRowsInRoot(root, out) {
-    if (!root) return;
-    const rows = root.querySelectorAll('tr, .entity-row');
-    rows.forEach(r => out.push(r));
-    root.querySelectorAll('*').forEach(el => {
-      if (el.shadowRoot) collectRowsInRoot(el.shadowRoot, out);
+  function bindClick(el, groupName) {
+    if (!el || el.nodeType !== 1) return;
+    el.style.setProperty('cursor', 'pointer', 'important');
+    el.style.setProperty('user-select', 'none', 'important');
+    el.style.setProperty('pointer-events', 'auto', 'important');
+    if (el.dataset.bchopeGroupBound === groupName) return;
+    el.dataset.bchopeGroupBound = groupName;
+    el.setAttribute('role', 'button');
+    el.setAttribute('tabindex', '0');
+    const toggle = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      groupOpen[groupName] = !groupOpen[groupName];
+      applyAll();
+    };
+    el.addEventListener('click', toggle);
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') toggle(e);
     });
   }
 
-  function setupTitleInRoot(root, allRows) {
-    if (!root) return false;
-    let found = false;
-
-    const all = Array.from(root.querySelectorAll('*'));
-    for (const el of all) {
-      if (getCleanTitleText(el) !== GROUP_TITLE) continue;
-      const hasInnerSame = Array.from(el.children).some(ch => getCleanTitleText(ch) === GROUP_TITLE);
-      if (hasInnerSame) continue;
-
-      const titleEl = el;
-      updateCaret(titleEl);
-      bindTitleClick(titleEl);
-
-      let headerContainer = titleEl;
-      if (
-        titleEl.parentElement &&
-        titleEl.parentElement !== root.body &&
-        (titleEl.parentElement.textContent || '').trim().length <= 45 &&
-        !containsOtherGroup(titleEl.parentElement)
-      ) {
-        headerContainer = titleEl.parentElement;
-        bindTitleClick(headerContainer);
-      }
-
-      const testRows = allRows.filter(r => TEST_ENTITY_EXACT.has(getRowEntityName(r)));
-      testRows.forEach(row => {
-        if (row === headerContainer || row === titleEl || isChildOf(titleEl, row)) return;
-        if (containsOtherGroup(row)) return;
-        if (!testesOpen) {
-          row.style.setProperty('display', 'none', 'important');
-        } else {
-          row.style.removeProperty('display');
-        }
-      });
-
-      let sib = headerContainer.nextElementSibling;
-      while (sib && !containsOtherGroup(sib)) {
-        if ((sib.textContent || '').includes(NEXT_GROUP_TITLE)) break;
-        if (!sib.querySelector || (!sib.querySelector('tr, .entity-row') && !isChildOf(sib, root))) {
-          if (sib.tagName !== 'STYLE' && sib.tagName !== 'LINK' && sib.tagName !== 'SCRIPT') {
-            if (!testesOpen) {
-              sib.style.setProperty('display', 'none', 'important');
-            } else {
-              sib.style.removeProperty('display');
-            }
-          }
-        }
-        sib = sib.nextElementSibling;
-      }
-
-      found = true;
-      break;
+  function findGroupBody(titleEl) {
+    let header = titleEl;
+    const targetName = cleanText(titleEl);
+    while (header.parentElement && cleanText(header.parentElement) === targetName) {
+      header = header.parentElement;
     }
 
-    for (const el of all) {
-      if (el.shadowRoot) {
-        if (setupTitleInRoot(el.shadowRoot, allRows)) found = true;
-      }
+    let sib = header.nextElementSibling;
+    if (sib && !GROUP_LIST.includes(cleanText(sib))) {
+      return { type: 'container', header, body: sib };
     }
 
-    return found;
+    const tr = header.closest('tr');
+    if (tr) {
+      return { type: 'rows', header: tr, body: null };
+    }
+
+    return { type: 'none', header, body: null };
   }
 
-  function styleRows(allRows) {
-    allRows.forEach(row => {
-      const exactName = getRowEntityName(row);
-      if (TEST_ENTITY_EXACT.has(exactName)) return;
+  function styleRowsInRoot(root) {
+    const rows = Array.from(root.querySelectorAll('tr, .entity-row'));
+    rows.forEach(row => {
+      const txt = cleanText(row);
+      const rawText = row.textContent || '';
+      const isReset = rawText.includes('↳ Restaurar (');
+      // Casa apenas com "↳ Tempo —", "↳ Tempo * —", "↳ Tempo ** —", "↳ Tempo *** —" (sem afetar "↳ Tempo de Carga", etc.)
+      const isTempo = /↳\s*Tempo(?:\s*\*+)?\s*—/.test(rawText);
+      const isStatusSub = rawText.includes('↳ ') && !isReset && !isTempo;
+      const isFonteCmd = txt.startsWith('Fonte Externa ( Balde x Torneira )');
 
-      const text = row.textContent || '';
-      const isReset = text.includes('Restaurar Padrão');
-      const isPrevisto = text.includes('Tempo Previsto (');
-      const isStatusSub = text.includes('↳ ') && !isPrevisto;
+      if (isFonteCmd) {
+        row.style.setProperty('margin-top', '18px', 'important');
+        row.style.setProperty('border-top', '1px solid rgba(255,255,255,0.12)', 'important');
+        row.style.setProperty('padding-top', '10px', 'important');
+      }
 
       if (isReset) {
         row.style.setProperty('display', 'flex', 'important');
         row.style.setProperty('justify-content', 'flex-start', 'important');
         row.style.setProperty('align-items', 'center', 'important');
-        row.style.setProperty('padding-left', '76px', 'important');
-        row.style.setProperty('gap', '20px', 'important');
-
+        row.style.setProperty('padding-left', '96px', 'important');
+        row.style.setProperty('gap', '16px', 'important');
         Array.from(row.children).forEach(cell => {
           cell.style.setProperty('width', 'auto', 'important');
           cell.style.setProperty('flex', '0 0 auto', 'important');
@@ -210,13 +113,12 @@
           cell.style.setProperty('margin-left', '0', 'important');
           cell.style.setProperty('padding-left', '0', 'important');
         });
-      } else if (isPrevisto) {
+      } else if (isTempo) {
         row.style.setProperty('display', 'flex', 'important');
         row.style.setProperty('justify-content', 'flex-start', 'important');
         row.style.setProperty('align-items', 'center', 'important');
-        row.style.setProperty('padding-left', '76px', 'important');
-        row.style.setProperty('gap', '0px', 'important');
-
+        row.style.setProperty('padding-left', '96px', 'important');
+        row.style.setProperty('gap', '8px', 'important');
         Array.from(row.children).forEach(cell => {
           cell.style.setProperty('width', 'auto', 'important');
           cell.style.setProperty('flex', '0 0 auto', 'important');
@@ -229,29 +131,82 @@
         row.style.setProperty('display', 'flex', 'important');
         row.style.setProperty('justify-content', 'space-between', 'important');
         row.style.setProperty('align-items', 'center', 'important');
-        row.style.setProperty('padding-left', '76px', 'important');
-        row.style.setProperty('padding-right', '16px', 'important');
-
+        row.style.setProperty('padding-left', '16px', 'important');
+        row.style.setProperty('padding-right', '8px', 'important');
         const cells = Array.from(row.children);
         cells.forEach((cell, idx) => {
           cell.style.setProperty('width', 'auto', 'important');
           cell.style.setProperty('padding-left', '0', 'important');
+          cell.style.setProperty('white-space', 'nowrap', 'important');
           if (idx === cells.length - 1) {
             cell.style.setProperty('margin-left', 'auto', 'important');
             cell.style.setProperty('text-align', 'right', 'important');
+            cell.style.setProperty('padding-left', '8px', 'important');
           } else {
             cell.style.setProperty('text-align', 'left', 'important');
+            cell.style.setProperty('overflow', 'visible', 'important');
           }
         });
       }
     });
   }
 
+  function processRoot(root) {
+    if (!root) return;
+
+    styleRowsInRoot(root);
+
+    const allEls = Array.from(root.querySelectorAll('*'));
+    allEls.forEach(el => {
+      if (el.shadowRoot) processRoot(el.shadowRoot);
+
+      const t = cleanText(el);
+      if (!GROUP_LIST.includes(t)) return;
+      if (Array.from(el.children).some(ch => cleanText(ch) === t)) return;
+
+      const isOpen = groupOpen[t];
+      updateCaret(el, isOpen);
+
+      const info = findGroupBody(el);
+      bindClick(info.header, t);
+      if (info.header !== el) bindClick(el, t);
+
+      if (info.type === 'container' && info.body) {
+        if (!isOpen) {
+          info.body.style.setProperty('display', 'block', 'important');
+          info.body.style.setProperty('width', '100%', 'important');
+          info.body.style.setProperty('height', '0', 'important');
+          info.body.style.setProperty('min-height', '0', 'important');
+          info.body.style.setProperty('overflow', 'hidden', 'important');
+          info.body.style.setProperty('padding', '0', 'important');
+          info.body.style.setProperty('margin', '0 0 10px 0', 'important');
+          info.body.style.setProperty('border', '0', 'important');
+        } else {
+          info.body.style.removeProperty('display');
+          info.body.style.removeProperty('width');
+          info.body.style.removeProperty('height');
+          info.body.style.removeProperty('min-height');
+          info.body.style.removeProperty('overflow');
+          info.body.style.removeProperty('padding');
+          info.body.style.removeProperty('margin');
+          info.body.style.removeProperty('border');
+        }
+      } else if (info.type === 'rows') {
+        let next = info.header.nextElementSibling;
+        while (next && !GROUP_LIST.includes(cleanText(next))) {
+          if (!isOpen) {
+            next.style.setProperty('display', 'none', 'important');
+          } else {
+            next.style.removeProperty('display');
+          }
+          next = next.nextElementSibling;
+        }
+      }
+    });
+  }
+
   function applyAll() {
-    const allRows = [];
-    collectRowsInRoot(document, allRows);
-    styleRows(allRows);
-    setupTitleInRoot(document, allRows);
+    processRoot(document);
   }
 
   setInterval(applyAll, 300);
