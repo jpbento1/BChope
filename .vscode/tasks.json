@@ -41,8 +41,7 @@
     {
       "label": "abrir_paginas",
       "type": "shell",
-      "isBackground": true,
-      "command": "powershell -NoProfile -Command \"Start-Sleep -Seconds 6; Start-Process 'http://localhost:6052'; Start-Process 'http://192.168.31.86'; try { $u = (Invoke-RestMethod 'http://127.0.0.1:4040/api/tunnels').tunnels[0].public_url; if ($u) { Start-Process $u } } catch {}; exit\"",
+      "command": "powershell -NoProfile -Command \"Start-Sleep -Seconds 6; Start-Process 'http://localhost:6052'; Start-Process 'http://192.168.31.86'; Start-Process 'https://void-unreal-quantum.ngrok-free.dev/'\"",
       "problemMatcher": [],
       "presentation": {
         "reveal": "silent",

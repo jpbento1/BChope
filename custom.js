@@ -1,5 +1,8 @@
-// BChope@ - Todos os grupos recolhíveis/expansíveis + alinhamento/indentação (ESPHome Web Server v3)
+// BChope@ - Todos os grupos recolhíveis/expansíveis + alinhamento/indentação + bloqueio remoto rígido (ESPHome Web Server v3)
 (function() {
+  const LOCAL_HOSTS = new Set(['192.168.31.86', 'localhost', '127.0.0.1']);
+  const isRemoteAccess = !LOCAL_HOSTS.has((window.location.hostname || '').toLowerCase());
+
   const GROUP_LIST = [
     'Testes',
     'Utilidades',
@@ -63,6 +66,75 @@
     });
   }
 
+  function blockEvent(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof e.stopImmediatePropagation === 'function') {
+      e.stopImmediatePropagation();
+    }
+    return false;
+  }
+
+  function freezeElement(el, isRowContainer) {
+    if (!el || el.nodeType !== 1 || el.dataset.bchopeGroupBound) return;
+
+    if ('disabled' in el) {
+      el.disabled = true;
+    }
+    el.setAttribute('aria-disabled', 'true');
+    el.setAttribute('tabindex', '-1');
+
+    el.style.setProperty('pointer-events', 'none', 'important');
+    el.style.setProperty('touch-action', 'none', 'important');
+    el.style.setProperty('user-select', 'none', 'important');
+    el.style.setProperty('transform', 'none', 'important');
+    el.style.setProperty('translate', 'none', 'important');
+    el.style.setProperty('transition', 'none', 'important');
+    el.style.setProperty('animation', 'none', 'important');
+
+    if (isRowContainer) {
+      el.style.setProperty('opacity', '0.6', 'important');
+    } else {
+      el.style.setProperty('cursor', 'not-allowed', 'important');
+      el.style.setProperty('opacity', '0.45', 'important');
+      el.style.setProperty('filter', 'grayscale(70%)', 'important');
+    }
+
+    if (!el.dataset.bchopeRemoteFrozen) {
+      el.dataset.bchopeRemoteFrozen = '1';
+      ['click', 'dblclick', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'keydown', 'change', 'input'].forEach(ev => {
+        el.addEventListener(ev, blockEvent, { capture: true, passive: false });
+      });
+    }
+  }
+
+  function applyRemoteLockInRoot(root) {
+    if (!isRemoteAccess || !root) return;
+
+    // Trava qualquer controle nativo ou custom element interativo
+    const controls = root.querySelectorAll('button, input, select, textarea, [role="switch"], [role="button"], [class*="switch"], [class*="button"], [class*="toggle"]');
+    controls.forEach(el => {
+      if (el.dataset.bchopeGroupBound) return;
+      freezeElement(el, false);
+    });
+
+    // Trava a linha inteira que contém controle interativo para não responder a clique nem mover
+    const rows = root.querySelectorAll('tr, .entity-row');
+    rows.forEach(row => {
+      const txt = cleanText(row);
+      if (GROUP_LIST.includes(txt)) return;
+      const hasControl = row.querySelector('button, input, select, textarea, [role="switch"], [role="button"], [class*="switch"], [class*="button"], [class*="toggle"]');
+      if (hasControl) {
+        freezeElement(row, true);
+        row.querySelectorAll('*').forEach(child => {
+          if (!child.dataset.bchopeGroupBound) {
+            freezeElement(child, false);
+          }
+        });
+      }
+    });
+  }
+
   function findGroupBody(titleEl) {
     let header = titleEl;
     const targetName = cleanText(titleEl);
@@ -89,7 +161,6 @@
       const txt = cleanText(row);
       const rawText = row.textContent || '';
       const isReset = rawText.includes('↳ Restaurar (');
-      // Casa apenas com "↳ Tempo —", "↳ Tempo * —", "↳ Tempo ** —", "↳ Tempo *** —" (sem afetar "↳ Tempo de Carga", etc.)
       const isTempo = /↳\s*Tempo(?:\s*\*+)?\s*—/.test(rawText);
       const isStatusSub = rawText.includes('↳ ') && !isReset && !isTempo;
       const isFonteCmd = txt.startsWith('Fonte Externa ( Balde x Torneira )');
@@ -203,6 +274,8 @@
         }
       }
     });
+
+    applyRemoteLockInRoot(root);
   }
 
   function applyAll() {
