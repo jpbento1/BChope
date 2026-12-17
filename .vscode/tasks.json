@@ -1,0 +1,41 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "todos",
+      "dependsOrder": "parallel",
+      "dependsOn": [
+        "builder",
+        "ngrok"
+      ],
+      "runOptions": {
+        "runOn": "folderOpen"
+      },
+      "problemMatcher": []
+    }
+   ,{
+      "label": "ngrok",
+      "type": "shell",
+      "command": "ngrok http http://192.168.31.86:80 --traffic-policy-file \"${workspaceFolder}/ngrok_policy.yaml\"",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    }
+   ,{
+      "label": "builder",
+      "type": "shell",
+      "command": "esphome-device-builder \"${workspaceFolder}\"",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    }
+  ]
+}
