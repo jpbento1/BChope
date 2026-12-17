@@ -1,12 +1,8 @@
 # ==============================================================================
-# BChope@
+# BChope@ - Entrada de PRODUÇÃO (bchope.yaml)
 # ==============================================================================
 
 substitutions: !include parameters.yaml
-
-esphome:
-  name: bchope
-  friendly_name: "BChope Lava-Chopeira"
 
 packages:
   core: !include bchope_core.yaml
