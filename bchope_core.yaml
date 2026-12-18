@@ -127,10 +127,13 @@ globals:
   - { id: g_cal_temp_ini, type: float, restore_value: false, initial_value: "0.0" }
   - { id: g_cal_aq_ts_ini, type: uint32_t, restore_value: false, initial_value: "0" }
   - { id: g_cal_erro, type: bool, restore_value: false, initial_value: "false" }
+  - { id: g_temp_nan_count, type: int, restore_value: false, initial_value: "0" }
 
 esphome:
   name: bchope
   friendly_name: "BChope Lava-Chopeira"
+  includes:
+    - bchope_safety.h
   on_boot:
     priority: -100
     then:
@@ -204,6 +207,13 @@ sensor:
     unit_of_measurement: "°C"
     accuracy_decimals: 1
     update_interval: 2s
+    on_raw_value:
+      - lambda: |-
+          if (std::isnan(x)) {
+            if (id(g_temp_nan_count) < 100) id(g_temp_nan_count) += 1;
+          } else {
+            id(g_temp_nan_count) = 0;
+          }
     web_server: { sorting_group_id: grp_status, sorting_weight: 1 }
 
 text_sensor:
@@ -365,8 +375,9 @@ binary_sensor:
     filters: [ delayed_on_off: 100ms ]
     on_press:
       - lambda: |-
-          if (id(g_params_validos) && id(g_ciclo_ativo) == 0) id(cmd_virtual_enxague).turn_on();
-          else id(ultimo_alerta).publish_state("Bloqueado: parametros invalidos ou outro procedimento ativo");
+          int cod = bchope::bloq_inicio(id(g_params_validos), id(g_ciclo_ativo));
+          if (cod == bchope::BLOQ_OK) id(cmd_virtual_enxague).turn_on();
+          else id(ultimo_alerta).publish_state(bchope::msg_alerta_inicio(cod));
     on_release:
       - if: { condition: { lambda: "return id(g_ciclo_ativo) == 2;" }, then: [ switch.turn_off: cmd_virtual_enxague ] }
 
@@ -377,8 +388,9 @@ binary_sensor:
     filters: [ delayed_on_off: 100ms ]
     on_press:
       - lambda: |-
-          if (id(g_params_validos) && id(g_ciclo_ativo) == 0) id(cmd_virtual_lavagem).turn_on();
-          else id(ultimo_alerta).publish_state("Bloqueado: parametros invalidos ou outro procedimento ativo");
+          int cod = bchope::bloq_inicio(id(g_params_validos), id(g_ciclo_ativo));
+          if (cod == bchope::BLOQ_OK) id(cmd_virtual_lavagem).turn_on();
+          else id(ultimo_alerta).publish_state(bchope::msg_alerta_inicio(cod));
     on_release:
       - if: { condition: { lambda: "return id(g_ciclo_ativo) == 3;" }, then: [ switch.turn_off: cmd_virtual_lavagem ] }
 
@@ -389,8 +401,9 @@ binary_sensor:
     filters: [ delayed_on_off: 100ms ]
     on_press:
       - lambda: |-
-          if (id(g_params_validos) && id(g_ciclo_ativo) == 0) id(cmd_virtual_secagem).turn_on();
-          else id(ultimo_alerta).publish_state("Bloqueado: parametros invalidos ou outro procedimento ativo");
+          int cod = bchope::bloq_inicio(id(g_params_validos), id(g_ciclo_ativo));
+          if (cod == bchope::BLOQ_OK) id(cmd_virtual_secagem).turn_on();
+          else id(ultimo_alerta).publish_state(bchope::msg_alerta_inicio(cod));
     on_release:
       - if: { condition: { lambda: "return id(g_ciclo_ativo) == 4;" }, then: [ switch.turn_off: cmd_virtual_secagem ] }
 
@@ -401,8 +414,9 @@ binary_sensor:
     filters: [ delayed_on_off: 100ms ]
     on_press:
       - lambda: |-
-          if (id(g_params_validos) && id(g_ciclo_ativo) == 0) id(cmd_virtual_completo).turn_on();
-          else id(ultimo_alerta).publish_state("Bloqueado: parametros invalidos ou outro procedimento ativo");
+          int cod = bchope::bloq_inicio(id(g_params_validos), id(g_ciclo_ativo));
+          if (cod == bchope::BLOQ_OK) id(cmd_virtual_completo).turn_on();
+          else id(ultimo_alerta).publish_state(bchope::msg_alerta_inicio(cod));
     on_release:
       - if: { condition: { lambda: "return id(g_ciclo_ativo) == 5;" }, then: [ switch.turn_off: cmd_virtual_completo ] }
 
@@ -463,22 +477,13 @@ switch:
     restore_mode: ALWAYS_OFF
     turn_on_action:
       - if:
-          condition: { lambda: "return id(g_ciclo_ativo) == 0;" }
-          then:
-            - lambda: "id(g_ciclo_ativo) = 6;"
-            - script.execute: script_auto_calibrar
-          else:
-            - lambda: 'id(ultimo_alerta).publish_state("Auto-Calibrar bloqueado: outro procedimento ativo");'
-            - switch.template.publish: { id: cmd_auto_calibrar, state: OFF }
+          condition: { lambda: "return bchope::bloq_inicio(id(g_params_validos), id(g_ciclo_ativo), false) == bchope::BLOQ_OK;" }
+          then: [ lambda: "id(g_ciclo_ativo) = 6;", script.execute: script_auto_calibrar ]
+          else: [ lambda: 'id(ultimo_alerta).publish_state("Auto-Calibrar bloqueado: outro procedimento ativo");', switch.template.publish: { id: cmd_auto_calibrar, state: OFF } ]
     turn_off_action:
       - if:
           condition: { lambda: "return id(g_ciclo_ativo) == 6;" }
-          then:
-            - script.execute: script_parada_segura
-            - lambda: |-
-                id(ciclo_corrente).publish_state("Auto-Calibração interrompida pelo usuário");
-                id(passo_corrente).publish_state("—");
-                id(subpasso_corrente).publish_state("—");
+          then: [ script.execute: { id: script_encerrar_procedimento, msg: "Auto-Calibração interrompida pelo usuário", parar_seguro: true } ]
     web_server: { sorting_group_id: grp_status, sorting_weight: 20 }
 
   # C. COMANDOS VIRTUAIS DOS CICLOS (Grupo "3. Ciclos")
@@ -490,14 +495,14 @@ switch:
     optimistic: true
     restore_mode: ALWAYS_OFF
     turn_on_action:
-      - if:
-          condition: { lambda: "return id(g_params_validos) && id(g_ciclo_ativo) == 0;" }
-          then: [ lambda: "id(g_ciclo_ativo) = 2;", script.execute: script_ciclo_enxague ]
-          else: [ lambda: 'id(ultimo_alerta).publish_state("Bloqueado: parametros invalidos ou outro procedimento ativo");', switch.template.publish: { id: cmd_virtual_enxague, state: OFF } ]
+      - lambda: |-
+          int cod = bchope::bloq_inicio(id(g_params_validos), id(g_ciclo_ativo));
+          if (cod == bchope::BLOQ_OK) { id(g_ciclo_ativo) = 2; id(script_ciclo_enxague).execute(); }
+          else { id(ultimo_alerta).publish_state(bchope::msg_alerta_inicio(cod)); id(cmd_virtual_enxague).publish_state(false); }
     turn_off_action:
       - if:
           condition: { lambda: "return id(g_ciclo_ativo) == 2;" }
-          then: [ script.execute: script_parada_segura, lambda: 'id(ciclo_corrente).publish_state("Enxágue interrompido"); id(passo_corrente).publish_state("—"); id(subpasso_corrente).publish_state("—");' ]
+          then: [ script.execute: { id: script_encerrar_procedimento, msg: "Enxágue interrompido", parar_seguro: true } ]
     web_server: { sorting_group_id: grp_ciclos, sorting_weight: 11 }
 
   - platform: template
@@ -506,14 +511,14 @@ switch:
     optimistic: true
     restore_mode: ALWAYS_OFF
     turn_on_action:
-      - if:
-          condition: { lambda: "return id(g_params_validos) && id(g_ciclo_ativo) == 0;" }
-          then: [ lambda: "id(g_ciclo_ativo) = 3;", script.execute: script_ciclo_lavagem ]
-          else: [ lambda: 'id(ultimo_alerta).publish_state("Bloqueado: parametros invalidos ou outro procedimento ativo");', switch.template.publish: { id: cmd_virtual_lavagem, state: OFF } ]
+      - lambda: |-
+          int cod = bchope::bloq_inicio(id(g_params_validos), id(g_ciclo_ativo));
+          if (cod == bchope::BLOQ_OK) { id(g_ciclo_ativo) = 3; id(script_ciclo_lavagem).execute(); }
+          else { id(ultimo_alerta).publish_state(bchope::msg_alerta_inicio(cod)); id(cmd_virtual_lavagem).publish_state(false); }
     turn_off_action:
       - if:
           condition: { lambda: "return id(g_ciclo_ativo) == 3;" }
-          then: [ script.execute: script_parada_segura, lambda: 'id(ciclo_corrente).publish_state("Lavagem interrompida"); id(passo_corrente).publish_state("—"); id(subpasso_corrente).publish_state("—");' ]
+          then: [ script.execute: { id: script_encerrar_procedimento, msg: "Lavagem interrompida", parar_seguro: true } ]
     web_server: { sorting_group_id: grp_ciclos, sorting_weight: 13 }
 
   - platform: template
@@ -522,14 +527,14 @@ switch:
     optimistic: true
     restore_mode: ALWAYS_OFF
     turn_on_action:
-      - if:
-          condition: { lambda: "return id(g_params_validos) && id(g_ciclo_ativo) == 0;" }
-          then: [ lambda: "id(g_ciclo_ativo) = 4;", script.execute: script_ciclo_secagem ]
-          else: [ lambda: 'id(ultimo_alerta).publish_state("Bloqueado: parametros invalidos ou outro procedimento ativo");', switch.template.publish: { id: cmd_virtual_secagem, state: OFF } ]
+      - lambda: |-
+          int cod = bchope::bloq_inicio(id(g_params_validos), id(g_ciclo_ativo));
+          if (cod == bchope::BLOQ_OK) { id(g_ciclo_ativo) = 4; id(script_ciclo_secagem).execute(); }
+          else { id(ultimo_alerta).publish_state(bchope::msg_alerta_inicio(cod)); id(cmd_virtual_secagem).publish_state(false); }
     turn_off_action:
       - if:
           condition: { lambda: "return id(g_ciclo_ativo) == 4;" }
-          then: [ script.execute: script_parada_segura, lambda: 'id(ciclo_corrente).publish_state("Secagem interrompida"); id(passo_corrente).publish_state("—"); id(subpasso_corrente).publish_state("—");' ]
+          then: [ script.execute: { id: script_encerrar_procedimento, msg: "Secagem interrompida", parar_seguro: true } ]
     web_server: { sorting_group_id: grp_ciclos, sorting_weight: 15 }
 
   - platform: template
@@ -538,19 +543,38 @@ switch:
     optimistic: true
     restore_mode: ALWAYS_OFF
     turn_on_action:
-      - if:
-          condition: { lambda: "return id(g_params_validos) && id(g_ciclo_ativo) == 0;" }
-          then: [ lambda: "id(g_ciclo_ativo) = 5;", script.execute: script_ciclo_completo ]
-          else: [ lambda: 'id(ultimo_alerta).publish_state("Bloqueado: parametros invalidos ou outro procedimento ativo");', switch.template.publish: { id: cmd_virtual_completo, state: OFF } ]
+      - lambda: |-
+          int cod = bchope::bloq_inicio(id(g_params_validos), id(g_ciclo_ativo));
+          if (cod == bchope::BLOQ_OK) { id(g_ciclo_ativo) = 5; id(script_ciclo_completo).execute(); }
+          else { id(ultimo_alerta).publish_state(bchope::msg_alerta_inicio(cod)); id(cmd_virtual_completo).publish_state(false); }
     turn_off_action:
       - if:
           condition: { lambda: "return id(g_ciclo_ativo) == 5;" }
-          then: [ script.execute: script_parada_segura, lambda: 'id(ciclo_corrente).publish_state("Ciclo Completo interrompido"); id(passo_corrente).publish_state("—"); id(subpasso_corrente).publish_state("—");' ]
+          then: [ script.execute: { id: script_encerrar_procedimento, msg: "Ciclo Completo interrompido", parar_seguro: true } ]
     web_server: { sorting_group_id: grp_ciclos, sorting_weight: 17 }
 
   # D. TESTES INDIVIDUAIS (Grupo "Testes")
   - { platform: template, id: teste_bomba, name: "Bomba", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ if: { condition: { lambda: "return id(g_ciclo_ativo) == 0;" }, then: [ switch.turn_on: rele_bomba ], else: [ lambda: 'id(ultimo_alerta).publish_state("Teste bloqueado: procedimento ativo");', switch.template.publish: { id: teste_bomba, state: OFF } ] } ], turn_off_action: [ switch.turn_off: rele_bomba ], web_server: { sorting_group_id: grp_testes, sorting_weight: 1 } }
-  - { platform: template, id: teste_resistencia, name: "Resistência", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ if: { condition: { lambda: "return id(g_ciclo_ativo) == 0 && !id(boia_nivel_baixo).state && !isnan(id(temp_tanque).state) && id(temp_tanque).state < id(g_temp_max_sw_c);" }, then: [ switch.turn_on: rele_resistencia ], else: [ lambda: 'id(ultimo_alerta).publish_state("Teste Resistência negado: procedimento ativo, tanque vazio ou temp. alta");', switch.template.publish: { id: teste_resistencia, state: OFF } ] } ], turn_off_action: [ switch.turn_off: rele_resistencia ], web_server: { sorting_group_id: grp_testes, sorting_weight: 2 } }
+  - platform: template
+    id: teste_resistencia
+    name: "Resistência"
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    turn_on_action:
+      - lambda: |-
+          if (id(g_ciclo_ativo) != 0) {
+            id(ultimo_alerta).publish_state("Teste bloqueado: procedimento ativo");
+            id(teste_resistencia).publish_state(false);
+          } else {
+            int cod = bchope::bloq_resistencia(id(boia_nivel_baixo).state, id(temp_tanque).state, id(g_temp_max_sw_c));
+            if (cod == bchope::BLOQ_OK) id(rele_resistencia).turn_on();
+            else {
+              id(ultimo_alerta).publish_state(bchope::msg_alerta_resistencia(cod));
+              id(teste_resistencia).publish_state(false);
+            }
+          }
+    turn_off_action: [ switch.turn_off: rele_resistencia ]
+    web_server: { sorting_group_id: grp_testes, sorting_weight: 2 }
   - { platform: template, id: teste_compressor, name: "Compressor", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ if: { condition: { lambda: "return id(g_ciclo_ativo) == 0;" }, then: [ switch.turn_on: rele_compressor ], else: [ lambda: 'id(ultimo_alerta).publish_state("Teste bloqueado: procedimento ativo");', switch.template.publish: { id: teste_compressor, state: OFF } ] } ], turn_off_action: [ switch.turn_off: rele_compressor ], web_server: { sorting_group_id: grp_testes, sorting_weight: 3 } }
   - { platform: template, id: teste_valvula_torneira, name: "Válvula Torneira", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ if: { condition: { lambda: "return id(g_ciclo_ativo) == 0;" }, then: [ switch.turn_on: rele_valvula_torneira ], else: [ lambda: 'id(ultimo_alerta).publish_state("Teste bloqueado: procedimento ativo");', switch.template.publish: { id: teste_valvula_torneira, state: OFF } ] } ], turn_off_action: [ switch.turn_off: rele_valvula_torneira ], web_server: { sorting_group_id: grp_testes, sorting_weight: 4 } }
   - { platform: template, id: teste_valvula_bomba, name: "Válvula Bomba ( Balde x Tanque )", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ if: { condition: { lambda: "return id(g_ciclo_ativo) == 0;" }, then: [ switch.turn_on: rele_valvula_bomba, lambda: "id(g_valvulas_hidr_init) = false;" ], else: [ lambda: 'id(ultimo_alerta).publish_state("Teste bloqueado: procedimento ativo");', switch.template.publish: { id: teste_valvula_bomba, state: OFF } ] } ], turn_off_action: [ switch.turn_off: rele_valvula_bomba, lambda: "id(g_valvulas_hidr_init) = false;" ], web_server: { sorting_group_id: grp_testes, sorting_weight: 5 } }
@@ -573,7 +597,7 @@ switch:
     turn_off_action:
       - if:
           condition: { lambda: "return id(g_ciclo_ativo) == 10;" }
-          then: [ script.execute: script_parada_segura, lambda: 'id(ciclo_corrente).publish_state("Esvaziar Tanque interrompido"); id(passo_corrente).publish_state("—"); id(subpasso_corrente).publish_state("—");' ]
+          then: [ script.execute: { id: script_encerrar_procedimento, msg: "Esvaziar Tanque interrompido", parar_seguro: true } ]
     web_server: { sorting_group_id: grp_utilidades, sorting_weight: 1 }
 
   - platform: template
@@ -589,7 +613,7 @@ switch:
     turn_off_action:
       - if:
           condition: { lambda: "return id(g_ciclo_ativo) == 11;" }
-          then: [ script.execute: script_parada_segura, lambda: 'id(ciclo_corrente).publish_state("Esvaziar Tanque & Serpentina interrompido"); id(passo_corrente).publish_state("—"); id(subpasso_corrente).publish_state("—");' ]
+          then: [ script.execute: { id: script_encerrar_procedimento, msg: "Esvaziar Tanque & Serpentina interrompido", parar_seguro: true } ]
     web_server: { sorting_group_id: grp_utilidades, sorting_weight: 2 }
 
   - platform: template
@@ -605,7 +629,7 @@ switch:
     turn_off_action:
       - if:
           condition: { lambda: "return id(g_ciclo_ativo) == 12;" }
-          then: [ script.execute: script_parada_segura, lambda: 'id(ciclo_corrente).publish_state("Encher Tanque interrompido"); id(passo_corrente).publish_state("—"); id(subpasso_corrente).publish_state("—");' ]
+          then: [ script.execute: { id: script_encerrar_procedimento, msg: "Encher Tanque interrompido", parar_seguro: true } ]
     web_server: { sorting_group_id: grp_utilidades, sorting_weight: 3 }
 
   - platform: template
@@ -621,7 +645,7 @@ switch:
     turn_off_action:
       - if:
           condition: { lambda: "return id(g_ciclo_ativo) == 13;" }
-          then: [ script.execute: script_parada_segura, lambda: 'id(ciclo_corrente).publish_state("Circulação no Tanque encerrada"); id(passo_corrente).publish_state("—"); id(subpasso_corrente).publish_state("—");' ]
+          then: [ script.execute: { id: script_encerrar_procedimento, msg: "Circulação no Tanque encerrada", parar_seguro: true } ]
     web_server: { sorting_group_id: grp_utilidades, sorting_weight: 4 }
 
   - platform: template
@@ -637,7 +661,7 @@ switch:
     turn_off_action:
       - if:
           condition: { lambda: "return id(g_ciclo_ativo) == 14;" }
-          then: [ script.execute: script_parada_segura, lambda: 'id(ciclo_corrente).publish_state("Circulação no Dispenser encerrada"); id(passo_corrente).publish_state("—"); id(subpasso_corrente).publish_state("—");' ]
+          then: [ script.execute: { id: script_encerrar_procedimento, msg: "Circulação no Dispenser encerrada", parar_seguro: true } ]
     web_server: { sorting_group_id: grp_utilidades, sorting_weight: 5 }
 
 interval:
@@ -648,6 +672,7 @@ interval:
     then:
       - lambda: |-
           uint32_t now = millis();
+          uint32_t win_hw = (uint32_t)id(g_timeout_bloqueio_fisico_ms);
           auto abortar = [&](const char* motivo) {
             id(script_parada_segura).execute();
             id(ciclo_corrente).publish_state(motivo);
@@ -655,95 +680,93 @@ interval:
             id(subpasso_corrente).publish_state("—");
           };
 
+          // Captura empírica do tempo de escorva da bomba
           if (!id(g_med_escorva_capturada) && id(g_med_ts_ini) > 0 && id(rele_bomba).state && id(fluxostato_bomba).state) {
             id(g_med_escorva_capturada) = true;
             id(g_med_escorva_tmp_s) = (now - id(g_med_ts_ini)) / 1000.0f;
           }
 
-          if (id(g_aquecimento_ativo)) {
+          // 1. RESISTÊNCIA (Segurança unificada SW/HW + Termostato por histerese)
+          if (id(g_aquecimento_ativo) || id(rele_resistencia).state) {
             float t = id(temp_tanque).state;
-            if (id(boia_nivel_baixo).state || isnan(t) || t >= id(g_temp_max_sw_c)) {
+            int cod = bchope::bloq_resistencia(
+              id(boia_nivel_baixo).state, t, id(g_temp_max_sw_c),
+              id(g_temp_nan_count), 3,
+              id(rele_resistencia).state, id(g_ts_resistencia_on),
+              id(fb_resistencia_ligada).state, now, win_hw
+            );
+            if (cod != bchope::BLOQ_OK) {
               if (id(rele_resistencia).state) {
                 id(rele_resistencia).turn_off();
-                id(ultimo_alerta).publish_state("BLOQUEIO SW: Resistência desligada (nivel baixo/temp/sensor)");
+                id(ultimo_alerta).publish_state(bchope::msg_alerta_resistencia(cod));
               }
-            } else if (t < (id(g_temp_alvo_c) - id(g_temp_histerese_c))) {
-              if (!id(rele_resistencia).state) id(rele_resistencia).turn_on();
-            } else if (t >= id(g_temp_alvo_c)) {
-              if (id(rele_resistencia).state) id(rele_resistencia).turn_off();
+              if (cod == bchope::BLOQ_FISICO_HW) {
+                id(g_aquecimento_ativo) = false;
+                if (id(g_ciclo_ativo) != 0) abortar(bchope::msg_aborto_resistencia(cod));
+              } else if (id(g_ciclo_ativo) == 6) {
+                abortar(bchope::msg_aborto_resistencia(cod));
+              }
+            } else if (id(g_aquecimento_ativo)) {
+              if (t < (id(g_temp_alvo_c) - id(g_temp_histerese_c))) {
+                if (!id(rele_resistencia).state) id(rele_resistencia).turn_on();
+              } else if (t >= id(g_temp_alvo_c)) {
+                if (id(rele_resistencia).state) id(rele_resistencia).turn_off();
+              }
             }
           }
 
-          if (!id(g_aquecimento_ativo) && id(rele_resistencia).state) {
-            float t = id(temp_tanque).state;
-            if (id(boia_nivel_baixo).state || isnan(t) || t >= id(g_temp_max_sw_c)) {
-              id(rele_resistencia).turn_off();
-              id(ultimo_alerta).publish_state("BLOQUEIO SW: Resistência desligada (nivel baixo ou temp >= limite SW)");
-              if (id(g_ciclo_ativo) == 6) abortar("ABORTADO: Limite térmico na Auto-Calibração");
-            }
+          // 2. BOMBA (Segurança unificada SW/HW)
+          if (id(rele_bomba).state && id(fluxostato_bomba).state) {
+            id(g_ts_bomba_sem_fluxo) = now;
           }
-
-          if (id(boia_nivel_alto).state && id(rele_valvula_retorno).state) {
-            if (id(rele_valvula_torneira).state) {
-              id(rele_valvula_torneira).turn_off();
-              id(ultimo_alerta).publish_state("BLOQUEIO SW: Torneira fechada (Tanque Cheio)");
-            }
-            if (!id(rele_valvula_bomba).state && id(rele_bomba).state) {
-              id(rele_bomba).turn_off();
-              id(ultimo_alerta).publish_state("BLOQUEIO SW: Bomba desligada (Tanque Cheio no modo Balde)");
-            }
-          }
-
-          if (id(rele_bomba).state) {
-            if (id(fluxostato_bomba).state) {
-              id(g_ts_bomba_sem_fluxo) = now;
-            } else if (id(g_ts_bomba_sem_fluxo) > 0 && (now - id(g_ts_bomba_sem_fluxo)) >= id(g_timeout_bomba_seco_ms)) {
-              id(rele_bomba).turn_off();
-              id(ultimo_alerta).publish_state("BLOQUEIO SW: Bomba sem fluxo (antes do DelayBomba)");
-              if (id(g_ciclo_ativo) != 0) abortar("ABORTADO: Bomba sem fluxo");
-            }
-          }
-
-          if (id(rele_compressor).state && id(g_ts_compressor_on) > 0 && (now - id(g_ts_compressor_on)) >= id(g_timeout_compressor_ms)) {
-            id(rele_compressor).turn_off();
-            id(ultimo_alerta).publish_state("BLOQUEIO SW: Compressor atingiu limite continuo");
-            if (id(g_ciclo_ativo) != 0) abortar("ABORTADO: Timeout Compressor");
-          }
-
-          if (id(rele_bomba).state && id(g_ts_bomba_on) > 0 && (now - id(g_ts_bomba_on)) >= id(g_timeout_bomba_continuo_ms)) {
+          int cod_bomba = bchope::bloq_bomba(
+            id(rele_bomba).state, id(boia_nivel_alto).state,
+            id(rele_valvula_retorno).state, id(rele_valvula_bomba).state,
+            id(g_ts_bomba_on), id(g_ts_bomba_sem_fluxo), id(fb_bomba_ligada).state,
+            now, id(g_timeout_bomba_seco_ms), id(g_timeout_bomba_continuo_ms), win_hw
+          );
+          if (cod_bomba != bchope::BLOQ_OK) {
             id(rele_bomba).turn_off();
-            id(ultimo_alerta).publish_state("BLOQUEIO SW: Bomba atingiu limite continuo");
-            if (id(g_ciclo_ativo) != 0) abortar("ABORTADO: Timeout continuo da Bomba");
+            id(ultimo_alerta).publish_state(bchope::msg_alerta_bomba(cod_bomba));
+            if (cod_bomba != bchope::BLOQ_TANQUE_CHEIO && id(g_ciclo_ativo) != 0) {
+              abortar(bchope::msg_aborto_bomba(cod_bomba));
+            }
           }
 
-          if (id(g_ts_misturador_on) > 0 && (now - id(g_ts_misturador_on)) >= id(g_timeout_misturador_continuo_ms)) {
+          // 3. VÁLVULA TORNEIRA (Segurança unificada SW/HW)
+          int cod_torn = bchope::bloq_torneira(
+            id(rele_valvula_torneira).state, id(boia_nivel_alto).state,
+            id(rele_valvula_retorno).state, id(g_ts_torneira_on),
+            id(fb_torneira_ligada).state, now, win_hw
+          );
+          if (cod_torn != bchope::BLOQ_OK) {
+            id(rele_valvula_torneira).turn_off();
+            id(ultimo_alerta).publish_state(bchope::msg_alerta_torneira(cod_torn));
+            if (cod_torn == bchope::BLOQ_FISICO_HW && id(g_ciclo_ativo) != 0) {
+              abortar("ABORTADO: Bloqueio fisico na Valvula Torneira");
+            }
+          }
+
+          // 4. COMPRESSOR (Segurança unificada SW/HW)
+          int cod_comp = bchope::bloq_compressor(
+            id(rele_compressor).state, id(g_ts_compressor_on),
+            id(fb_compressor_ligado).state, now, id(g_timeout_compressor_ms), win_hw
+          );
+          if (cod_comp != bchope::BLOQ_OK) {
+            id(rele_compressor).turn_off();
+            id(ultimo_alerta).publish_state(bchope::msg_alerta_compressor(cod_comp));
+            if (id(g_ciclo_ativo) != 0) abortar(bchope::msg_aborto_compressor(cod_comp));
+          }
+
+          // 5. MISTURADOR (Segurança SW)
+          int cod_mist = bchope::bloq_misturador(
+            id(g_ts_misturador_on), now, id(g_timeout_misturador_continuo_ms)
+          );
+          if (cod_mist != bchope::BLOQ_OK) {
             id(script_misturador_desligar).execute();
             id(teste_misturador).publish_state(false);
-            id(ultimo_alerta).publish_state("BLOQUEIO SW: Misturador atingiu limite continuo");
+            id(ultimo_alerta).publish_state(bchope::msg_alerta_misturador(cod_mist));
             if (id(g_ciclo_ativo) != 0) abortar("ABORTADO: Timeout continuo do Misturador");
-          }
-
-          uint32_t win_hw = (uint32_t)id(g_timeout_bloqueio_fisico_ms);
-          if (id(rele_bomba).state && id(g_ts_bomba_on) > 0 && (now - id(g_ts_bomba_on)) >= win_hw && !id(fb_bomba_ligada).state) {
-            id(rele_bomba).turn_off();
-            id(ultimo_alerta).publish_state("BLOQUEIO FISICO: Bomba interrompida pelo hardware");
-            if (id(g_ciclo_ativo) != 0) abortar("ABORTADO: Bloqueio fisico na Bomba");
-          }
-          if (id(rele_resistencia).state && id(g_ts_resistencia_on) > 0 && (now - id(g_ts_resistencia_on)) >= win_hw && !id(fb_resistencia_ligada).state) {
-            id(rele_resistencia).turn_off();
-            id(g_aquecimento_ativo) = false;
-            id(ultimo_alerta).publish_state("BLOQUEIO FISICO: Resistência interrompida (Boia Baixa ou W1209)");
-            if (id(g_ciclo_ativo) != 0) abortar("ABORTADO: Bloqueio fisico na Resistência");
-          }
-          if (id(rele_compressor).state && id(g_ts_compressor_on) > 0 && (now - id(g_ts_compressor_on)) >= win_hw && !id(fb_compressor_ligado).state) {
-            id(rele_compressor).turn_off();
-            id(ultimo_alerta).publish_state("BLOQUEIO FISICO: Compressor interrompido (DelayCompressor)");
-            if (id(g_ciclo_ativo) != 0) abortar("ABORTADO: Bloqueio fisico no Compressor");
-          }
-          if (id(rele_valvula_torneira).state && id(g_ts_torneira_on) > 0 && (now - id(g_ts_torneira_on)) >= win_hw && !id(fb_torneira_ligada).state) {
-            id(rele_valvula_torneira).turn_off();
-            id(ultimo_alerta).publish_state("BLOQUEIO FISICO: Valvula Torneira bloqueada (Nivel Alto)");
-            if (id(g_ciclo_ativo) != 0) abortar("ABORTADO: Bloqueio fisico na Valvula Torneira");
           }
 
 script:
@@ -1071,6 +1094,18 @@ script:
       - switch.template.publish: { id: util_circ_tanque, state: OFF }
       - switch.template.publish: { id: util_circ_dispenser, state: OFF }
 
+  - id: script_encerrar_procedimento
+    mode: restart
+    parameters: { msg: string, parar_seguro: bool }
+    then:
+      - if:
+          condition: { lambda: "return parar_seguro;" }
+          then: [ script.execute: script_parada_segura ]
+      - lambda: |-
+          id(ciclo_corrente).publish_state(msg);
+          id(passo_corrente).publish_state("—");
+          id(subpasso_corrente).publish_state("—");
+
   # 2. MISTURADOR
   - id: script_misturador_ligar
     mode: restart
@@ -1275,9 +1310,7 @@ script:
       - script.wait: script_fluxo_enxague
       - lambda: "id(g_ciclo_ativo) = 0;"
       - switch.template.publish: { id: cmd_virtual_enxague, state: OFF }
-      - text_sensor.template.publish: { id: ciclo_corrente, state: "Enxágue concluído" }
-      - text_sensor.template.publish: { id: passo_corrente, state: "—" }
-      - text_sensor.template.publish: { id: subpasso_corrente, state: "—" }
+      - script.execute: { id: script_encerrar_procedimento, msg: "Enxágue concluído", parar_seguro: false }
 
   # 5B. CICLO LAVAGEM COMPLETA (com atualização empírica automática)
   - id: script_ciclo_lavagem
@@ -1418,9 +1451,7 @@ script:
                 then:
                   - lambda: "id(g_ciclo_ativo) = 0;"
                   - switch.template.publish: { id: cmd_virtual_lavagem, state: OFF }
-                  - text_sensor.template.publish: { id: ciclo_corrente, state: "Lavagem concluída" }
-                  - text_sensor.template.publish: { id: passo_corrente, state: "—" }
-                  - text_sensor.template.publish: { id: subpasso_corrente, state: "—" }
+                  - script.execute: { id: script_encerrar_procedimento, msg: "Lavagem concluída", parar_seguro: false }
 
   # 5C. CICLO SECAGEM COMPLETA
   - id: script_ciclo_secagem
@@ -1498,9 +1529,7 @@ script:
           then:
             - lambda: "id(g_ciclo_ativo) = 0;"
             - switch.template.publish: { id: cmd_virtual_secagem, state: OFF }
-            - text_sensor.template.publish: { id: ciclo_corrente, state: "Secagem concluída" }
-            - text_sensor.template.publish: { id: passo_corrente, state: "—" }
-            - text_sensor.template.publish: { id: subpasso_corrente, state: "—" }
+            - script.execute: { id: script_encerrar_procedimento, msg: "Secagem concluída", parar_seguro: false }
 
   # 5D. CICLO COMPLETO
   - id: script_ciclo_completo
@@ -1518,9 +1547,7 @@ script:
                 then:
                   - lambda: "id(g_ciclo_ativo) = 0;"
                   - switch.template.publish: { id: cmd_virtual_completo, state: OFF }
-                  - text_sensor.template.publish: { id: ciclo_corrente, state: "Ciclo Completo concluído" }
-                  - text_sensor.template.publish: { id: passo_corrente, state: "—" }
-                  - text_sensor.template.publish: { id: subpasso_corrente, state: "—" }
+                  - script.execute: { id: script_encerrar_procedimento, msg: "Ciclo Completo concluído", parar_seguro: false }
 
   # 6. ROTINA DE AUTO-CALIBRAÇÃO EMPÍRICA
   - id: script_auto_calibrar
@@ -1552,8 +1579,7 @@ script:
       - if:
           condition: { lambda: "return id(g_cal_erro);" }
           then:
-            - script.execute: script_parada_segura
-            - text_sensor.template.publish: { id: ciclo_corrente, state: "Auto-Calibração abortada (Erro Passo 2)" }
+            - script.execute: { id: script_encerrar_procedimento, msg: "Auto-Calibração abortada (Erro Passo 2)", parar_seguro: true }
             - script.stop: script_auto_calibrar
 
       - text_sensor.template.publish: { id: passo_corrente, state: "Passo 3/5: Aquecimento parcial ( +2.0 °C )" }
@@ -1570,8 +1596,7 @@ script:
       - if:
           condition: { lambda: "return id(g_cal_erro);" }
           then:
-            - script.execute: script_parada_segura
-            - text_sensor.template.publish: { id: ciclo_corrente, state: "Auto-Calibração abortada (Erro Passo 3)" }
+            - script.execute: { id: script_encerrar_procedimento, msg: "Auto-Calibração abortada (Erro Passo 3)", parar_seguro: true }
             - script.stop: script_auto_calibrar
       - switch.turn_on: rele_resistencia
       - wait_until:
@@ -1597,8 +1622,7 @@ script:
       - if:
           condition: { lambda: "return id(g_cal_erro);" }
           then:
-            - script.execute: script_parada_segura
-            - text_sensor.template.publish: { id: ciclo_corrente, state: "Auto-Calibração abortada (Erro Passo 3)" }
+            - script.execute: { id: script_encerrar_procedimento, msg: "Auto-Calibração abortada (Erro Passo 3)", parar_seguro: true }
             - script.stop: script_auto_calibrar
 
       - text_sensor.template.publish: { id: passo_corrente, state: "Passo 4/5: Descarga ( medindo Td base )" }
@@ -1614,8 +1638,7 @@ script:
       - if:
           condition: { lambda: "return id(g_cal_erro);" }
           then:
-            - script.execute: script_parada_segura
-            - text_sensor.template.publish: { id: ciclo_corrente, state: "Auto-Calibração abortada (Erro Passo 4)" }
+            - script.execute: { id: script_encerrar_procedimento, msg: "Auto-Calibração abortada (Erro Passo 4)", parar_seguro: true }
             - script.stop: script_auto_calibrar
 
       - text_sensor.template.publish: { id: passo_corrente, state: "Passo 5/5: Carga 2 ( Tc, Ze e Vs )" }
@@ -1646,8 +1669,7 @@ script:
       - if:
           condition: { lambda: "return id(g_cal_erro);" }
           then:
-            - script.execute: script_parada_segura
-            - text_sensor.template.publish: { id: ciclo_corrente, state: "Auto-Calibração abortada (Erro Passo 5)" }
+            - script.execute: { id: script_encerrar_procedimento, msg: "Auto-Calibração abortada (Erro Passo 5)", parar_seguro: true }
             - script.stop: script_auto_calibrar
 
       - lambda: "id(g_ciclo_ativo) = 0;"
@@ -1655,9 +1677,7 @@ script:
       - script.execute: script_publicar_parametros_ui
       - script.execute: script_recalcular_parametros
       - text_sensor.template.publish: { id: ultimo_alerta, state: "Auto-Calibração concluída com sucesso!" }
-      - text_sensor.template.publish: { id: ciclo_corrente, state: "Auto-Calibração concluída" }
-      - text_sensor.template.publish: { id: passo_corrente, state: "—" }
-      - text_sensor.template.publish: { id: subpasso_corrente, state: "—" }
+      - script.execute: { id: script_encerrar_procedimento, msg: "Auto-Calibração concluída", parar_seguro: false }
 
   # 7. UTILIDADES
   - id: script_util_esvaziar
@@ -1674,9 +1694,7 @@ script:
       - lambda: "id(g_ciclo_ativo) = 0;"
       - switch.template.publish: { id: util_esvaziar_tanque, state: OFF }
       - switch.template.publish: { id: util_esvaziar_tudo, state: OFF }
-      - text_sensor.template.publish: { id: ciclo_corrente, state: "Descarga concluída" }
-      - text_sensor.template.publish: { id: passo_corrente, state: "—" }
-      - text_sensor.template.publish: { id: subpasso_corrente, state: "—" }
+      - script.execute: { id: script_encerrar_procedimento, msg: "Descarga concluída", parar_seguro: false }
 
   - id: script_util_encher
     mode: single
@@ -1687,9 +1705,7 @@ script:
       - script.wait: script_fluxo_carga
       - lambda: "id(g_ciclo_ativo) = 0;"
       - switch.template.publish: { id: util_encher_tanque, state: OFF }
-      - text_sensor.template.publish: { id: ciclo_corrente, state: "Tanque cheio" }
-      - text_sensor.template.publish: { id: passo_corrente, state: "—" }
-      - text_sensor.template.publish: { id: subpasso_corrente, state: "—" }
+      - script.execute: { id: script_encerrar_procedimento, msg: "Tanque cheio", parar_seguro: false }
 
   - id: script_util_circular
     mode: single
