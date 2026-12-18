@@ -667,6 +667,11 @@ interval:
             id(g_med_escorva_tmp_s) = (now - id(g_med_ts_ini)) / 1000.0f;
           }
 
+          // Modo de testes manuais (sem ciclo/utilidade ativo): sem intervenção do software
+          if (id(g_ciclo_ativo) == 0) {
+            return;
+          }
+
           // 1. RESISTÊNCIA (Segurança unificada SW/HW + Termostato por histerese)
           if (id(g_aquecimento_ativo) || id(rele_resistencia).state) {
             float t = id(temp_tanque).state;
