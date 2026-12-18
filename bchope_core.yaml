@@ -1113,11 +1113,19 @@ script:
       - lambda: "id(g_ts_misturador_on) = millis();"
       - output.set_level: { id: pwm_misturador, level: 20% }
       - delay: !lambda "return (uint32_t)id(g_misturador_pwm_step_ms);"
+      - output.set_level: { id: pwm_misturador, level: 30% }
+      - delay: !lambda "return (uint32_t)id(g_misturador_pwm_step_ms);"
       - output.set_level: { id: pwm_misturador, level: 40% }
+      - delay: !lambda "return (uint32_t)id(g_misturador_pwm_step_ms);"
+      - output.set_level: { id: pwm_misturador, level: 50% }
       - delay: !lambda "return (uint32_t)id(g_misturador_pwm_step_ms);"
       - output.set_level: { id: pwm_misturador, level: 60% }
       - delay: !lambda "return (uint32_t)id(g_misturador_pwm_step_ms);"
+      - output.set_level: { id: pwm_misturador, level: 70% }
+      - delay: !lambda "return (uint32_t)id(g_misturador_pwm_step_ms);"
       - output.set_level: { id: pwm_misturador, level: 80% }
+      - delay: !lambda "return (uint32_t)id(g_misturador_pwm_step_ms);"
+      - output.set_level: { id: pwm_misturador, level: 90% }
       - delay: !lambda "return (uint32_t)id(g_misturador_pwm_step_ms);"
       - output.set_level: { id: pwm_misturador, level: 100% }
 
