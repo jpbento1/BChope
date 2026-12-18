@@ -651,6 +651,7 @@ interval:
 
   - interval: 500ms
     then:
+      # yaml-embedded-languages: c++
       - lambda: |-
           uint32_t now = millis();
           uint32_t win_hw = (uint32_t)id(g_timeout_bloqueio_fisico_ms);
