@@ -1111,6 +1111,8 @@ script:
     mode: restart
     then:
       - lambda: "id(g_ts_misturador_on) = millis();"
+      - output.set_level: { id: pwm_misturador, level: 10% }
+      - delay: !lambda "return (uint32_t)id(g_misturador_pwm_step_ms);"
       - output.set_level: { id: pwm_misturador, level: 20% }
       - delay: !lambda "return (uint32_t)id(g_misturador_pwm_step_ms);"
       - output.set_level: { id: pwm_misturador, level: 30% }
