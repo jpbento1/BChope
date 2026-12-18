@@ -141,7 +141,7 @@ esphome:
       - script.execute: script_publicar_parametros_ui
       - script.execute: script_recalcular_parametros
       - script.execute: script_atualizar_ta_sensor
-      - lambda: |-
+      - lambda: |- #cpp
           id(cmd_virtual_fonte_torneira).publish_state(id(btn_fisico_fonte).state);
 
 esp32:
@@ -208,7 +208,7 @@ sensor:
     accuracy_decimals: 1
     update_interval: 2s
     on_raw_value:
-      - lambda: |-
+      - lambda: |- #cpp
           if (std::isnan(x)) {
             if (id(g_temp_nan_count) < 100) id(g_temp_nan_count) += 1;
           } else {
@@ -374,7 +374,7 @@ binary_sensor:
     pin: { number: GPIO13, mode: INPUT_PULLUP, inverted: true }
     filters: [ delayed_on_off: 100ms ]
     on_press:
-      - lambda: |-
+      - lambda: |- #cpp
           int cod = bchope::bloq_inicio(id(g_params_validos), id(g_ciclo_ativo));
           if (cod == bchope::BLOQ_OK) id(cmd_virtual_enxague).turn_on();
           else id(ultimo_alerta).publish_state(bchope::msg_alerta_inicio(cod));
@@ -387,7 +387,7 @@ binary_sensor:
     pin: { number: GPIO12, mode: INPUT_PULLUP, inverted: true }
     filters: [ delayed_on_off: 100ms ]
     on_press:
-      - lambda: |-
+      - lambda: |- #cpp
           int cod = bchope::bloq_inicio(id(g_params_validos), id(g_ciclo_ativo));
           if (cod == bchope::BLOQ_OK) id(cmd_virtual_lavagem).turn_on();
           else id(ultimo_alerta).publish_state(bchope::msg_alerta_inicio(cod));
@@ -400,7 +400,7 @@ binary_sensor:
     pin: { number: GPIO11, mode: INPUT_PULLUP, inverted: true }
     filters: [ delayed_on_off: 100ms ]
     on_press:
-      - lambda: |-
+      - lambda: |- #cpp
           int cod = bchope::bloq_inicio(id(g_params_validos), id(g_ciclo_ativo));
           if (cod == bchope::BLOQ_OK) id(cmd_virtual_secagem).turn_on();
           else id(ultimo_alerta).publish_state(bchope::msg_alerta_inicio(cod));
@@ -413,7 +413,7 @@ binary_sensor:
     pin: { number: GPIO10, mode: INPUT_PULLUP, inverted: true }
     filters: [ delayed_on_off: 100ms ]
     on_press:
-      - lambda: |-
+      - lambda: |- #cpp
           int cod = bchope::bloq_inicio(id(g_params_validos), id(g_ciclo_ativo));
           if (cod == bchope::BLOQ_OK) id(cmd_virtual_completo).turn_on();
           else id(ultimo_alerta).publish_state(bchope::msg_alerta_inicio(cod));
@@ -495,7 +495,7 @@ switch:
     optimistic: true
     restore_mode: ALWAYS_OFF
     turn_on_action:
-      - lambda: |-
+      - lambda: |- #cpp
           int cod = bchope::bloq_inicio(id(g_params_validos), id(g_ciclo_ativo));
           if (cod == bchope::BLOQ_OK) { id(g_ciclo_ativo) = 2; id(script_ciclo_enxague).execute(); }
           else { id(ultimo_alerta).publish_state(bchope::msg_alerta_inicio(cod)); id(cmd_virtual_enxague).publish_state(false); }
@@ -511,7 +511,7 @@ switch:
     optimistic: true
     restore_mode: ALWAYS_OFF
     turn_on_action:
-      - lambda: |-
+      - lambda: |- #cpp
           int cod = bchope::bloq_inicio(id(g_params_validos), id(g_ciclo_ativo));
           if (cod == bchope::BLOQ_OK) { id(g_ciclo_ativo) = 3; id(script_ciclo_lavagem).execute(); }
           else { id(ultimo_alerta).publish_state(bchope::msg_alerta_inicio(cod)); id(cmd_virtual_lavagem).publish_state(false); }
@@ -527,7 +527,7 @@ switch:
     optimistic: true
     restore_mode: ALWAYS_OFF
     turn_on_action:
-      - lambda: |-
+      - lambda: |- #cpp
           int cod = bchope::bloq_inicio(id(g_params_validos), id(g_ciclo_ativo));
           if (cod == bchope::BLOQ_OK) { id(g_ciclo_ativo) = 4; id(script_ciclo_secagem).execute(); }
           else { id(ultimo_alerta).publish_state(bchope::msg_alerta_inicio(cod)); id(cmd_virtual_secagem).publish_state(false); }
@@ -543,7 +543,7 @@ switch:
     optimistic: true
     restore_mode: ALWAYS_OFF
     turn_on_action:
-      - lambda: |-
+      - lambda: |- #cpp
           int cod = bchope::bloq_inicio(id(g_params_validos), id(g_ciclo_ativo));
           if (cod == bchope::BLOQ_OK) { id(g_ciclo_ativo) = 5; id(script_ciclo_completo).execute(); }
           else { id(ultimo_alerta).publish_state(bchope::msg_alerta_inicio(cod)); id(cmd_virtual_completo).publish_state(false); }
@@ -651,8 +651,7 @@ interval:
 
   - interval: 500ms
     then:
-      # cpp
-      - lambda: |-
+      - lambda: |- # cpp
           uint32_t now = millis();
           uint32_t win_hw = (uint32_t)id(g_timeout_bloqueio_fisico_ms);
           auto abortar = [&](const char* motivo) {
@@ -761,7 +760,7 @@ script:
   - id: script_atualizar_ta_sensor
     mode: single
     then:
-      - lambda: |-
+      - lambda: |- #cpp
           if (!id(g_aquecimento_ativo) && !id(rele_resistencia).state && id(g_ciclo_ativo) != 6) {
             float t = id(temp_tanque).state;
             if (!isnan(t) && t >= 5.0f && t <= 40.0f && t < (id(g_temp_alvo_c) - 0.5f)) {
@@ -777,7 +776,7 @@ script:
   - id: script_publicar_parametros_ui
     mode: restart
     then:
-      - lambda: |-
+      - lambda: |- #cpp
           id(num_tv_bomba_s).publish_state((float)id(g_tv_bomba_s));
           id(num_tv_retorno_s).publish_state((float)id(g_tv_retorno_s));
           id(num_tv_torneira_s).publish_state((float)id(g_tv_torneira_s));
@@ -831,7 +830,7 @@ script:
   - id: script_reset_todos_parametros
     mode: restart
     then:
-      - lambda: |-
+      - lambda: |- #cpp
           id(g_tv_bomba_s) = ${tv_bomba_s};
           id(g_tv_retorno_s) = ${tv_retorno_s};
           id(g_tv_torneira_s) = ${tv_torneira_s};
@@ -894,7 +893,7 @@ script:
   - id: script_recalcular_parametros
     mode: restart
     then:
-      - lambda: |-
+      - lambda: |- #cpp
           id(g_tv_bomba_ms)    = (uint32_t)(id(g_tv_bomba_s) * 1000);
           id(g_tv_retorno_ms)  = (uint32_t)(id(g_tv_retorno_s) * 1000);
           id(g_tv_torneira_ms) = (uint32_t)(id(g_tv_torneira_s) * 1000);
@@ -1057,7 +1056,7 @@ script:
       - script.stop: script_fluxo_limpeza
       - script.stop: script_prepara_valvulas
       - script.stop: script_misturador_ligar
-      - lambda: |-
+      - lambda: |- #cpp
           id(g_aquecimento_ativo) = false;
           id(g_ciclo_ativo) = 0;
           id(g_ts_misturador_on) = 0;
@@ -1088,7 +1087,7 @@ script:
       - if:
           condition: { lambda: "return parar_seguro;" }
           then: [ script.execute: script_parada_segura ]
-      - lambda: |-
+      - lambda: |- #cpp
           id(ciclo_corrente).publish_state(msg);
           id(passo_corrente).publish_state("—");
           id(subpasso_corrente).publish_state("—");
@@ -1126,7 +1125,7 @@ script:
     mode: single
     parameters: { v_bomba: bool, v_retorno: bool, v_ar_alterar: bool, v_ar: bool, v_torneira: bool }
     then:
-      - lambda: |-
+      - lambda: |- #cpp
           uint32_t wait_ms = 0;
           bool init_h = !id(g_valvulas_hidr_init);
           bool init_a = !id(g_valvula_ar_init);
@@ -1183,7 +1182,7 @@ script:
                         - script.execute: script_parada_segura
                         - text_sensor.template.publish: { id: ciclo_corrente, state: "ABORTADO: Timeout na Carga" }
                       else:
-                        - lambda: |-
+                        - lambda: |- #cpp
                             float dt_s = (id(g_med_ts_ini) > 0) ? (millis() - id(g_med_ts_ini)) / 1000.0f : 0.0f;
                             id(g_med_last_carga_s) = dt_s;
                             id(g_med_ts_ini) = 0;
@@ -1207,7 +1206,7 @@ script:
                   - script.execute: script_parada_segura
                   - text_sensor.template.publish: { id: ciclo_corrente, state: "ABORTADO: Timeout na Carga" }
                 else:
-                  - lambda: |-
+                  - lambda: |- #cpp
                       float dt_s = (id(g_med_ts_ini) > 0) ? (millis() - id(g_med_ts_ini)) / 1000.0f : 0.0f;
                       id(g_med_last_carga_s) = dt_s;
                       id(g_med_ts_ini) = 0;
@@ -1261,7 +1260,7 @@ script:
       - lambda: "id(g_med_ts_ini) = millis();"
       - switch.turn_on: rele_bomba
       - wait_until: { condition: { binary_sensor.is_on: boia_nivel_baixo }, timeout: !lambda "return id(g_timeout_descarga_ms);" }
-      - lambda: |-
+      - lambda: |- #cpp
           float dt_s = (id(boia_nivel_baixo).state && id(g_med_ts_ini) > 0) ? (millis() - id(g_med_ts_ini)) / 1000.0f : 0.0f;
           id(g_med_last_desc_s) = dt_s;
           id(g_med_ts_ini) = 0;
@@ -1317,7 +1316,7 @@ script:
       - text_sensor.template.publish: { id: passo_corrente, state: "Passo 1/5: Carga e Início do Aquecimento" }
       - script.execute: { id: script_fluxo_carga, salvar_emp: true }
       - script.wait: script_fluxo_carga
-      - lambda: |-
+      - lambda: |- #cpp
           float t = id(temp_tanque).state;
           id(g_cal_temp_ini) = (!isnan(t)) ? t : id(g_ta_c);
           id(g_cal_aq_ts_ini) = millis();
@@ -1341,7 +1340,7 @@ script:
             - script.execute: script_parada_segura
             - text_sensor.template.publish: { id: ciclo_corrente, state: "ABORTADO: Timeout de aquecimento" }
           else:
-            - lambda: |-
+            - lambda: |- #cpp
                 float dt_s = (id(g_cal_aq_ts_ini) > 0) ? (millis() - id(g_cal_aq_ts_ini)) / 1000.0f : 0.0f;
                 float d_temp = id(temp_tanque).state - id(g_cal_temp_ini);
                 if (dt_s > 10.0f && d_temp >= 1.5f && id(g_pr_w) > 0.0f) {
@@ -1559,7 +1558,7 @@ script:
       - text_sensor.template.publish: { id: passo_corrente, state: "Passo 2/5: Carga 1 ( Escorva, T1 e Ta )" }
       - script.execute: { id: script_fluxo_carga, salvar_emp: false }
       - script.wait: script_fluxo_carga
-      - lambda: |-
+      - lambda: |- #cpp
           float t = id(temp_tanque).state;
           if (id(g_med_last_carga_s) <= 2.0f || isnan(t) || t < 5.0f || t > 45.0f) {
             id(g_cal_erro) = true;
@@ -1577,7 +1576,7 @@ script:
 
       - text_sensor.template.publish: { id: passo_corrente, state: "Passo 3/5: Aquecimento parcial ( +2.0 °C )" }
       - text_sensor.template.publish: { id: subpasso_corrente, state: "Aquecendo água para estimar eficiência térmica..." }
-      - lambda: |-
+      - lambda: |- #cpp
           float t = id(temp_tanque).state;
           if (isnan(t) || t >= (id(g_temp_max_sw_c) - 3.0f)) {
             id(g_cal_erro) = true;
@@ -1596,7 +1595,7 @@ script:
           condition: { lambda: "return !isnan(id(temp_tanque).state) && id(temp_tanque).state >= (id(g_cal_temp_ini) + 2.0f);" }
           timeout: 300s
       - switch.turn_off: rele_resistencia
-      - lambda: |-
+      - lambda: |- #cpp
           float dt_s = (millis() - id(g_cal_aq_ts_ini)) / 1000.0f;
           float d_temp = id(temp_tanque).state - id(g_cal_temp_ini);
           if (isnan(id(temp_tanque).state) || d_temp < 1.8f || dt_s < 5.0f || id(g_pr_w) <= 0.0f) {
@@ -1621,7 +1620,7 @@ script:
       - text_sensor.template.publish: { id: passo_corrente, state: "Passo 4/5: Descarga ( medindo Td base )" }
       - script.execute: { id: script_fluxo_descarga, com_extra: false, salvar_emp: false }
       - script.wait: script_fluxo_descarga
-      - lambda: |-
+      - lambda: |- #cpp
           if (id(g_med_last_desc_s) <= 2.0f) {
             id(g_cal_erro) = true;
             id(ultimo_alerta).publish_state("ERRO CALIBRAÇÃO: Falha na medição de Descarga (Td base)");
@@ -1637,7 +1636,7 @@ script:
       - text_sensor.template.publish: { id: passo_corrente, state: "Passo 5/5: Carga 2 ( Tc, Ze e Vs )" }
       - script.execute: { id: script_fluxo_carga, salvar_emp: false }
       - script.wait: script_fluxo_carga
-      - lambda: |-
+      - lambda: |- #cpp
           float t2_s = id(g_med_last_carga_s);
           if (t2_s <= 2.0f) {
             id(g_cal_erro) = true;
