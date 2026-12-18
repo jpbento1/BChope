@@ -553,35 +553,16 @@ switch:
           then: [ script.execute: { id: script_encerrar_procedimento, msg: "Ciclo Completo interrompido", parar_seguro: true } ]
     web_server: { sorting_group_id: grp_ciclos, sorting_weight: 17 }
 
-  # D. TESTES INDIVIDUAIS (Grupo "Testes")
-  - { platform: template, id: teste_bomba, name: "Bomba", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ if: { condition: { lambda: "return id(g_ciclo_ativo) == 0;" }, then: [ switch.turn_on: rele_bomba ], else: [ lambda: 'id(ultimo_alerta).publish_state("Teste bloqueado: procedimento ativo");', switch.template.publish: { id: teste_bomba, state: OFF } ] } ], turn_off_action: [ switch.turn_off: rele_bomba ], web_server: { sorting_group_id: grp_testes, sorting_weight: 1 } }
-  - platform: template
-    id: teste_resistencia
-    name: "Resistência"
-    optimistic: true
-    restore_mode: ALWAYS_OFF
-    turn_on_action:
-      - lambda: |-
-          if (id(g_ciclo_ativo) != 0) {
-            id(ultimo_alerta).publish_state("Teste bloqueado: procedimento ativo");
-            id(teste_resistencia).publish_state(false);
-          } else {
-            int cod = bchope::bloq_resistencia(id(boia_nivel_baixo).state, id(temp_tanque).state, id(g_temp_max_sw_c));
-            if (cod == bchope::BLOQ_OK) id(rele_resistencia).turn_on();
-            else {
-              id(ultimo_alerta).publish_state(bchope::msg_alerta_resistencia(cod));
-              id(teste_resistencia).publish_state(false);
-            }
-          }
-    turn_off_action: [ switch.turn_off: rele_resistencia ]
-    web_server: { sorting_group_id: grp_testes, sorting_weight: 2 }
-  - { platform: template, id: teste_compressor, name: "Compressor", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ if: { condition: { lambda: "return id(g_ciclo_ativo) == 0;" }, then: [ switch.turn_on: rele_compressor ], else: [ lambda: 'id(ultimo_alerta).publish_state("Teste bloqueado: procedimento ativo");', switch.template.publish: { id: teste_compressor, state: OFF } ] } ], turn_off_action: [ switch.turn_off: rele_compressor ], web_server: { sorting_group_id: grp_testes, sorting_weight: 3 } }
-  - { platform: template, id: teste_valvula_torneira, name: "Válvula Torneira", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ if: { condition: { lambda: "return id(g_ciclo_ativo) == 0;" }, then: [ switch.turn_on: rele_valvula_torneira ], else: [ lambda: 'id(ultimo_alerta).publish_state("Teste bloqueado: procedimento ativo");', switch.template.publish: { id: teste_valvula_torneira, state: OFF } ] } ], turn_off_action: [ switch.turn_off: rele_valvula_torneira ], web_server: { sorting_group_id: grp_testes, sorting_weight: 4 } }
-  - { platform: template, id: teste_valvula_bomba, name: "Válvula Bomba ( Balde x Tanque )", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ if: { condition: { lambda: "return id(g_ciclo_ativo) == 0;" }, then: [ switch.turn_on: rele_valvula_bomba, lambda: "id(g_valvulas_hidr_init) = false;" ], else: [ lambda: 'id(ultimo_alerta).publish_state("Teste bloqueado: procedimento ativo");', switch.template.publish: { id: teste_valvula_bomba, state: OFF } ] } ], turn_off_action: [ switch.turn_off: rele_valvula_bomba, lambda: "id(g_valvulas_hidr_init) = false;" ], web_server: { sorting_group_id: grp_testes, sorting_weight: 5 } }
-  - { platform: template, id: teste_valvula_retorno, name: "Válvula Retorno ( Descarte x Tanque )", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ if: { condition: { lambda: "return id(g_ciclo_ativo) == 0;" }, then: [ switch.turn_on: rele_valvula_retorno, lambda: "id(g_valvulas_hidr_init) = false;" ], else: [ lambda: 'id(ultimo_alerta).publish_state("Teste bloqueado: procedimento ativo");', switch.template.publish: { id: teste_valvula_retorno, state: OFF } ] } ], turn_off_action: [ switch.turn_off: rele_valvula_retorno, lambda: "id(g_valvulas_hidr_init) = false;" ], web_server: { sorting_group_id: grp_testes, sorting_weight: 6 } }
-  - { platform: template, id: teste_valvula_dispenser, name: "Válvula Dispenser", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ if: { condition: { lambda: "return id(g_ciclo_ativo) == 0;" }, then: [ switch.turn_on: rele_valvula_dispenser ], else: [ lambda: 'id(ultimo_alerta).publish_state("Teste bloqueado: procedimento ativo");', switch.template.publish: { id: teste_valvula_dispenser, state: OFF } ] } ], turn_off_action: [ switch.turn_off: rele_valvula_dispenser ], web_server: { sorting_group_id: grp_testes, sorting_weight: 7 } }
-  - { platform: template, id: teste_valvula_ar, name: "Válvula Ar ( Torneira x Balde )", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ if: { condition: { lambda: "return id(g_ciclo_ativo) == 0;" }, then: [ switch.turn_on: rele_valvula_ar, lambda: "id(g_valvula_ar_init) = false;" ], else: [ lambda: 'id(ultimo_alerta).publish_state("Teste bloqueado: procedimento ativo");', switch.template.publish: { id: teste_valvula_ar, state: OFF } ] } ], turn_off_action: [ switch.turn_off: rele_valvula_ar, lambda: "id(g_valvula_ar_init) = false;" ], web_server: { sorting_group_id: grp_testes, sorting_weight: 8 } }
-  - { platform: template, id: teste_misturador, name: "Misturador", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ if: { condition: { lambda: "return id(g_ciclo_ativo) == 0;" }, then: [ script.execute: script_misturador_ligar ], else: [ lambda: 'id(ultimo_alerta).publish_state("Teste bloqueado: procedimento ativo");', switch.template.publish: { id: teste_misturador, state: OFF } ] } ], turn_off_action: [ script.execute: script_misturador_desligar ], web_server: { sorting_group_id: grp_testes, sorting_weight: 9 } }
+  # D. TESTES INDIVIDUAIS (Grupo "Testes" — sem bloqueios de software)
+  - { platform: template, id: teste_bomba, name: "Bomba", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ switch.turn_on: rele_bomba ], turn_off_action: [ switch.turn_off: rele_bomba ], web_server: { sorting_group_id: grp_testes, sorting_weight: 1 } }
+  - { platform: template, id: teste_resistencia, name: "Resistência", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ switch.turn_on: rele_resistencia ], turn_off_action: [ switch.turn_off: rele_resistencia ], web_server: { sorting_group_id: grp_testes, sorting_weight: 2 } }
+  - { platform: template, id: teste_compressor, name: "Compressor", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ switch.turn_on: rele_compressor ], turn_off_action: [ switch.turn_off: rele_compressor ], web_server: { sorting_group_id: grp_testes, sorting_weight: 3 } }
+  - { platform: template, id: teste_valvula_torneira, name: "Válvula Torneira", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ switch.turn_on: rele_valvula_torneira ], turn_off_action: [ switch.turn_off: rele_valvula_torneira ], web_server: { sorting_group_id: grp_testes, sorting_weight: 4 } }
+  - { platform: template, id: teste_valvula_bomba, name: "Válvula Bomba ( Balde x Tanque )", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ switch.turn_on: rele_valvula_bomba, lambda: "id(g_valvulas_hidr_init) = false;" ], turn_off_action: [ switch.turn_off: rele_valvula_bomba, lambda: "id(g_valvulas_hidr_init) = false;" ], web_server: { sorting_group_id: grp_testes, sorting_weight: 5 } }
+  - { platform: template, id: teste_valvula_retorno, name: "Válvula Retorno ( Descarte x Tanque )", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ switch.turn_on: rele_valvula_retorno, lambda: "id(g_valvulas_hidr_init) = false;" ], turn_off_action: [ switch.turn_off: rele_valvula_retorno, lambda: "id(g_valvulas_hidr_init) = false;" ], web_server: { sorting_group_id: grp_testes, sorting_weight: 6 } }
+  - { platform: template, id: teste_valvula_dispenser, name: "Válvula Dispenser", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ switch.turn_on: rele_valvula_dispenser ], turn_off_action: [ switch.turn_off: rele_valvula_dispenser ], web_server: { sorting_group_id: grp_testes, sorting_weight: 7 } }
+  - { platform: template, id: teste_valvula_ar, name: "Válvula Ar ( Torneira x Balde )", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ switch.turn_on: rele_valvula_ar, lambda: "id(g_valvula_ar_init) = false;" ], turn_off_action: [ switch.turn_off: rele_valvula_ar, lambda: "id(g_valvula_ar_init) = false;" ], web_server: { sorting_group_id: grp_testes, sorting_weight: 8 } }
+  - { platform: template, id: teste_misturador, name: "Misturador", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ script.execute: script_misturador_ligar ], turn_off_action: [ script.execute: script_misturador_desligar ], web_server: { sorting_group_id: grp_testes, sorting_weight: 9 } }
 
   # E. UTILIDADES (Grupo "Utilidades")
   - platform: template
