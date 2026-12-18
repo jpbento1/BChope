@@ -1126,8 +1126,6 @@ script:
       - output.set_level: { id: pwm_misturador, level: 70% }
       - delay: !lambda "return (uint32_t)id(g_misturador_pwm_step_ms);"
       - output.set_level: { id: pwm_misturador, level: 80% }
-      - delay: !lambda "return (uint32_t)id(g_misturador_pwm_step_ms);"
-      - output.set_level: { id: pwm_misturador, level: 90% }
 
   - id: script_misturador_desligar
     mode: restart
