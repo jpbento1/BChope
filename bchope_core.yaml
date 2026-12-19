@@ -128,6 +128,10 @@ globals:
   - { id: g_cal_aq_ts_ini, type: uint32_t, restore_value: false, initial_value: "0" }
   - { id: g_cal_erro, type: bool, restore_value: false, initial_value: "false" }
   - { id: g_temp_nan_count, type: int, restore_value: false, initial_value: "0" }
+  - { id: g_fb_ok_bomba, type: bool, restore_value: false, initial_value: "false" }
+  - { id: g_fb_ok_resistencia, type: bool, restore_value: false, initial_value: "false" }
+  - { id: g_fb_ok_compressor, type: bool, restore_value: false, initial_value: "false" }
+  - { id: g_fb_ok_torneira, type: bool, restore_value: false, initial_value: "false" }
 
 esphome:
   name: bchope
@@ -184,8 +188,10 @@ web_server:
     username: !secret web_server_username
     password: !secret web_server_password
   sorting_groups:
-    - { id: grp_testes, name: "Testes", sorting_weight: 1 }
-    - { id: grp_utilidades, name: "Utilidades", sorting_weight: 5 }
+    - { id: grp_estado, name: "Estado", sorting_weight: 0 }
+    - { id: grp_calibracao, name: "Calibração", sorting_weight: 2 }
+    - { id: grp_testes, name: "Testes", sorting_weight: 3 }
+    - { id: grp_utilidades, name: "Utilidades", sorting_weight: 4 }
     - { id: grp_status, name: "1. Status & Telemetria", sorting_weight: 10 }
     - { id: grp_sensores, name: "2. Sensores & Estados", sorting_weight: 20 }
     - { id: grp_ciclos, name: "3. Ciclos", sorting_weight: 30 }
@@ -217,6 +223,20 @@ sensor:
     web_server: { sorting_group_id: grp_status, sorting_weight: 1 }
 
 text_sensor:
+  # --- ESTADO (Fixo no topo) ---
+  - { platform: template, id: ciclo_corrente, name: "Ciclo Corrente", web_server: { sorting_group_id: grp_estado, sorting_weight: 1 } }
+  - { platform: template, id: passo_corrente, name: "Passo Corrente", web_server: { sorting_group_id: grp_estado, sorting_weight: 2 } }
+  - { platform: template, id: subpasso_corrente, name: "Subpasso Corrente", web_server: { sorting_group_id: grp_estado, sorting_weight: 3 } }
+
+  # --- DEV > CALIBRAÇÃO ---
+  - { platform: template, id: emp_escorva, name: "  ↳ Tempo de Escorva da Bomba", web_server: { sorting_group_id: grp_calibracao, sorting_weight: 2 } }
+  - { platform: template, id: emp_tc, name: "  ↳ Tempo de Carga ( Tc )", web_server: { sorting_group_id: grp_calibracao, sorting_weight: 3 } }
+  - { platform: template, id: emp_td, name: "  ↳ Tempo de Descarga ( Td )", web_server: { sorting_group_id: grp_calibracao, sorting_weight: 4 } }
+  - { platform: template, id: tel_aquec, name: "  ↳ Tempo de Aquecimento ( t )", web_server: { sorting_group_id: grp_calibracao, sorting_weight: 5 } }
+  - { platform: template, id: emp_ze, name: "  ↳ Vazão Efetiva na Serpentina ( Ze )", web_server: { sorting_group_id: grp_calibracao, sorting_weight: 6 } }
+  - { platform: template, id: emp_vs, name: "  ↳ Volume da Serpentina ( Vs )", web_server: { sorting_group_id: grp_calibracao, sorting_weight: 7 } }
+  - { platform: template, id: emp_et, name: "  ↳ Eficiência Térmica ( Et )", web_server: { sorting_group_id: grp_calibracao, sorting_weight: 8 } }
+
   # --- 1. STATUS & TELEMETRIA ---
   - { platform: template, id: ultimo_alerta, name: "Último Alerta / Bloqueio", web_server: { sorting_group_id: grp_status, sorting_weight: 2 } }
   - { platform: template, id: tel_ta, name: "  ↳ Temperatura Ambiente da Água ( Ta )", web_server: { sorting_group_id: grp_status, sorting_weight: 10 } }
@@ -224,20 +244,7 @@ text_sensor:
   - { platform: template, id: res_te, name: "  ↳ Tempo de Enxágue ( Te )", web_server: { sorting_group_id: grp_status, sorting_weight: 12 } }
   - { platform: template, id: res_diluicao, name: "  ↳ Pulsos de Diluição ( N / Tp )", web_server: { sorting_group_id: grp_status, sorting_weight: 13 } }
 
-  # Parâmetros Unificados (após o botão Auto-Calibrar — iniciam com valor teórico e atualizam empiricamente)
-  - { platform: template, id: emp_escorva, name: "  ↳ Tempo de Escorva da Bomba", web_server: { sorting_group_id: grp_status, sorting_weight: 21 } }
-  - { platform: template, id: emp_tc, name: "  ↳ Tempo de Carga ( Tc )", web_server: { sorting_group_id: grp_status, sorting_weight: 22 } }
-  - { platform: template, id: emp_td, name: "  ↳ Tempo de Descarga ( Td )", web_server: { sorting_group_id: grp_status, sorting_weight: 23 } }
-  - { platform: template, id: tel_aquec, name: "  ↳ Tempo de Aquecimento ( t )", web_server: { sorting_group_id: grp_status, sorting_weight: 24 } }
-  - { platform: template, id: emp_ze, name: "  ↳ Vazão Efetiva na Serpentina ( Ze )", web_server: { sorting_group_id: grp_status, sorting_weight: 25 } }
-  - { platform: template, id: emp_vs, name: "  ↳ Volume da Serpentina ( Vs )", web_server: { sorting_group_id: grp_status, sorting_weight: 26 } }
-  - { platform: template, id: emp_et, name: "  ↳ Eficiência Térmica ( Et )", web_server: { sorting_group_id: grp_status, sorting_weight: 27 } }
-
-  # --- 3. CICLOS (Status + Comandos unificados) ---
-  - { platform: template, id: ciclo_corrente, name: "Ciclo Corrente", web_server: { sorting_group_id: grp_ciclos, sorting_weight: 1 } }
-  - { platform: template, id: passo_corrente, name: "Passo Corrente", web_server: { sorting_group_id: grp_ciclos, sorting_weight: 2 } }
-  - { platform: template, id: subpasso_corrente, name: "Subpasso Corrente", web_server: { sorting_group_id: grp_ciclos, sorting_weight: 3 } }
-
+  # --- 3. CICLOS (Tempos previstos) ---
   - { platform: template, id: prev_enxague, name: "  ↳ Tempo —", web_server: { sorting_group_id: grp_ciclos, sorting_weight: 12 } }
   - { platform: template, id: prev_lavagem, name: "  ↳ Tempo * —", web_server: { sorting_group_id: grp_ciclos, sorting_weight: 14 } }
   - { platform: template, id: prev_secagem, name: "  ↳ Tempo ** —", web_server: { sorting_group_id: grp_ciclos, sorting_weight: 16 } }
@@ -434,10 +441,10 @@ switch:
     restore_mode: ALWAYS_OFF
     pin: { number: GPIO47, inverted: true }
     on_turn_on:
-      - lambda: "id(g_ts_bomba_on) = millis(); id(g_ts_bomba_sem_fluxo) = millis();"
+      - lambda: "id(g_ts_bomba_on) = millis(); id(g_ts_bomba_sem_fluxo) = millis(); id(g_fb_ok_bomba) = false;"
       - switch.template.publish: { id: teste_bomba, state: ON }
     on_turn_off:
-      - lambda: "id(g_ts_bomba_on) = 0; id(g_ts_bomba_sem_fluxo) = 0;"
+      - lambda: "id(g_ts_bomba_on) = 0; id(g_ts_bomba_sem_fluxo) = 0; id(g_fb_ok_bomba) = false;"
       - switch.template.publish: { id: teste_bomba, state: OFF }
 
   - platform: gpio
@@ -445,31 +452,31 @@ switch:
     internal: true
     restore_mode: ALWAYS_OFF
     pin: { number: GPIO38, inverted: true }
-    on_turn_on: [ lambda: "id(g_ts_resistencia_on) = millis();", switch.template.publish: { id: teste_resistencia, state: ON } ]
-    on_turn_off: [ lambda: "id(g_ts_resistencia_on) = 0;", switch.template.publish: { id: teste_resistencia, state: OFF } ]
+    on_turn_on: [ lambda: "id(g_ts_resistencia_on) = millis(); id(g_fb_ok_resistencia) = false;", switch.template.publish: { id: teste_resistencia, state: ON } ]
+    on_turn_off: [ lambda: "id(g_ts_resistencia_on) = 0; id(g_fb_ok_resistencia) = false;", switch.template.publish: { id: teste_resistencia, state: OFF } ]
 
   - platform: gpio
     id: rele_compressor
     internal: true
     restore_mode: ALWAYS_OFF
     pin: { number: GPIO39, inverted: true }
-    on_turn_on: [ lambda: "id(g_ts_compressor_on) = millis();", switch.template.publish: { id: teste_compressor, state: ON } ]
-    on_turn_off: [ lambda: "id(g_ts_compressor_on) = 0;", switch.template.publish: { id: teste_compressor, state: OFF } ]
+    on_turn_on: [ lambda: "id(g_ts_compressor_on) = millis(); id(g_fb_ok_compressor) = false;", switch.template.publish: { id: teste_compressor, state: ON } ]
+    on_turn_off: [ lambda: "id(g_ts_compressor_on) = 0; id(g_fb_ok_compressor) = false;", switch.template.publish: { id: teste_compressor, state: OFF } ]
 
   - platform: gpio
     id: rele_valvula_torneira
     internal: true
     restore_mode: ALWAYS_OFF
     pin: { number: GPIO40, inverted: true }
-    on_turn_on: [ lambda: "id(g_ts_torneira_on) = millis();", switch.template.publish: { id: teste_valvula_torneira, state: ON } ]
-    on_turn_off: [ lambda: "id(g_ts_torneira_on) = 0;", switch.template.publish: { id: teste_valvula_torneira, state: OFF } ]
+    on_turn_on: [ lambda: "id(g_ts_torneira_on) = millis(); id(g_fb_ok_torneira) = false;", switch.template.publish: { id: teste_valvula_torneira, state: ON } ]
+    on_turn_off: [ lambda: "id(g_ts_torneira_on) = 0; id(g_fb_ok_torneira) = false;", switch.template.publish: { id: teste_valvula_torneira, state: OFF } ]
 
   - { platform: gpio, id: rele_valvula_bomba, internal: true, restore_mode: ALWAYS_OFF, pin: { number: GPIO41, inverted: true }, on_turn_on: [ switch.template.publish: { id: teste_valvula_bomba, state: ON } ], on_turn_off: [ switch.template.publish: { id: teste_valvula_bomba, state: OFF } ] }
   - { platform: gpio, id: rele_valvula_retorno, internal: true, restore_mode: ALWAYS_OFF, pin: { number: GPIO42, inverted: true }, on_turn_on: [ switch.template.publish: { id: teste_valvula_retorno, state: ON } ], on_turn_off: [ switch.template.publish: { id: teste_valvula_retorno, state: OFF } ] }
   - { platform: gpio, id: rele_valvula_dispenser, internal: true, restore_mode: ALWAYS_OFF, pin: { number: GPIO2, inverted: true }, on_turn_on: [ switch.template.publish: { id: teste_valvula_dispenser, state: ON } ], on_turn_off: [ switch.template.publish: { id: teste_valvula_dispenser, state: OFF } ] }
   - { platform: gpio, id: rele_valvula_ar, internal: true, restore_mode: ALWAYS_OFF, pin: { number: GPIO1, inverted: true }, on_turn_on: [ switch.template.publish: { id: teste_valvula_ar, state: ON } ], on_turn_off: [ switch.template.publish: { id: teste_valvula_ar, state: OFF } ] }
 
-  # B. AUTO-CALIBRAR (Grupo "1. Status & Telemetria", antes dos itens empíricos/unificados)
+  # B. AUTO-CALIBRAR (Grupo Dev > Calibração)
   - platform: template
     id: cmd_auto_calibrar
     name: "Auto-Calibrar"
@@ -484,7 +491,7 @@ switch:
       - if:
           condition: { lambda: "return id(g_ciclo_ativo) == 6;" }
           then: [ script.execute: { id: script_encerrar_procedimento, msg: "Auto-Calibração interrompida pelo usuário", parar_seguro: true } ]
-    web_server: { sorting_group_id: grp_status, sorting_weight: 20 }
+    web_server: { sorting_group_id: grp_calibracao, sorting_weight: 1 }
 
   # C. COMANDOS VIRTUAIS DOS CICLOS (Grupo "3. Ciclos")
   - { platform: template, id: cmd_virtual_fonte_torneira, name: "Fonte Externa ( Balde x Torneira )", optimistic: true, restore_mode: ALWAYS_OFF, web_server: { sorting_group_id: grp_ciclos, sorting_weight: 10 } }
@@ -553,7 +560,7 @@ switch:
           then: [ script.execute: { id: script_encerrar_procedimento, msg: "Ciclo Completo interrompido", parar_seguro: true } ]
     web_server: { sorting_group_id: grp_ciclos, sorting_weight: 17 }
 
-  # D. TESTES INDIVIDUAIS (Grupo "Testes" — sem bloqueios de software)
+  # D. TESTES INDIVIDUAIS (Grupo Dev > Testes)
   - { platform: template, id: teste_bomba, name: "Bomba", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ switch.turn_on: rele_bomba ], turn_off_action: [ switch.turn_off: rele_bomba ], web_server: { sorting_group_id: grp_testes, sorting_weight: 1 } }
   - { platform: template, id: teste_resistencia, name: "Resistência", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ switch.turn_on: rele_resistencia ], turn_off_action: [ switch.turn_off: rele_resistencia ], web_server: { sorting_group_id: grp_testes, sorting_weight: 2 } }
   - { platform: template, id: teste_compressor, name: "Compressor", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ switch.turn_on: rele_compressor ], turn_off_action: [ switch.turn_off: rele_compressor ], web_server: { sorting_group_id: grp_testes, sorting_weight: 3 } }
@@ -564,7 +571,7 @@ switch:
   - { platform: template, id: teste_valvula_ar, name: "Válvula Ar ( Torneira x Balde )", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ switch.turn_on: rele_valvula_ar, lambda: "id(g_valvula_ar_init) = false;" ], turn_off_action: [ switch.turn_off: rele_valvula_ar, lambda: "id(g_valvula_ar_init) = false;" ], web_server: { sorting_group_id: grp_testes, sorting_weight: 8 } }
   - { platform: template, id: teste_misturador, name: "Misturador", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ script.execute: script_misturador_ligar ], turn_off_action: [ script.execute: script_misturador_desligar ], web_server: { sorting_group_id: grp_testes, sorting_weight: 9 } }
 
-  # E. UTILIDADES (Grupo "Utilidades")
+  # E. UTILIDADES (Grupo Dev > Utilidades)
   - platform: template
     id: util_esvaziar_tanque
     name: "Esvaziar Tanque"
@@ -667,8 +674,33 @@ interval:
             id(g_med_escorva_tmp_s) = (now - id(g_med_ts_ini)) / 1000.0f;
           }
 
-          // Modo de testes manuais (sem ciclo/utilidade ativo): sem intervenção do software
+          // Modo de testes manuais (grupo Dev > Testes): supervisiona feedback HW e bloqueio físico
           if (id(g_ciclo_ativo) == 0) {
+            auto checar_manual = [&](switch_::Switch *rele, bool fb_on, uint32_t ts_on, bool &fb_ok, const char *nome) {
+              if (!rele->state) return;
+              if (fb_on) {
+                fb_ok = true;
+              } else if (fb_ok) {
+                rele->turn_off();
+                std::string msg = std::string("Bloqueio físico de ") + nome;
+                id(ultimo_alerta).publish_state(msg);
+                id(ciclo_corrente).publish_state(msg);
+                id(passo_corrente).publish_state("—");
+                id(subpasso_corrente).publish_state("—");
+              } else if (ts_on > 0 && (now - ts_on) >= win_hw) {
+                rele->turn_off();
+                std::string msg = std::string(nome) + " não acionado";
+                id(ultimo_alerta).publish_state(msg);
+                id(ciclo_corrente).publish_state(msg);
+                id(passo_corrente).publish_state("—");
+                id(subpasso_corrente).publish_state("—");
+              }
+            };
+
+            checar_manual(id(rele_bomba), id(fb_bomba_ligada).state, id(g_ts_bomba_on), id(g_fb_ok_bomba), "Bomba");
+            checar_manual(id(rele_resistencia), id(fb_resistencia_ligada).state, id(g_ts_resistencia_on), id(g_fb_ok_resistencia), "Resistência");
+            checar_manual(id(rele_compressor), id(fb_compressor_ligado).state, id(g_ts_compressor_on), id(g_fb_ok_compressor), "Compressor");
+            checar_manual(id(rele_valvula_torneira), id(fb_torneira_ligada).state, id(g_ts_torneira_on), id(g_fb_ok_torneira), "Válvula Torneira");
             return;
           }
 
@@ -894,54 +926,54 @@ script:
     mode: restart
     then:
       - lambda: |- #cpp
-          id(g_tv_bomba_ms)    = (uint32_t)(id(g_tv_bomba_s) * 1000);
-          id(g_tv_retorno_ms)  = (uint32_t)(id(g_tv_retorno_s) * 1000);
+          id(g_tv_bomba_ms) = (uint32_t)(id(g_tv_bomba_s) * 1000);
+          id(g_tv_retorno_ms) = (uint32_t)(id(g_tv_retorno_s) * 1000);
           id(g_tv_torneira_ms) = (uint32_t)(id(g_tv_torneira_s) * 1000);
-          id(g_tv_ar_ms)       = (uint32_t)(id(g_tv_ar_s) * 1000);
+          id(g_tv_ar_ms) = (uint32_t)(id(g_tv_ar_s) * 1000);
 
-          float rs_cm  = id(g_ds_cm) / 2.0f;
+          float rs_cm = id(g_ds_cm) / 2.0f;
           float vs_teo = 3.14159265f * rs_cm * rs_cm * (id(g_ls_m) * 100.0f) / 1000.0f;
-          float vs_l   = (id(g_emp_vs_l) > 0.0f) ? id(g_emp_vs_l) : vs_teo;
+          float vs_l = (id(g_emp_vs_l) > 0.0f) ? id(g_emp_vs_l) : vs_teo;
 
           float ze_teo = id(g_zn_l_min) * (1.0f - id(g_pa_atrito));
-          float ze     = (id(g_emp_ze_l_min) > 0.0f) ? id(g_emp_ze_l_min) : ze_teo;
+          float ze = (id(g_emp_ze_l_min) > 0.0f) ? id(g_emp_ze_l_min) : ze_teo;
 
-          float vm_l   = id(g_vt_u_l) * (float)id(g_f_renovacao);
-          float ve_l   = vs_l * (float)id(g_f_renovacao);
+          float vm_l = id(g_vt_u_l) * (float)id(g_f_renovacao);
+          float ve_l = vs_l * (float)id(g_f_renovacao);
 
           int n_pulsos = (id(g_vd_l) > 0.0f) ? (int)ceilf(vm_l / id(g_vd_l)) : 7;
-          int tc_teo   = (id(g_zn_l_min) > 0.0f) ? (int)ceilf((id(g_vt_u_l) / id(g_zn_l_min)) * 60.0f) : 26;
-          int tc_s     = (id(g_emp_tc_s) > 0.0f) ? (int)ceilf(id(g_emp_tc_s)) : tc_teo;
-          int td_base  = (id(g_emp_td_base_s) > 0.0f) ? (int)ceilf(id(g_emp_td_base_s)) : tc_s;
-          int td_s     = td_base + id(g_td_extra_pos_boia_s);
-          int te_s     = (ze > 0.0f) ? (int)ceilf((ve_l / ze) * 60.0f) : 124;
-          int tp_s     = (id(g_zn_l_min) > 0.0f) ? (int)ceilf((id(g_vd_l) / id(g_zn_l_min)) * 60.0f) : 12;
+          int tc_teo = (id(g_zn_l_min) > 0.0f) ? (int)ceilf((id(g_vt_u_l) / id(g_zn_l_min)) * 60.0f) : 26;
+          int tc_s = (id(g_emp_tc_s) > 0.0f) ? (int)ceilf(id(g_emp_tc_s)) : tc_teo;
+          int td_base = (id(g_emp_td_base_s) > 0.0f) ? (int)ceilf(id(g_emp_td_base_s)) : tc_s;
+          int td_s = td_base + id(g_td_extra_pos_boia_s);
+          int te_s = (ze > 0.0f) ? (int)ceilf((ve_l / ze) * 60.0f) : 124;
+          int tp_s = (id(g_zn_l_min) > 0.0f) ? (int)ceilf((id(g_vd_l) / id(g_zn_l_min)) * 60.0f) : 12;
           float escorva_s = (id(g_emp_escorva_s) > 0.0f) ? id(g_emp_escorva_s) : 2.0f;
 
-          id(g_n_pulsos_diluicao)       = n_pulsos;
-          id(g_te_enxague_s)            = te_s;
-          id(g_tp_s)                    = tp_s;
-          id(g_tp_pulso_bomba_ms)       = (uint32_t)(tp_s * 1000);
-          id(g_trb_pausa_bomba_ms)      = (uint32_t)(id(g_trb_pausa_bomba_s) * 1000);
-          id(g_td_extra_pos_boia_ms)    = (uint32_t)(id(g_td_extra_pos_boia_s) * 1000);
-          id(g_t_limp_circ1_ms)         = (uint32_t)(id(g_t_limp_circ1_s) * 1000);
-          id(g_t_limp_molho_ms)         = (uint32_t)(id(g_t_limp_molho_s) * 1000);
-          id(g_t_limp_circ_curta_ms)    = (uint32_t)(id(g_t_limp_circ_curta_s) * 1000);
+          id(g_n_pulsos_diluicao) = n_pulsos;
+          id(g_te_enxague_s) = te_s;
+          id(g_tp_s) = tp_s;
+          id(g_tp_pulso_bomba_ms) = (uint32_t)(tp_s * 1000);
+          id(g_trb_pausa_bomba_ms) = (uint32_t)(id(g_trb_pausa_bomba_s) * 1000);
+          id(g_td_extra_pos_boia_ms) = (uint32_t)(id(g_td_extra_pos_boia_s) * 1000);
+          id(g_t_limp_circ1_ms) = (uint32_t)(id(g_t_limp_circ1_s) * 1000);
+          id(g_t_limp_molho_ms) = (uint32_t)(id(g_t_limp_molho_s) * 1000);
+          id(g_t_limp_circ_curta_ms) = (uint32_t)(id(g_t_limp_circ_curta_s) * 1000);
           id(g_n_rodadas_enxague_final) = id(g_f_renovacao);
           id(g_t_enxfinal_dispenser_ms) = (uint32_t)(id(g_t_enxfinal_dispenser_s) * 1000);
           int rest_enx = id(g_t_enxfinal_total_s) - id(g_t_enxfinal_dispenser_s);
-          id(g_t_enxfinal_restante_ms)  = (uint32_t)((rest_enx > 0 ? rest_enx : 1) * 1000);
+          id(g_t_enxfinal_restante_ms) = (uint32_t)((rest_enx > 0 ? rest_enx : 1) * 1000);
 
           float et_ef = (id(g_emp_et) > 0.0f) ? id(g_emp_et) : id(g_et_eficiencia);
           float pe_w = id(g_pr_w) * et_ef;
           float dt_c = id(g_temp_alvo_c) - id(g_ta_c);
-          float q_j  = id(g_vt_u_l) * id(g_c_agua_j_kg_c) * dt_c;
+          float q_j = id(g_vt_u_l) * id(g_c_agua_j_kg_c) * dt_c;
           int t_aquec_s = (pe_w > 0.0f && q_j > 0.0f) ? (int)ceilf(q_j / pe_w) : 60;
           int to_aquec_s = (int)ceilf(t_aquec_s * id(g_fator_margem_aquecimento));
           id(g_timeout_aquecimento_ms) = (uint32_t)(to_aquec_s * 1000);
 
-          float qs_l_s   = (id(g_qn_l_min) / id(g_div_qs)) / 60.0f;
-          float qa_l_s   = (id(g_qn_l_min) / id(g_div_qa)) / 60.0f;
+          float qs_l_s = (id(g_qn_l_min) / id(g_div_qs)) / 60.0f;
+          float qa_l_s = (id(g_qn_l_min) / id(g_div_qa)) / 60.0f;
           float qt_l_min = id(g_qn_l_min) / id(g_div_qt);
 
           int tes_s = (qa_l_s > 0.0f) ? (int)ceilf(vs_l / qa_l_s) : 16;
@@ -961,24 +993,24 @@ script:
           int pausa_final_s = resto_s - id(g_sec_tanque_pulso_disp_s);
           if (pausa_final_s < 0) pausa_final_s = 0;
 
-          id(g_sec_tanque_pulso_bomba_ms)      = (uint32_t)(id(g_sec_tanque_pulso_bomba_s) * 1000);
+          id(g_sec_tanque_pulso_bomba_ms) = (uint32_t)(id(g_sec_tanque_pulso_bomba_s) * 1000);
           id(g_sec_tanque_pulso_disp_extra_ms) = (uint32_t)((id(g_sec_tanque_pulso_disp_s) - id(g_sec_tanque_pulso_bomba_s)) * 1000);
-          id(g_sec_tanque_pausa_ciclo_ms)      = (uint32_t)((id(g_sec_tanque_periodo_s) - id(g_sec_tanque_pulso_disp_s)) * 1000);
-          id(g_sec_tanque_ciclos_completos)    = ciclos_tanque;
-          id(g_sec_tanque_pausa_final_ms)      = (uint32_t)(pausa_final_s * 1000);
+          id(g_sec_tanque_pausa_ciclo_ms) = (uint32_t)((id(g_sec_tanque_periodo_s) - id(g_sec_tanque_pulso_disp_s)) * 1000);
+          id(g_sec_tanque_ciclos_completos) = ciclos_tanque;
+          id(g_sec_tanque_pausa_final_ms) = (uint32_t)(pausa_final_s * 1000);
 
           int tvs_s = (qs_l_s > 0.0f) ? (int)ceilf(vs_l / qs_l_s) : 3;
           int tsd_s = (qs_l_s > 0.0f) ? (int)ceilf((id(g_vtd_l) * id(g_r_renovacao_ar)) / qs_l_s) : 6;
           int tfs_s = tvs_s + tsd_s + id(g_tv_retorno_s);
           id(g_tfs_sec_serpentina_ms) = (uint32_t)(tfs_s * 1000);
-          id(g_t_secagem_total_s)     = tft_s + tfb_s + tfd_s + tfs_s;
+          id(g_t_secagem_total_s) = tft_s + tfb_s + tfd_s + tfs_s;
 
-          id(g_timeout_bomba_seco_ms)          = (uint32_t)(id(g_timeout_bomba_seco_s) * 1000);
-          id(g_timeout_bomba_continuo_ms)      = (uint32_t)(id(g_timeout_bomba_continuo_s) * 1000);
-          id(g_timeout_compressor_ms)          = (uint32_t)(id(g_timeout_compressor_s) * 1000);
+          id(g_timeout_bomba_seco_ms) = (uint32_t)(id(g_timeout_bomba_seco_s) * 1000);
+          id(g_timeout_bomba_continuo_ms) = (uint32_t)(id(g_timeout_bomba_continuo_s) * 1000);
+          id(g_timeout_compressor_ms) = (uint32_t)(id(g_timeout_compressor_s) * 1000);
           id(g_timeout_misturador_continuo_ms) = (uint32_t)(id(g_timeout_misturador_continuo_s) * 1000);
-          id(g_timeout_carga_ms)               = (uint32_t)(ceilf(tc_s * id(g_fator_margem_hidr)) * 1000.0f);
-          id(g_timeout_descarga_ms)            = (uint32_t)(ceilf(td_s * id(g_fator_margem_hidr)) * 1000.0f);
+          id(g_timeout_carga_ms) = (uint32_t)(ceilf(tc_s * id(g_fator_margem_hidr)) * 1000.0f);
+          id(g_timeout_descarga_ms) = (uint32_t)(ceilf(td_s * id(g_fator_margem_hidr)) * 1000.0f);
 
           // Validação
           bool ok = true;
@@ -1017,9 +1049,9 @@ script:
 
           // Tempos previstos individuais
           int t_lav_s = tc_s + id(g_tv_ar_s) + (t_aquec_s > te_s ? t_aquec_s : te_s)
-                        + (n_pulsos * (tp_s + id(g_trb_pausa_bomba_s)))
-                        + id(g_t_limp_circ1_s) + (2 * id(g_t_limp_circ_curta_s)) + (3 * id(g_t_limp_molho_s))
-                        + (id(g_n_rodadas_enxague_final) * (td_s + tc_s + id(g_t_enxfinal_total_s) + 21)) + td_s + 7;
+            + (n_pulsos * (tp_s + id(g_trb_pausa_bomba_s)))
+            + id(g_t_limp_circ1_s) + (2 * id(g_t_limp_circ_curta_s)) + (3 * id(g_t_limp_molho_s))
+            + (id(g_n_rodadas_enxague_final) * (td_s + tc_s + id(g_t_enxfinal_total_s) + 21)) + td_s + 7;
           int t_cmp_s = t_lav_s + id(g_t_secagem_total_s);
 
           snprintf(b, sizeof(b), "%dm%02ds", te_s / 60, te_s % 60); id(prev_enxague).publish_state(b);
