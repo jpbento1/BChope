@@ -203,12 +203,11 @@ web_server:
     username: !secret web_server_username
     password: !secret web_server_password
   sorting_groups:
-    - { id: grp_estado, name: "Estado", sorting_weight: 0 }
-    - { id: grp_sensores, name: "2. Sensores & Estados", sorting_weight: 1 }
+    - { id: grp_sensores, name: "1. Sensores & Feedback", sorting_weight: 0 }
+    - { id: grp_estado, name: "2. Estado", sorting_weight: 1 }
     - { id: grp_calibracao, name: "Calibração", sorting_weight: 2 }
     - { id: grp_testes, name: "Testes", sorting_weight: 3 }
     - { id: grp_utilidades, name: "Utilidades", sorting_weight: 4 }
-    - { id: grp_status, name: "1. Status & Telemetria", sorting_weight: 10 }
     - { id: grp_ciclos, name: "3. Ciclos", sorting_weight: 30 }
     - { id: grp_p_geral, name: "4. Params ( Flash )", sorting_weight: 40 }
     - { id: grp_p_hidr, name: "5. Params ( Flash ): Válvulas e Hidráulica", sorting_weight: 50 }
@@ -235,15 +234,25 @@ sensor:
           } else {
             id(g_temp_nan_count) = 0;
           }
-    web_server: { sorting_group_id: grp_status, sorting_weight: 1 }
+    web_server: { sorting_group_id: grp_sensores, sorting_weight: 0 }
+
+text:
+  - platform: template
+    id: cfg_modo
+    name: "Modo"
+    internal: true
+    mode: text
+    optimistic: true
+    initial_value: !secret modo
 
 text_sensor:
-  # --- ESTADO (Fixo no topo) ---
-  - { platform: template, id: ciclo_corrente, name: "Ciclo Corrente", web_server: { sorting_group_id: grp_estado, sorting_weight: 1 } }
-  - { platform: template, id: passo_corrente, name: "Passo Corrente", web_server: { sorting_group_id: grp_estado, sorting_weight: 2 } }
-  - { platform: template, id: subpasso_corrente, name: "Subpasso Corrente", web_server: { sorting_group_id: grp_estado, sorting_weight: 3 } }
+  # --- 2. ESTADO (Fixo no topo) ---
+  - { platform: template, id: ciclo_corrente, name: "Processo / Ciclo", web_server: { sorting_group_id: grp_estado, sorting_weight: 1 } }
+  - { platform: template, id: passo_corrente, name: "Operação", web_server: { sorting_group_id: grp_estado, sorting_weight: 2 } }
+  - { platform: template, id: subpasso_corrente, name: "Passo", web_server: { sorting_group_id: grp_estado, sorting_weight: 3 } }
+  - { platform: template, id: ultimo_alerta, name: "Último Alerta / Bloqueio", web_server: { sorting_group_id: grp_estado, sorting_weight: 4 } }
 
-  # --- DEV > CALIBRAÇÃO ---
+  # --- 3. MANUTENÇÃO > CALIBRAÇÃO ---
   - { platform: template, id: cal_ultima_data, name: "Última Calibração", web_server: { sorting_group_id: grp_calibracao, sorting_weight: 5 } }
   - { platform: template, id: emp_escorva, name: "  ↳ Tempo de Escorva da Bomba", web_server: { sorting_group_id: grp_calibracao, sorting_weight: 6 } }
   - { platform: template, id: emp_tc, name: "  ↳ Tempo de Carga ( Tc )", web_server: { sorting_group_id: grp_calibracao, sorting_weight: 7 } }
@@ -254,12 +263,11 @@ text_sensor:
   - { platform: template, id: emp_et, name: "  ↳ Eficiência Térmica ( Et )", web_server: { sorting_group_id: grp_calibracao, sorting_weight: 12 } }
   - { platform: template, id: cal_ui_flags, name: "Cal UI Flags", web_server: { sorting_group_id: grp_calibracao, sorting_weight: 99 } }
 
-  # --- 1. STATUS & TELEMETRIA ---
-  - { platform: template, id: ultimo_alerta, name: "Último Alerta / Bloqueio", web_server: { sorting_group_id: grp_status, sorting_weight: 2 } }
-  - { platform: template, id: tel_ta, name: "  ↳ Temperatura Ambiente da Água ( Ta )", web_server: { sorting_group_id: grp_status, sorting_weight: 10 } }
-  - { platform: template, id: tel_dt, name: "  ↳ Variação Térmica Necessária ( dT )", web_server: { sorting_group_id: grp_status, sorting_weight: 11 } }
-  - { platform: template, id: res_te, name: "  ↳ Tempo de Enxágue ( Te )", web_server: { sorting_group_id: grp_status, sorting_weight: 12 } }
-  - { platform: template, id: res_diluicao, name: "  ↳ Pulsos de Diluição ( N / Tp )", web_server: { sorting_group_id: grp_status, sorting_weight: 13 } }
+  # --- TELEMETRIA MOVIDA PARA OS GRUPOS DE PARÂMETROS ---
+  - { platform: template, id: res_te, name: "  ↳ Tempo de Enxágue ( Te )", web_server: { sorting_group_id: grp_p_limp, sorting_weight: 20 } }
+  - { platform: template, id: res_diluicao, name: "  ↳ Pulsos de Diluição ( N / Tp )", web_server: { sorting_group_id: grp_p_limp, sorting_weight: 21 } }
+  - { platform: template, id: tel_ta, name: "  ↳ Temperatura Ambiente da Água ( Ta )", web_server: { sorting_group_id: grp_p_term, sorting_weight: 20 } }
+  - { platform: template, id: tel_dt, name: "  ↳ Variação Térmica Necessária ( dT )", web_server: { sorting_group_id: grp_p_term, sorting_weight: 21 } }
 
   # --- 3. CICLOS (Tempos previstos) ---
   - { platform: template, id: prev_enxague, name: "  ↳ Tempo —", web_server: { sorting_group_id: grp_ciclos, sorting_weight: 12 } }
@@ -1020,13 +1028,17 @@ script:
       - script.execute: script_recalcular_parametros
       - lambda: 'id(ultimo_alerta).publish_state("TODOS os parâmetros foram restaurados para o padrão!");'
 
-  # 0C2. PUBLICA FLAGS DE CONTROLE DA UI DE CALIBRAÇÃO
+  # 0C2. PUBLICA FLAGS DE CONTROLE DA UI DE CALIBRAÇÃO E MODO
   - id: script_publicar_cal_ui_flags
     mode: restart
     then:
       - lambda: |- #cpp
-          char buf[32];
-          snprintf(buf, sizeof(buf), "F:%d|S:%d|R:%d|P:%d",
+          std::string m = id(cfg_modo).state;
+          for (auto &c : m) c = (char)tolower((unsigned char)c);
+          bool is_teste = (m == "teste");
+          char buf[40];
+          snprintf(buf, sizeof(buf), "M:%d|F:%d|S:%d|R:%d|P:%d",
+            is_teste ? 1 : 0,
             id(cal_fonte_torneira).state ? 1 : 0,
             id(cal_serpentina_acoplada).state ? 1 : 0,
             (id(g_ciclo_ativo) == 6) ? 1 : 0,
