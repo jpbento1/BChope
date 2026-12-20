@@ -53,5 +53,6 @@ timeout_compressor_s: "540"   # Timeout Compressor SW (Padrão: 540 s)
 timeout_misturador_continuo_s: "180"   # Timeout Misturador SW (Padrão: 180 s)
 timeout_bloqueio_fisico_ms: "1500"   # Janela Bloqueio Físico (Padrão: 1500 ms)
 misturador_pwm_step_ms: "800"   # Degrau Rampa PWM Misturador (Padrão: 800 ms)
+  
 fator_margem_aquecimento: "1.55"   # Fator Margem Aquecimento (Padrão: 1.55)
 fator_margem_hidr: "2.5"   # Fator Margem Carga/Descarga (Padrão: 2.5)
