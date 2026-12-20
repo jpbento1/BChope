@@ -53,5 +53,3 @@ timeout_bloqueio_fisico_ms: "1500"   # Janela Bloqueio Físico (Padrão: 1500 ms
 misturador_pwm_step_ms: "800"   # Degrau Rampa PWM Misturador (Padrão: 800 ms)
 fator_margem_aquecimento: "1.55"   # Fator Margem Aquecimento (Padrão: 1.55)
 fator_margem_hidr: "2.5"   # Fator Margem Carga/Descarga (Padrão: 2.5)
-zn_torneira_l_min: "3.18"
-pa_atrito_torneira: "0.25"
