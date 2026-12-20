@@ -52,7 +52,7 @@ timeout_bomba_continuo_s: "240"   # Timeout Bomba Contínuo SW (Padrão: 240 s)
 timeout_compressor_s: "540"   # Timeout Compressor SW (Padrão: 540 s)
 timeout_misturador_continuo_s: "180"   # Timeout Misturador SW (Padrão: 180 s)
 
-timeout_bloqueio_fisico_ms: "1500"   # timeout para feedback de dispositivos no optoacoplador - drão: 1500 ms)
+timeout_bloqueio_fisico_ms: "1500"   # timeout para feedback de dispositivos no optoacoplador - Padrão: 1500 ms)
 timeout_feedback_fisico_ms: "1500"   # (ou o valor atual que você já usa em ms)
 
 misturador_pwm_step_ms: "800"   # Degrau Rampa PWM Misturador (Padrão: 800 ms)
