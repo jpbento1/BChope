@@ -517,7 +517,7 @@ switch:
   # B. CALIBRAÇÃO (Grupo Dev > Calibração)
   - platform: template
     id: cal_fonte_torneira
-    name: "Fonte Externa [Cal] ( Balde x Torneira )"
+    name: "Fonte Externa [Cal] [ Balde x Torneira ]"
     optimistic: false
     restore_mode: ALWAYS_OFF
     turn_on_action:
@@ -594,7 +594,7 @@ switch:
   # C. COMANDOS VIRTUAIS DOS CICLOS (Grupo "4. Ciclos")
   - platform: template
     id: cmd_virtual_fonte_torneira
-    name: "Fonte Externa ( Balde x Torneira )"
+    name: "Fonte Externa [ Balde x Torneira ]"
     optimistic: false
     restore_mode: ALWAYS_OFF
     turn_on_action:
