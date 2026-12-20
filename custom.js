@@ -1,4 +1,4 @@
-// BChope@ v21 - Sem cabeçalho ESPHome + Estado fixo no topo + Calibração por Fonte/Serpentina + (opaco + separador) + Grupo Dev com abas horizontais + largura dos títulos sincronizada com o corpo + grupos recolhíveis empilhados + bloqueio remoto (ESPHome Web Server v3)
+// BChope@ v33 - Sem cabeçalho ESPHome + Estado fixo no topo + Calibração por Fonte/Serpentina + (opaco + separador) + Grupo Dev com abas horizontais + largura dos títulos sincronizada com o corpo + grupos recolhíveis empilhados + bloqueio remoto (ESPHome Web Server v3)
 (function() {
   const LOCAL_HOSTS = new Set(['192.168.31.86', 'localhost', '127.0.0.1']);
   const isRemoteAccess = !LOCAL_HOSTS.has((window.location.hostname || '').toLowerCase());
@@ -18,6 +18,281 @@
 
   const ALL_GROUPS = [...FIXED_GROUPS, ...DEV_TABS, ...COLLAPSIBLE_GROUPS];
   const UNIFORM_ROW_HEIGHT_PX = 26;
+  let restoreLinkColor = '#03a9f4';
+  const COLOR_CHK1 = '#ff80ab';      // Rosa vivo claro (Sem fluxo de descarte)
+  const COLOR_CHK2 = '#f8bbd0';      // Rosa pétala bem claro (Válvula parou)
+  const COLOR_CHK3 = '#ea80fc';      // Magenta / orquídea claro (Misturador desacoplou)
+  const COLOR_CAL_AUTO = '#ffd54f';  // Âmbar / dourado claro (Calibrável automático, sem checkbox)
+
+  // Cor fixa da palavra "calibrável" nos grupos 6 a 10 (cor do checkbox pai ou COLOR_CAL_AUTO)
+  const CALIBRATABLE_PARAM_COLORS = {
+    'Tempo Válvula Bomba': COLOR_CHK2,
+    'Tempo Válvula Retorno': COLOR_CHK2,
+    'Tempo Válvula Torneira': COLOR_CHK2,
+    'Tempo Válvula Ar': COLOR_CHK2,
+    'Vazão Real sem Serpentina': COLOR_CAL_AUTO,
+    'Redução de Vazão por Atrito': COLOR_CAL_AUTO,
+    'Espera Pós-Boia na Descarga': COLOR_CAL_AUTO,
+    'Eficiência Térmica': COLOR_CAL_AUTO,
+    'Temp. Ambiente da Água': COLOR_CAL_AUTO,
+    'Histerese Térmica SW': COLOR_CAL_AUTO,
+    'Divisor Qa Serpentina Água': COLOR_CHK1,
+    'Tempo Extra Expulsão Balde': COLOR_CHK1,
+    'Degrau Rampa PWM Misturador': COLOR_CHK3
+  };
+
+  const TOOLTIP_DELAY_MS = 3000;
+  const TOOLTIP_RULES = [
+    // 1. Sensores & Feedback
+    { match: 'Temperatura Tanque', tip: 'Temperatura atual da água medida pelo sensor DS18B20 no tanque.' },
+    { match: 'Tanque Vazio ( Boia Nível BAIXO )', tip: 'Indica nível mínimo no tanque; bloqueia a resistência para evitar aquecimento a seco.' },
+    { match: 'Tanque Cheio ( Boia Nível ALTO )', tip: 'Indica tanque cheio no volume útil; encerra a carga e evita transbordamento.' },
+    { match: 'Pressão na Torneira ( Pressostato )', tip: 'Confirma presença de água pressurizada na entrada da rede hidráulica (Torneira).' },
+    { match: 'Fluxo na Bomba ( Fluxostato )', tip: 'Detecta passagem real de água pela bomba; protege contra funcionamento a seco.' },
+    { match: 'Bomba Ligada', tip: 'Feedback físico de que a bomba está efetivamente energizada (após bloqueios de hardware).' },
+    { match: 'Resistência Ligada', tip: 'Feedback físico de que a resistência está efetivamente energizada.' },
+    { match: 'Compressor Ligado', tip: 'Feedback físico de que o compressor de ar está efetivamente energizado.' },
+    { match: 'Válvula Torneira Aberta', tip: 'Feedback físico de que a válvula da entrada da torneira está efetivamente acionada.' },
+
+    // 2. Estado
+    { match: 'Processo ou Ciclo', tip: 'Mostra qual ciclo, rotina ou utilidade está em execução no momento (ou se a máquina está pronta).' },
+    { match: 'Operação', tip: 'Etapa macro atual dentro do processo em andamento.' },
+    { match: 'Passo', tip: 'Ação detalhada sendo executada na operação corrente.' },
+    { match: 'Último Alerta | Bloqueio', tip: 'Registra o último aviso, bloqueio de segurança ou evento relevante do sistema.' },
+
+    // 3. Manutenção > Calibração
+    { match: 'Última Calibração', tip: 'Data e hora da última auto-calibração concluída para a fonte selecionada (Balde ou Torneira).' },
+    { match: 'Serpentina Acoplada', tip: 'Informe se a serpentina está conectada (ON) ou em bypass direto (OFF) para escolher os parâmetros calibrados.' },
+    { match: 'Informar: sem fluxo de descarte', tip: 'Marque para calibrar expulsão/volume com ajuda visual; durante a purga, clique no botão quando parar de sair água no ralo.' },
+    { match: 'Informar: válvula parou', tip: 'Marque para calibrar o tempo de curso das 4 válvulas; clique no botão assim que o ruído do motor de cada válvula cessar.' },
+    { match: 'Informar: misturador desacoplou', tip: 'Marque para calibrar a rampa PWM do misturador; clique no botão caso a barra magnética perca o acoplamento.' },
+    { match: 'Auto-Calibrar', tip: 'Inicia a rotina de medição empírica dos parâmetros selecionados (com tempo estimado ao lado).' },
+    { match: '↳ Tempo Válvula Bomba ( TvB )', tip: 'Tempo calibrado de comutação da válvula seletora da bomba (Balde x Tanque).' },
+    { match: '↳ Tempo Válvula Retorno ( TvR )', tip: 'Tempo calibrado de comutação da válvula de retorno (Descarte x Tanque).' },
+    { match: '↳ Tempo Válvula Torneira ( TvT )', tip: 'Tempo calibrado de abertura/fechamento da válvula de entrada da torneira.' },
+    { match: '↳ Tempo Válvula Ar ( TvA )', tip: 'Tempo calibrado de comutação da válvula pneumática (Torneira x Balde).' },
+    { match: '↳ Degrau Rampa PWM Misturador', tip: 'Intervalo entre degraus de aceleração PWM do misturador magnético para evitar desacoplamento.' },
+    { match: '↳ Vazão Real sem Serpentina ( Zn )', tip: 'Vazão medida da bomba ou torneira sem a restrição da serpentina (modo bypass).' },
+    { match: '↳ Tempo de Carga ( Tc )', tip: 'Tempo real medido para encher o tanque até a boia de nível alto (descontando a escorva no modo Balde).' },
+    { match: '↳ Tempo de Descarga ( Td )', tip: 'Tempo total de esvaziamento do tanque (até a boia baixa + espera pós-boia).' },
+    { match: '↳ Espera Pós-Boia na Descarga', tip: 'Tempo adicional de bomba ligada após a boia baixa atuar, medido pelo fluxostato até cessar a água.' },
+    { match: '↳ Tempo de Aquecimento ( t )', tip: 'Tempo estimado para aquecer o tanque até a temperatura alvo e limite máximo de segurança (Max).' },
+    { match: '↳ Eficiência Térmica ( Et )', tip: 'Fração da potência da resistência efetivamente convertida em aquecimento da água.' },
+    { match: '↳ Histerese Térmica SW', tip: 'Faixa de controle do termostato por software, ajustada conforme a inércia térmica medida.' },
+    { match: '↳ Vazão Efetiva na Serpentina ( Ze )', tip: 'Vazão real medida com a serpentina acoplada, já considerando a perda de carga.' },
+    { match: '↳ Redução de Vazão por Atrito ( Pa )', tip: 'Percentual de perda de vazão causado pelo atrito interno da serpentina em relação a Zn.' },
+    { match: '↳ Volume da Serpentina ( Vs )', tip: 'Volume interno estimado da serpentina, obtido pela diferença entre a carga com serpentina vazia e cheia.' },
+    { match: '↳ Divisor Qa Serpentina Água', tip: 'Fator que relaciona a vazão nominal do compressor à vazão efetiva de expulsão de água na serpentina.' },
+    { match: '↳ Tempo Extra Expulsão Balde', tip: 'Folga adicional na purga pneumática do trecho do balde/bypass até cessar a saída de água.' },
+    { match: '↳ Restaurar (', tip: 'Restaura apenas este parâmetro para o valor padrão de fábrica definido no firmware.' },
+
+    // 3. Manutenção > Utilidades
+    { match: 'Esvaziar Tanque & Serpentina', tip: 'Descarrega o tanque e mantém a bomba ligada no tempo extra pós-boia para esgotar a linha.' },
+    { match: 'Esvaziar Tanque', tip: 'Descarrega a água do tanque até a boia de nível baixo (sem esgotamento extra pós-boia).' },
+    { match: 'Encher Tanque', tip: 'Executa uma carga completa até a boia de nível alto usando a fonte selecionada em Ciclos.' },
+    { match: 'Circulação de Água no Tanque', tip: 'Enche o tanque (se necessário) e circula água continuamente pela serpentina até você desligar.' },
+    { match: 'Circulação de Água no Dispenser', tip: 'Enche o tanque (se necessário) e circula água continuamente passando pelo dispenser até você desligar.' },
+
+    // 3. Manutenção > Testes
+    { match: 'Válvula Bomba ( Balde x Tanque )', tip: 'Comuta manualmente a sucção da bomba entre Balde (OFF) e Tanque (ON).' },
+    { match: 'Válvula Retorno ( Descarte x Tanque )', tip: 'Comuta manualmente o retorno da serpentina entre Descarte (OFF) e Tanque (ON).' },
+    { match: 'Válvula Ar ( Torneira x Balde )', tip: 'Comuta manualmente a linha de ar do compressor entre Torneira (OFF) e Balde (ON).' },
+    { match: 'Válvula Dispenser', tip: 'Abre ou fecha manualmente a válvula do dispenser de percarbonato.' },
+    { match: 'Válvula Torneira', tip: 'Abre ou fecha manualmente a válvula da entrada de água da torneira.' },
+
+    // 4. Ciclos
+    { match: 'Enxágue | Lavagem', tip: 'Ciclo completo de limpeza química: carga, aquecimento, enxágue inicial, diluição, limpeza com molhos e enxágue final.' },
+    { match: 'Enxágue', exactPrefix: true, tip: 'Executa apenas o enxágue da serpentina com água limpa, descartando no ralo.' },
+    { match: 'Secagem', exactPrefix: true, tip: 'Sopro pneumático sequencial para expulsar água e secar linhas da torneira, balde, tanque, dispenser e serpentina.' },
+    { match: 'Completo', exactPrefix: true, tip: 'Executa a Lavagem completa seguida automaticamente pelo ciclo de Secagem.' },
+
+    // 5. Params ( Flash )
+    { match: 'Restaurar TODOS os Parâmetros', tip: 'Reverte todos os parâmetros da memória Flash e medições empíricas para os valores padrão de fábrica.' },
+
+    // 6. Params: Válvulas e Hidráulica
+    { match: 'Tempo Válvula Bomba', tip: 'Tempo de espera para a válvula seletora da bomba concluir o curso mecânico.' },
+    { match: 'Tempo Válvula Retorno', tip: 'Tempo de espera para a válvula de retorno concluir o curso mecânico.' },
+    { match: 'Tempo Válvula Torneira', tip: 'Tempo de espera para a válvula da torneira abrir ou fechar totalmente.' },
+    { match: 'Tempo Válvula Ar', tip: 'Tempo de espera para a válvula pneumática concluir a comutação.' },
+    { match: 'Volume Total do Tanque', tip: 'Capacidade física total do reservatório (usada no cálculo de secagem do tanque).' },
+    { match: 'Volume Útil do Tanque', tip: 'Volume de água entre a boia baixa e a boia alta; base para cálculos de vazão, aquecimento e diluição.' },
+    { match: 'Volume Máximo do Tanque', tip: 'Volume limite de segurança do tanque antes do transbordamento.' },
+    { match: 'Volume do Dispenser', tip: 'Volume interno do compartimento de percarbonato; define a duração de cada pulso de diluição.' },
+    { match: 'Vazão Real sem Serpentina', tip: 'Vazão de referência da bomba sem a serpentina acoplada (usada para calcular pulsos e atrito).' },
+    { match: 'Comprimento da Serpentina', tip: 'Comprimento total da serpentina da chopeira (usado no cálculo teórico do volume interno).' },
+    { match: 'Diâmetro Interno Serpentina', tip: 'Diâmetro interno do tubo da serpentina (usado no cálculo teórico do volume interno).' },
+    { match: 'Fator de Renovação de Água', tip: 'Quantas vezes o volume da serpentina/tanque é renovado nos enxágues e na diluição.' },
+    { match: 'Redução de Vazão por Atrito', tip: 'Fração de perda de vazão imposta pela serpentina (0.00 a 0.85).' },
+
+    // 7. Params: Limpeza e Enxágue
+    { match: 'Espera Pós-Boia na Descarga', tip: 'Tempo que a bomba continua ligada após a boia baixa atuar para esgotar o fundo do tanque.' },
+    { match: 'Pausa Bomba na Diluição', tip: 'Intervalo de descanso da bomba entre pulsos de diluição do percarbonato.' },
+    { match: 'Limpeza: Circulação Inicial', tip: 'Duração da primeira circulação contínua da solução quente de percarbonato na serpentina.' },
+    { match: 'Limpeza: Tempo de Molho', tip: 'Tempo de repouso com a bomba desligada para ação química da solução na serpentina.' },
+    { match: 'Limpeza: Circulação Curta', tip: 'Duração das circulações intermediárias (2ª e 3ª iterações) para renovar a solução na serpentina.' },
+    { match: 'Enxágue Final: Duração Total', tip: 'Tempo total de circulação em cada rodada do enxágue final.' },
+    { match: 'Enxágue Final: Dispenser ON', tip: 'Tempo em que a válvula do dispenser permanece aberta no início de cada rodada do enxágue final.' },
+    { match: 'Tempo de Enxágue', tip: 'Telemetria calculada: duração do enxágue baseada no volume da serpentina, renovação e vazão efetiva.' },
+    { match: 'Pulsos de Diluição', tip: 'Telemetria calculada: quantidade e duração de cada pulso da bomba para diluir o percarbonato.' },
+
+    // 8. Params: Térmicos
+    { match: 'Calor Específico da Água', tip: 'Constante física da água usada no cálculo de tempo e eficiência de aquecimento (padrão ~4186 J/kg°C).' },
+    { match: 'Potência da Resistência', tip: 'Potência nominal elétrica da resistência de aquecimento (em Watts).' },
+    { match: 'Eficiência Térmica', tip: 'Rendimento térmico real do conjunto tanque + resistência (0.10 a 1.00).' },
+    { match: 'Temp. Ambiente da Água', tip: 'Temperatura inicial da água (atualizada automaticamente pelo sensor quando em repouso).' },
+    { match: 'Temperatura Alvo', tip: 'Temperatura desejada da água para iniciar a diluição e a limpeza química.' },
+    { match: 'Histerese Térmica SW', tip: 'Diferença de temperatura abaixo do alvo para religar a resistência durante a manutenção térmica.' },
+    { match: 'Temp. Máxima Bloqueio SW', tip: 'Limite superior de temperatura por software que desliga a resistência por segurança.' },
+    { match: 'Temp. Ambiente Atual', tip: 'Telemetria: temperatura ambiente de referência atualmente usada nos cálculos térmicos.' },
+    { match: 'Variação Térmica Necessária', tip: 'Telemetria: elevação de temperatura (ΔT) necessária para atingir a temperatura alvo.' },
+
+    // 9. Params: Pneumáticos ( Secagem )
+    { match: 'Fator de Renovação de Ar', tip: 'Quantas trocas de volume de ar o compressor faz para secar cada trecho interno.' },
+    { match: 'Vazão Nominal Compressor', tip: 'Vazão livre nominal do compressor de ar (em L/min).' },
+    { match: 'Divisor Qs Serpentina Ar', tip: 'Redutor de vazão de ar do compressor ao soprar apenas ar pela serpentina.' },
+    { match: 'Divisor Qa Serpentina Água', tip: 'Redutor de vazão do compressor enquanto ainda está empurrando coluna de água.' },
+    { match: 'Divisor Qt Tanque Ar', tip: 'Redutor de vazão de ar do compressor durante a secagem do tanque.' },
+    { match: 'Vol. Trecho Torneira', tip: 'Volume interno da tubulação da entrada da torneira (usado no tempo de secagem).' },
+    { match: 'Volume Trecho Bomba | Bypass', tip: 'Volume interno do trecho entre balde, bomba e bypass (usado no tempo de secagem).' },
+    { match: 'Vol. Trecho Retorno-Descarte', tip: 'Volume interno do trecho entre a válvula de retorno e o descarte.' },
+    { match: 'Tempo Extra Expulsão Balde', tip: 'Tempo adicional de sopro na linha do balde para garantir expulsão total da água.' },
+    { match: 'Margem Fluxo Torneira', tip: 'Folga extra adicionada ao tempo de secagem da linha da torneira.' },
+    { match: 'Período Pulso Secagem Tanque', tip: 'Intervalo total de cada ciclo de pulso durante a secagem do tanque.' },
+    { match: 'Pulso Dispenser Secagem', tip: 'Tempo que a válvula do dispenser fica aberta em cada pulso de secagem do tanque.' },
+    { match: 'Pulso Bomba Secagem', tip: 'Tempo que a bomba liga brevemente em cada pulso de secagem para drenar gotículas residuais.' },
+
+    // 10. Params: Segurança
+    { match: 'Timeout Bomba Seco SW', tip: 'Tempo máximo permitido de bomba ligada sem detectar fluxo no fluxostato antes de abortar.' },
+    { match: 'Timeout Bomba Contínuo SW', tip: 'Tempo máximo contínuo que a bomba pode permanecer ligada sem pausa.' },
+    { match: 'Timeout Compressor SW', tip: 'Tempo máximo contínuo permitido para o compressor antes do corte de segurança por software.' },
+    { match: 'Timeout Misturador SW', tip: 'Tempo máximo contínuo permitido para o misturador magnético ligado.' },
+    { match: 'Janela Bloqueio Físico', tip: 'Tempo de tolerância para confirmar o retorno de feedback físico após acionar um relé.' },
+    { match: 'Degrau Rampa PWM Misturador', tip: 'Tempo de permanência em cada degrau de potência (10% a 80%) na partida do misturador.' },
+    { match: 'Fator Margem Aquecimento', tip: 'Multiplicador aplicado ao tempo estimado de aquecimento para definir o timeout de segurança.' },
+    { match: 'Fator Margem Carga | Descarga', tip: 'Multiplicador aplicado aos tempos de carga e descarga para definir seus timeouts de segurança.' }
+  ];
+
+  // Tooltip customizado flutuante com atraso de 3 segundos
+  let tooltipEl = null;
+  let tooltipTimer = null;
+  let tooltipTargetRow = null;
+  let tooltipLastX = 0;
+  let tooltipLastY = 0;
+
+  function ensureTooltipEl() {
+    if (tooltipEl && document.body && document.body.contains(tooltipEl)) return tooltipEl;
+    if (!document.body) return null;
+    tooltipEl = document.createElement('div');
+    tooltipEl.className = 'bchope-tooltip';
+    tooltipEl.style.setProperty('position', 'fixed', 'important');
+    tooltipEl.style.setProperty('z-index', '2147483647', 'important');
+    tooltipEl.style.setProperty('max-width', '340px', 'important');
+    tooltipEl.style.setProperty('padding', '8px 11px', 'important');
+    tooltipEl.style.setProperty('border-radius', '6px', 'important');
+    tooltipEl.style.setProperty('background', 'rgba(20, 24, 30, 0.96)', 'important');
+    tooltipEl.style.setProperty('color', '#f1f5f9', 'important');
+    tooltipEl.style.setProperty('border', '1px solid rgba(255, 255, 255, 0.18)', 'important');
+    tooltipEl.style.setProperty('box-shadow', '0 6px 20px rgba(0, 0, 0, 0.45)', 'important');
+    tooltipEl.style.setProperty('font-size', '12.5px', 'important');
+    tooltipEl.style.setProperty('line-height', '1.38', 'important');
+    tooltipEl.style.setProperty('pointer-events', 'none', 'important');
+    tooltipEl.style.setProperty('display', 'none', 'important');
+    tooltipEl.style.setProperty('white-space', 'normal', 'important');
+    document.body.appendChild(tooltipEl);
+    return tooltipEl;
+  }
+
+  function hideTooltip() {
+    if (tooltipTimer) {
+      clearTimeout(tooltipTimer);
+      tooltipTimer = null;
+    }
+    tooltipTargetRow = null;
+    if (tooltipEl) {
+      tooltipEl.style.setProperty('display', 'none', 'important');
+    }
+  }
+
+  function positionTooltip(x, y) {
+    if (!tooltipEl) return;
+    const pad = 14;
+    const vw = window.innerWidth || 1024;
+    const vh = window.innerHeight || 768;
+    const rect = tooltipEl.getBoundingClientRect();
+    let left = x + 14;
+    let top = y + 16;
+    if (left + rect.width + pad > vw) left = Math.max(pad, x - rect.width - 14);
+    if (top + rect.height + pad > vh) top = Math.max(pad, y - rect.height - 14);
+    tooltipEl.style.setProperty('left', `${Math.round(left)}px`, 'important');
+    tooltipEl.style.setProperty('top', `${Math.round(top)}px`, 'important');
+  }
+
+  function resolveTooltipForRow(row, txt, rawText) {
+    if (row.dataset.bchopeCalFonte === '1' || rawText.includes('Fonte Externa [Cal]')) {
+      return 'Define qual fonte de água será usada e calibrada nesta rotina (OFF = Balde, ON = Torneira).';
+    }
+    if (txt.startsWith('Fonte Externa [ Balde x Torneira ]')) {
+      return 'Seleciona a origem da água para os ciclos: OFF usa sucção do Balde; ON usa pressão da Torneira.';
+    }
+    if (txt.startsWith('Status') && !txt.startsWith('Status &')) {
+      return 'Mostra o andamento da calibração e destaca, na cor correspondente, quando uma ação do operador é aguardada.';
+    }
+    // Testes individuais de nome curto (exatos)
+    if (txt === 'Bomba') return 'Acionamento manual direto da bomba para teste de bancada (supervisionado por feedback de hardware).';
+    if (txt === 'Resistência') return 'Acionamento manual direto da resistência para teste (requer água no tanque e bloqueios físicos liberados).';
+    if (txt === 'Compressor') return 'Acionamento manual direto do compressor de ar para teste pneumático.';
+    if (txt === 'Misturador') return 'Liga ou desliga o misturador magnético executando a rampa suave de PWM.';
+
+    for (const rule of TOOLTIP_RULES) {
+      if (rule.exactPrefix) {
+        if (txt === rule.match || txt.startsWith(rule.match + ' (')) return rule.tip;
+      } else if (rawText.includes(rule.match) || txt.includes(rule.match)) {
+        return rule.tip;
+      }
+    }
+    return null;
+  }
+
+  function bindTooltipToRow(row, tipText) {
+    if (!row || !tipText) return;
+    row._bchopeTipText = tipText;
+    if (row.dataset.bchopeTipBound === '1') return;
+    row.dataset.bchopeTipBound = '1';
+
+    row.addEventListener('mouseenter', (e) => {
+      hideTooltip();
+      tooltipTargetRow = row;
+      tooltipLastX = e.clientX;
+      tooltipLastY = e.clientY;
+      tooltipTimer = setTimeout(() => {
+        if (tooltipTargetRow !== row || !row._bchopeTipText) return;
+        const el = ensureTooltipEl();
+        if (!el) return;
+        el.textContent = row._bchopeTipText;
+        el.style.setProperty('display', 'block', 'important');
+        positionTooltip(tooltipLastX, tooltipLastY);
+      }, TOOLTIP_DELAY_MS);
+    });
+
+    row.addEventListener('mousemove', (e) => {
+      tooltipLastX = e.clientX;
+      tooltipLastY = e.clientY;
+      if (tooltipEl && tooltipEl.style.display === 'block' && tooltipTargetRow === row) {
+        positionTooltip(tooltipLastX, tooltipLastY);
+      }
+    });
+
+    row.addEventListener('mouseleave', () => {
+      if (tooltipTargetRow === row) hideTooltip();
+    });
+
+    row.addEventListener('mousedown', () => {
+      hideTooltip();
+    });
+  }
+
+  window.addEventListener('scroll', hideTooltip, true);
+  window.addEventListener('blur', hideTooltip);
 
   // Estado inicial: 3. Manutenção só aparece se secrets.yaml -> modo: "teste" (case-insensitive)
   let isTestMode = false;
@@ -372,6 +647,7 @@
     if (extra === 0) {
       row.style.setProperty('padding-top', '0', 'important');
       row.style.setProperty('margin-top', '0', 'important');
+      row.style.removeProperty('border-top');
     }
     row.style.setProperty('padding-bottom', '0', 'important');
     row.style.setProperty('margin-bottom', '0', 'important');
@@ -379,7 +655,7 @@
     row.style.setProperty('align-items', 'center', 'important');
 
     row.querySelectorAll('td, th, div, span, label, input, button').forEach(el => {
-      if (el.classList && (el.classList.contains('bchope-cal-date') || el.classList.contains('bchope-caret'))) return;
+      if (el.classList && (el.classList.contains('bchope-cal-date') || el.classList.contains('bchope-caret') || el.classList.contains('bchope-calibravel-tag') || el.classList.contains('bchope-calibravel-word') || el.classList.contains('bchope-informar-u'))) return;
       compactInnerControl(el);
     });
     // Também compacta custom elements filhos que possuam shadowRoot (ex: esp-switch, esp-number, esp-button)
@@ -545,7 +821,7 @@
       container.style.setProperty('column-gap', '8px', 'important');
       container.style.setProperty('row-gap', '6px', 'important');
       container.style.setProperty('padding', '6px 12px 6px 16px', 'important');
-      container.style.setProperty('margin', '8px 0 6px 0', 'important');
+      container.style.setProperty('margin', '8px 0 2px 0', 'important');
       container.style.setProperty('box-sizing', 'border-box', 'important');
 
       const labels = ['Dev', ...DEV_TABS];
@@ -681,16 +957,23 @@
     const btns = root.querySelectorAll('button, [role="button"], .btn');
     btns.forEach(btn => {
       if (btn.closest && btn.closest('.bchope-dev-bar')) return;
+      const row = btn.closest ? btn.closest('tr, .entity-row') : null;
+      const rowTxt = row ? (row.textContent || '') : '';
+      const isResetAll = rowTxt.includes('Restaurar TODOS os Parâmetros');
+      const targetWord = isResetAll ? 'Restaurar' : 'Clique';
+
       const walker = document.createTreeWalker(btn, NodeFilter.SHOW_TEXT);
       let tn;
       let changed = false;
       while ((tn = walker.nextNode())) {
-        if (tn.nodeValue && /^\s*press\s*$/i.test(tn.nodeValue)) {
-          tn.nodeValue = tn.nodeValue.replace(/press/i, 'Clique');
-          changed = true;
+        if (tn.nodeValue && /^\s*(press|clique|restaurar)\s*$/i.test(tn.nodeValue)) {
+          if (tn.nodeValue.trim() !== targetWord) {
+            tn.nodeValue = targetWord;
+            changed = true;
+          }
         }
       }
-      if (changed || /^\s*clique\s*$/i.test(btn.textContent || '')) {
+      if (changed || /^\s*(clique|restaurar)\s*$/i.test(btn.textContent || '')) {
         btn.style.setProperty('text-transform', 'none', 'important');
       }
     });
@@ -704,20 +987,34 @@
       if (ALL_GROUPS.includes(txt)) return;
 
       const rawText = row.textContent || '';
-      const isCycleRow = ['Ciclo Enxágue', 'Ciclo Lavagem', 'Ciclo Secagem', 'Ciclo Completo'].some(k => txt.startsWith(k));
+      const CYCLE_NAMES = ['Enxágue | Lavagem', 'Enxágue', 'Secagem', 'Completo'];
+      const isCycleRow = CYCLE_NAMES.some(k => txt === k || txt.startsWith(k + ' ('));
       const isReset = rawText.includes('↳ Restaurar (');
       const isTempo = !isCycleRow && txt.startsWith('Tempo Previsto ');
       const isStatusSub = rawText.includes('↳ ') && !isReset && !isTempo;
       const isAutoCalCmd = txt.startsWith('Auto-Calibrar');
+      const prevRowTxt = row.previousElementSibling ? cleanText(row.previousElementSibling) : '';
+      const isAfterUltimaCal = prevRowTxt.startsWith('Última Calibração');
 
-      // Aplica a mesma altura uniforme dos grupos 1 e 2 em todos os grupos
-      if (isAutoCalCmd) {
+      // Aplica a mesma altura uniforme dos grupos 1 e 2 em todos os grupos,
+      // com separação visual idêntica abaixo de "Última Calibração" e acima de "Auto-Calibrar"
+      if (isAutoCalCmd || isAfterUltimaCal) {
         applyUniformRowHeight(row, 8);
         row.style.setProperty('margin-top', '10px', 'important');
         row.style.setProperty('border-top', '1px solid rgba(255,255,255,0.12)', 'important');
         row.style.setProperty('padding-top', '8px', 'important');
       } else {
         applyUniformRowHeight(row, 0);
+        if (txt.startsWith('Última Calibração')) {
+          Array.from(row.children).forEach(cell => {
+            cell.style.setProperty('padding-top', '0', 'important');
+            cell.style.setProperty('padding-bottom', '0', 'important');
+            cell.style.setProperty('margin-top', '0', 'important');
+            cell.style.setProperty('margin-bottom', '0', 'important');
+            cell.style.setProperty('line-height', `${UNIFORM_ROW_HEIGHT_PX}px`, 'important');
+            cell.style.setProperty('height', `${UNIFORM_ROW_HEIGHT_PX}px`, 'important');
+          });
+        }
       }
 
       if (isCycleRow) {
@@ -784,12 +1081,22 @@
           }
         });
 
+        const realBtn = pressCell ? (pressCell.querySelector('button, [role="button"], .btn') || pressCell) : null;
+        let linkColor = restoreLinkColor;
+        if (realBtn) {
+          const csBtn = getComputedStyle(realBtn);
+          if (csBtn && csBtn.color && csBtn.color !== 'rgba(0, 0, 0, 0)') {
+            linkColor = csBtn.color;
+            restoreLinkColor = linkColor;
+          }
+        }
+
         if (labelCell) {
           labelCell.style.setProperty('display', 'inline-flex', 'important');
           labelCell.style.setProperty('align-items', 'center', 'important');
-          labelCell.style.setProperty('flex', '0 0 221px', 'important');
-          labelCell.style.setProperty('width', '221px', 'important');
-          labelCell.style.setProperty('min-width', '221px', 'important');
+          labelCell.style.setProperty('flex', '0 0 auto', 'important');
+          labelCell.style.setProperty('width', 'auto', 'important');
+          labelCell.style.setProperty('min-width', '0', 'important');
           labelCell.style.setProperty('max-width', 'none', 'important');
           labelCell.style.setProperty('overflow', 'visible', 'important');
           labelCell.style.setProperty('text-overflow', 'clip', 'important');
@@ -797,16 +1104,35 @@
           labelCell.style.setProperty('white-space', 'nowrap', 'important');
           labelCell.style.setProperty('margin-left', '0', 'important');
           labelCell.style.setProperty('padding-left', '0', 'important');
+          labelCell.style.setProperty('color', linkColor, 'important');
+          labelCell.style.setProperty('cursor', isRemoteAccess ? 'not-allowed' : 'pointer', 'important');
+          labelCell.style.setProperty('user-select', 'none', 'important');
+
+          if (!labelCell.dataset.bchopeResetClickBound && realBtn) {
+            labelCell.dataset.bchopeResetClickBound = '1';
+            labelCell.setAttribute('role', 'button');
+            labelCell.setAttribute('tabindex', isRemoteAccess ? '-1' : '0');
+            const triggerReset = (e) => {
+              if (isRemoteAccess) return;
+              e.preventDefault();
+              e.stopPropagation();
+              realBtn.click();
+            };
+            labelCell.addEventListener('click', triggerReset);
+            labelCell.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') triggerReset(e);
+            });
+            labelCell.addEventListener('mouseenter', () => {
+              if (!isRemoteAccess) labelCell.style.setProperty('text-decoration', 'underline', 'important');
+            });
+            labelCell.addEventListener('mouseleave', () => {
+              labelCell.style.removeProperty('text-decoration');
+            });
+          }
         }
         if (pressCell && pressCell !== labelCell) {
-          pressCell.style.setProperty('display', 'inline-flex', 'important');
-          pressCell.style.setProperty('align-items', 'center', 'important');
-          pressCell.style.setProperty('flex', '0 0 auto', 'important');
-          pressCell.style.setProperty('width', 'auto', 'important');
-          pressCell.style.setProperty('text-align', 'left', 'important');
-          pressCell.style.setProperty('white-space', 'nowrap', 'important');
-          pressCell.style.setProperty('margin-left', '0', 'important');
-          pressCell.style.setProperty('padding-left', '0', 'important');
+          // Oculta o botão "Clique" separado, pois o próprio "↳ Restaurar ( X )" agora dispara o clique
+          pressCell.style.setProperty('display', 'none', 'important');
         }
       } else if (isTempo) {
         // Inlina "( Tempo —  mi:ss min )" na mesma linha do ciclo correspondente (4. Ciclos),
@@ -818,9 +1144,8 @@
         });
         const prevRow = row.previousElementSibling;
         if (prevRow && valText) {
-          const CYCLE_NAMES = ['Ciclo Enxágue', 'Ciclo Lavagem', 'Ciclo Secagem', 'Ciclo Completo'];
-          const prevRaw = prevRow.textContent || '';
-          const matchedName = CYCLE_NAMES.find(k => prevRaw.includes(k));
+          const prevClean = cleanText(prevRow);
+          const matchedName = CYCLE_NAMES.find(k => prevClean === k || prevClean.startsWith(k + ' ('));
           if (matchedName) {
             let nameSpan = prevRow.querySelector('.bchope-cycle-name');
             let targetParent = nameSpan ? nameSpan.parentElement : null;
@@ -891,6 +1216,71 @@
             cell.style.setProperty('overflow', 'visible', 'important');
           }
         });
+      } else if (!rawText.includes('↳') && !isCycleRow) {
+        // Nos grupos 6 a 10, adiciona "  ( calibrável )" com a cor fixa do checkbox associado (ou cor de Restaurar)
+        let anchorTextNode = null;
+        let targetParent = null;
+        let matchedParamName = null;
+        const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+        let tn;
+        while ((tn = walker.nextNode())) {
+          if (tn.parentElement && (tn.parentElement.classList.contains('bchope-calibravel-tag') || tn.parentElement.classList.contains('bchope-calibravel-word'))) continue;
+          const trimmed = (tn.nodeValue || '').trim();
+          if (Object.prototype.hasOwnProperty.call(CALIBRATABLE_PARAM_COLORS, trimmed)) {
+            anchorTextNode = tn;
+            targetParent = tn.parentElement;
+            matchedParamName = trimmed;
+            break;
+          }
+        }
+        if (anchorTextNode && targetParent && matchedParamName) {
+          const wordColor = CALIBRATABLE_PARAM_COLORS[matchedParamName] || restoreLinkColor;
+          let anc = targetParent;
+          while (anc && anc !== row) {
+            anc.style.setProperty('overflow', 'visible', 'important');
+            anc.style.setProperty('text-overflow', 'clip', 'important');
+            anc.style.setProperty('max-width', 'none', 'important');
+            anc.style.setProperty('white-space', 'nowrap', 'important');
+            anc = anc.parentElement;
+          }
+          let tagSpan = row.querySelector('.bchope-calibravel-tag');
+          if (!tagSpan) {
+            tagSpan = document.createElement('span');
+            tagSpan.className = 'bchope-calibravel-tag';
+            tagSpan.style.setProperty('display', 'inline', 'important');
+            tagSpan.style.setProperty('white-space', 'pre', 'important');
+            tagSpan.style.setProperty('color', 'inherit', 'important');
+            tagSpan.style.setProperty('font-weight', '400', 'important');
+
+            const openTxt = document.createTextNode('\u00A0\u00A0( ');
+            const wordSpan = document.createElement('span');
+            wordSpan.className = 'bchope-calibravel-word';
+            wordSpan.textContent = 'calibrável';
+            wordSpan.style.setProperty('color', wordColor, 'important');
+            const closeTxt = document.createTextNode(' )');
+
+            tagSpan.appendChild(openTxt);
+            tagSpan.appendChild(wordSpan);
+            tagSpan.appendChild(closeTxt);
+
+            if (anchorTextNode.parentNode) {
+              anchorTextNode.parentNode.insertBefore(tagSpan, anchorTextNode.nextSibling);
+            } else {
+              targetParent.appendChild(tagSpan);
+            }
+          } else {
+            const wordSpan = tagSpan.querySelector('.bchope-calibravel-word');
+            if (wordSpan) {
+              wordSpan.style.setProperty('color', wordColor, 'important');
+            }
+          }
+        }
+      }
+
+      // Vincula o tooltip de 3 segundos ao item (exceto linhas ocultas/títulos)
+      const tipText = resolveTooltipForRow(row, txt, rawText);
+      if (tipText) {
+        bindTooltipToRow(row, tipText);
       }
     });
 
@@ -935,44 +1325,218 @@
     }
   }
 
+  function setElementInteractiveState(el, enabled) {
+    if (!el || isRemoteAccess) return;
+    const controls = el.querySelectorAll('button, input, select, [role="switch"], [role="button"], [class*="switch"], [class*="button"], [class*="toggle"]');
+    if (!enabled) {
+      el.style.setProperty('opacity', '0.42', 'important');
+      el.style.setProperty('pointer-events', 'none', 'important');
+      controls.forEach(c => {
+        if ('disabled' in c) c.disabled = true;
+        c.setAttribute('aria-disabled', 'true');
+        c.style.setProperty('pointer-events', 'none', 'important');
+        c.style.setProperty('cursor', 'not-allowed', 'important');
+      });
+    } else {
+      el.style.removeProperty('opacity');
+      el.style.removeProperty('pointer-events');
+      controls.forEach(c => {
+        if ('disabled' in c) c.disabled = false;
+        c.removeAttribute('aria-disabled');
+        c.style.removeProperty('pointer-events');
+        c.style.removeProperty('cursor');
+      });
+    }
+  }
+
+  function clickNativeSwitchInRow(row) {
+    if (!row) return;
+    const target = row.querySelector('input[type="checkbox"], [role="switch"], button, [class*="switch"], [class*="toggle"]');
+    if (target) {
+      target.click();
+      return;
+    }
+    // Procura também dentro de Shadow DOM de custom elements filhos (ex: esp-switch)
+    const all = Array.from(row.querySelectorAll('*'));
+    for (const el of all) {
+      if (el.shadowRoot) {
+        const inner = el.shadowRoot.querySelector('input[type="checkbox"], [role="switch"], button, label, .switch');
+        if (inner) {
+          inner.click();
+          return;
+        }
+      }
+    }
+  }
+
+  function setupAssistedInterventionRow(row, chkRow, labelText, isChecked, hasDependentActive, isRunning, isWaitingThis, accentColor) {
+    if (!row) return;
+    row._bchopeChkState = { isChecked, hasDependentActive, isRunning, chkRow };
+
+    let anchorTextNode = null;
+    let targetParent = null;
+    const existingU = row.querySelector('.bchope-informar-u');
+    if (existingU) {
+      targetParent = existingU.parentElement;
+    } else {
+      const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+      let tn;
+      while ((tn = walker.nextNode())) {
+        if (tn.nodeValue && tn.nodeValue.includes(labelText)) {
+          anchorTextNode = tn;
+          targetParent = tn.parentElement;
+          break;
+        }
+      }
+      if (anchorTextNode && anchorTextNode.parentNode) {
+        const val = anchorTextNode.nodeValue;
+        const pos = val.indexOf('Informar');
+        if (pos !== -1) {
+          const before = val.slice(0, pos);
+          const after = val.slice(pos + 'Informar'.length);
+          const frag = document.createDocumentFragment();
+          if (before) frag.appendChild(document.createTextNode(before));
+          const uSpan = document.createElement('span');
+          uSpan.className = 'bchope-informar-u';
+          uSpan.textContent = 'Informar';
+          uSpan.style.setProperty('text-decoration', 'underline', 'important');
+          uSpan.style.setProperty('text-underline-offset', '2px', 'important');
+          frag.appendChild(uSpan);
+          if (after) frag.appendChild(document.createTextNode(after));
+          anchorTextNode.parentNode.replaceChild(frag, anchorTextNode);
+          anchorTextNode = uSpan;
+        }
+      }
+    }
+
+    let chk = row.querySelector('.bchope-cal-chk');
+    if (!chk && targetParent) {
+      chk = document.createElement('input');
+      chk.type = 'checkbox';
+      chk.className = 'bchope-cal-chk';
+      chk.style.setProperty('margin', '0 2ch 0 0', 'important');
+      chk.style.setProperty('width', '15px', 'important');
+      chk.style.setProperty('height', '15px', 'important');
+      chk.style.setProperty('vertical-align', 'middle', 'important');
+      chk.style.setProperty('accent-color', accentColor, 'important');
+      chk.style.setProperty('cursor', 'pointer', 'important');
+      chk.addEventListener('click', (e) => {
+        e.stopPropagation();
+      });
+      chk.addEventListener('change', (e) => {
+        e.stopPropagation();
+        const st = row._bchopeChkState;
+        if (!st || isRemoteAccess || !st.hasDependentActive || st.isRunning) {
+          chk.checked = st ? !!st.isChecked : false;
+          return;
+        }
+        if (st.chkRow) clickNativeSwitchInRow(st.chkRow);
+      });
+      const insertRef = anchorTextNode || row.querySelector('.bchope-informar-u');
+      if (insertRef && insertRef.parentNode) {
+        insertRef.parentNode.insertBefore(chk, insertRef);
+      } else {
+        targetParent.insertBefore(chk, targetParent.firstChild);
+      }
+    }
+
+    const chkEnabled = !isRemoteAccess && hasDependentActive && !isRunning;
+    if (chk) {
+      if (chk.checked !== isChecked) chk.checked = isChecked;
+      chk.disabled = !chkEnabled;
+      chk.style.setProperty('pointer-events', chkEnabled ? 'auto' : 'none', 'important');
+      chk.style.setProperty('opacity', chkEnabled ? '1' : '0.45', 'important');
+      chk.style.setProperty('cursor', chkEnabled ? 'pointer' : 'not-allowed', 'important');
+      chk.style.setProperty('accent-color', accentColor, 'important');
+    }
+
+    // Habilita o toggle direito SOMENTE quando o checkbox está marcado e estamos na janela desta intervenção
+    const toggleEnabled = !isRemoteAccess && isRunning && hasDependentActive && isChecked && isWaitingThis;
+    const cells = Array.from(row.children);
+    const toggleCell = cells.length > 1 ? cells[cells.length - 1] : null;
+    if (toggleCell) {
+      setElementInteractiveState(toggleCell, toggleEnabled);
+    }
+
+    // Cor rosa/magenta quente no texto quando o checkbox está marcado (e há parâmetro ativo dependente)
+    const labelCell = targetParent ? (targetParent.closest('td, div') || targetParent) : cells[0];
+    if (labelCell && labelCell !== toggleCell) {
+      if (!hasDependentActive) {
+        labelCell.style.setProperty('opacity', '0.5', 'important');
+        labelCell.style.removeProperty('color');
+      } else if (isChecked) {
+        labelCell.style.setProperty('opacity', '1', 'important');
+        labelCell.style.setProperty('color', accentColor, 'important');
+      } else {
+        labelCell.style.removeProperty('opacity');
+        labelCell.style.removeProperty('color');
+      }
+    }
+  }
+
   function applyCalibrationUIInRoot(root) {
     if (!root) return;
     const rows = Array.from(root.querySelectorAll('tr, .entity-row'));
     if (!rows.length) return;
 
     let calFlags = null;
-    let calDateText = '';
+    let calEstText = '';
     let autoCalRow = null;
-    let serpVaziaRow = null;
+    let infSemFluxoRow = null;
+    let infValvRow = null;
+    let infMistRow = null;
+    let chkSemFluxoRow = null;
+    let chkValvRow = null;
+    let chkMistRow = null;
+    let calStatusRow = null;
     let calFonteRow = null;
     let calSerpRow = null;
 
     rows.forEach(row => {
       const raw = (row.textContent || '').replace(/\s+/g, ' ').trim();
       if (raw.startsWith('Cal UI Flags')) {
-        const m = raw.match(/(?:M:(\d)\|)?F:(\d)\|S:(\d)\|R:(\d)\|P:(\d)/);
+        const m = raw.match(/M:(\d)\|F:(\d)\|S:(\d)\|I1:(\d)\|I2:(\d)\|I3:(\d)\|R:(\d)\|W:(\d)\|ST:(\d{17})/);
         if (m) {
-          if (m[1] !== undefined) isTestMode = (m[1] === '1');
+          isTestMode = (m[1] === '1');
+          const stStr = m[9] || '00000000000000000';
           calFlags = {
             torneira: m[2] === '1',
             serpentina: m[3] === '1',
-            running: m[4] === '1',
-            purga: m[5] === '1'
+            i1: m[4] === '1',
+            i2: m[5] === '1',
+            i3: m[6] === '1',
+            running: m[7] === '1',
+            waitType: parseInt(m[8], 10) || 0,
+            st: Array.from(stStr).map(ch => parseInt(ch, 10) || 0)
           };
         }
         row.style.setProperty('display', 'none', 'important');
-      } else if (raw.startsWith('Última Calibração')) {
+      } else if (raw.startsWith('Cal Chk Sem Fluxo')) {
+        chkSemFluxoRow = row;
+        row.style.setProperty('display', 'none', 'important');
+      } else if (raw.startsWith('Cal Chk Valvulas')) {
+        chkValvRow = row;
+        row.style.setProperty('display', 'none', 'important');
+      } else if (raw.startsWith('Cal Chk Misturador')) {
+        chkMistRow = row;
+        row.style.setProperty('display', 'none', 'important');
+      } else if (raw.startsWith('Cal Tempo Estimado')) {
         const m = raw.match(/\([^)]+\)/);
-        if (m) calDateText = m[0];
+        if (m) calEstText = m[0];
         row.style.setProperty('display', 'none', 'important');
       } else if (raw.startsWith('Auto-Calibrar')) {
         autoCalRow = row;
-      } else if (raw.startsWith('Serpentina Vazia')) {
-        serpVaziaRow = row;
+      } else if (raw.includes('Informar: sem fluxo de descarte')) {
+        infSemFluxoRow = row;
+      } else if (raw.includes('Informar: válvula parou')) {
+        infValvRow = row;
+      } else if (raw.includes('Informar: misturador desacoplou')) {
+        infMistRow = row;
+      } else if (raw.startsWith('Status') && !raw.startsWith('Status &')) {
+        calStatusRow = row;
       } else if (raw.startsWith('Fonte Externa [Cal]') || row.dataset.bchopeCalFonte === '1') {
         row.dataset.bchopeCalFonte = '1';
         calFonteRow = row;
-        // Remove visualmente o "[Cal]" mantendo o object_id único no ESPHome
         const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
         let n;
         while ((n = walker.nextNode())) {
@@ -985,13 +1549,11 @@
       }
     });
 
-    // Exibe a data/hora da última calibração à direita de "Auto-Calibrar", na mesma linha,
-    // com 2 espaços entre eles e espaço interno nos parênteses: "Auto-Calibrar  ( dd/mm/aaaa hh:mm )"
-    if (autoCalRow && calDateText) {
-      const innerDate = calDateText.replace(/^\(\s*/, '').replace(/\s*\)$/, '').trim();
-      const formattedDate = `\u00A0\u00A0( ${innerDate} )`;
+    // Exibe o tempo estimado da Auto-Calibração à direita de "Auto-Calibrar", na mesma linha
+    if (autoCalRow && calEstText) {
+      const innerEst = calEstText.replace(/^\(\s*/, '').replace(/\s*\)$/, '').trim();
+      const formattedDate = `\u00A0\u00A0( ${innerEst} )`;
 
-      // Localiza exatamente o nó de texto "Auto-Calibrar" para inserir o span no mesmo contêiner inline
       let targetParent = autoCalRow.children[0] || autoCalRow;
       let anchorTextNode = null;
       const walker = document.createTreeWalker(autoCalRow, NodeFilter.SHOW_TEXT);
@@ -1005,7 +1567,6 @@
         }
       }
 
-      // Garante que o contêiner do rótulo não quebre linha nem empilhe em coluna
       if (targetParent && targetParent.nodeType === 1) {
         targetParent.style.setProperty('white-space', 'nowrap', 'important');
         const disp = getComputedStyle(targetParent).display;
@@ -1042,12 +1603,51 @@
 
     if (!calFlags) return;
 
-    // Habilita "Serpentina Vazia" somente durante a calibração com "Serpentina Acoplada" ON
-    if (serpVaziaRow) {
-      setControlInteractiveState(serpVaziaRow, calFlags.running && calFlags.serpentina);
+    const COLOR_UPDATED = '#81c784';   // Verde claro (sucesso)
+    const COLOR_CANCELLED = '#ef9a9a'; // Vermelho claro (cancelado / timeout)
+    const COLOR_IGNORED = '#647d96';   // Azul suave (ignorado)
+
+    // 1. Configura os 3 checkboxes + botões toggle de intervenção assistida (cada um com seu tom)
+    const semFluxoHasDep = calFlags.serpentina || !calFlags.torneira;
+    setupAssistedInterventionRow(
+      infSemFluxoRow, chkSemFluxoRow, 'Informar: sem fluxo de descarte',
+      calFlags.i1, semFluxoHasDep, calFlags.running, calFlags.waitType === 1, COLOR_CHK1
+    );
+    setupAssistedInterventionRow(
+      infValvRow, chkValvRow, 'Informar: válvula parou',
+      calFlags.i2, true, calFlags.running, calFlags.waitType === 2, COLOR_CHK2
+    );
+    setupAssistedInterventionRow(
+      infMistRow, chkMistRow, 'Informar: misturador desacoplou',
+      calFlags.i3, true, calFlags.running, calFlags.waitType === 3, COLOR_CHK3
+    );
+
+    // 2. Destaque visual no item "Status" da calibração (usa o tom exato da intervenção aguardada)
+    if (calStatusRow) {
+      const cells = Array.from(calStatusRow.children);
+      const valCell = cells.length > 1 ? cells[cells.length - 1] : calStatusRow;
+      const stText = (valCell.textContent || '').trim();
+
+      if (calFlags.waitType > 0) {
+        const waitColor = calFlags.waitType === 1 ? COLOR_CHK1 : (calFlags.waitType === 2 ? COLOR_CHK2 : COLOR_CHK3);
+        valCell.style.setProperty('color', waitColor, 'important');
+        valCell.style.setProperty('font-weight', '600', 'important');
+      } else if (stText.startsWith('Calibração terminada')) {
+        valCell.style.setProperty('color', COLOR_UPDATED, 'important');
+        valCell.style.setProperty('font-weight', '500', 'important');
+      } else if (/cancelad|interrompida|timeout/i.test(stText)) {
+        valCell.style.setProperty('color', COLOR_CANCELLED, 'important');
+        valCell.style.setProperty('font-weight', '500', 'important');
+      } else if (calFlags.running) {
+        valCell.style.setProperty('color', '#81d4fa', 'important');
+        valCell.style.setProperty('font-weight', '400', 'important');
+      } else {
+        valCell.style.removeProperty('color');
+        valCell.style.removeProperty('font-weight');
+      }
     }
 
-    // Bloqueia visualmente "Fonte Externa [Cal]" e "Serpentina Acoplada" durante a calibração
+    // 3. Bloqueia visualmente "Fonte Externa" e "Serpentina Acoplada" durante a calibração
     if (calFonteRow) {
       setControlInteractiveState(calFonteRow, !calFlags.running);
     }
@@ -1055,31 +1655,56 @@
       setControlInteractiveState(calSerpRow, !calFlags.running);
     }
 
-    // Em vez de ocultar, destaca parâmetros ignorados em azul fraco e sem brilho
-    const IGNORED_WHEN_TORNEIRA = [
-      'Tempo de Escorva da Bomba'
+    // 4. Coloração dos 17 parâmetros de calibração
+    const PARAM_DEFS = [
+      { key: 'Tempo Válvula Bomba ( TvB )', idx: 0, ignored: calFlags.running && !calFlags.i2, assistedColor: calFlags.i2 ? COLOR_CHK2 : null },
+      { key: 'Tempo Válvula Retorno ( TvR )', idx: 1, ignored: calFlags.running && !calFlags.i2, assistedColor: calFlags.i2 ? COLOR_CHK2 : null },
+      { key: 'Tempo Válvula Torneira ( TvT )', idx: 2, ignored: calFlags.running && !calFlags.i2, assistedColor: calFlags.i2 ? COLOR_CHK2 : null },
+      { key: 'Tempo Válvula Ar ( TvA )', idx: 3, ignored: calFlags.running && !calFlags.i2, assistedColor: calFlags.i2 ? COLOR_CHK2 : null },
+      { key: 'Degrau Rampa PWM Misturador', idx: 4, ignored: calFlags.running && !calFlags.i3, assistedColor: calFlags.i3 ? COLOR_CHK3 : null },
+      { key: 'Vazão Real sem Serpentina ( Zn )', idx: 5, ignored: calFlags.serpentina, assistedColor: null },
+      { key: 'Tempo de Carga ( Tc )', idx: 6, ignored: !calFlags.serpentina, assistedColor: null },
+      { key: 'Tempo de Descarga ( Td )', idx: 7, ignored: !calFlags.serpentina, assistedColor: null },
+      { key: 'Espera Pós-Boia na Descarga', idx: 8, ignored: !calFlags.serpentina, assistedColor: null },
+      { key: 'Tempo de Aquecimento ( t )', idx: 9, ignored: false, assistedColor: null },
+      { key: 'Eficiência Térmica ( Et )', idx: 10, ignored: false, assistedColor: null },
+      { key: 'Histerese Térmica SW', idx: 11, ignored: false, assistedColor: null },
+      { key: 'Vazão Efetiva na Serpentina ( Ze )', idx: 12, ignored: !calFlags.serpentina, assistedColor: null },
+      { key: 'Redução de Vazão por Atrito ( Pa )', idx: 13, ignored: !calFlags.serpentina, assistedColor: null },
+      { key: 'Volume da Serpentina ( Vs )', idx: 14, ignored: !calFlags.serpentina || (calFlags.running && !calFlags.i1), assistedColor: (calFlags.serpentina && calFlags.i1) ? COLOR_CHK1 : null },
+      { key: 'Divisor Qa Serpentina Água', idx: 15, ignored: !calFlags.serpentina || (calFlags.running && !calFlags.i1), assistedColor: (calFlags.serpentina && calFlags.i1) ? COLOR_CHK1 : null },
+      { key: 'Tempo Extra Expulsão Balde', idx: 16, ignored: calFlags.serpentina || calFlags.torneira || (calFlags.running && !calFlags.i1), assistedColor: (!calFlags.serpentina && !calFlags.torneira && calFlags.i1) ? COLOR_CHK1 : null }
     ];
-    const IGNORED_WHEN_SEM_SERPENTINA = [
-      'Tempo de Carga ( Tc )',
-      'Tempo de Descarga ( Td )',
-      'Vazão Efetiva na Serpentina ( Ze )',
-      'Volume da Serpentina ( Vs )'
-    ];
-    const ALL_CAL_PARAM_KEYS = [...IGNORED_WHEN_TORNEIRA, ...IGNORED_WHEN_SEM_SERPENTINA];
-    const MUTED_BLUE = '#647d96';
 
     rows.forEach(row => {
       const raw = row.textContent || '';
-      if (!ALL_CAL_PARAM_KEYS.some(k => raw.includes(k))) return;
+      if (!raw.includes('↳')) return;
+      const def = PARAM_DEFS.find(d => raw.includes(d.key));
+      if (!def) return;
 
-      const ignoredForTorneira = calFlags.torneira && IGNORED_WHEN_TORNEIRA.some(k => raw.includes(k));
-      const ignoredForSemSerp = !calFlags.serpentina && IGNORED_WHEN_SEM_SERPENTINA.some(k => raw.includes(k));
+      const stVal = calFlags.st ? (calFlags.st[def.idx] || 0) : 0;
+      let targetColor = null;
+      let targetOpacity = null;
 
-      if (ignoredForTorneira || ignoredForSemSerp) {
-        row.style.setProperty('color', MUTED_BLUE, 'important');
-        row.style.setProperty('opacity', '0.72', 'important');
+      if (stVal === 1) {
+        targetColor = COLOR_UPDATED;
+        targetOpacity = '1';
+      } else if (stVal === 2) {
+        targetColor = COLOR_CANCELLED;
+        targetOpacity = '1';
+      } else if (def.ignored) {
+        targetColor = COLOR_IGNORED;
+        targetOpacity = '0.72';
+      } else if (def.assistedColor) {
+        targetColor = def.assistedColor;
+        targetOpacity = '1';
+      }
+
+      if (targetColor) {
+        row.style.setProperty('color', targetColor, 'important');
+        row.style.setProperty('opacity', targetOpacity, 'important');
         row.querySelectorAll('*').forEach(ch => {
-          ch.style.setProperty('color', MUTED_BLUE, 'important');
+          ch.style.setProperty('color', targetColor, 'important');
         });
       } else {
         row.style.removeProperty('color');
@@ -1127,6 +1752,10 @@
         const showThisTab = isTestMode && devExpanded && (devActiveTab === name);
         setGroupVisibility(info, showThisTab, false);
         if (showThisTab) {
+          if (info.body) {
+            info.body.style.setProperty('padding-top', '0', 'important');
+            info.body.style.setProperty('margin-top', '0', 'important');
+          }
           const m = measureBodyMetrics(info.body);
           if (m) refMetrics = m;
         }
