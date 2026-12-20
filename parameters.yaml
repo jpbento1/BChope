@@ -11,7 +11,7 @@ vt_u_l: "1.35"   # Volume Útil do Tanque (Padrão: 1.35 L)
 vt_max_l: "1.7"   # Volume Máximo do Tanque (Padrão: 1.70 L)
 vd_l: "0.6"   # Volume do Dispenser (Padrão: 0.60 L)
 zn_l_min: "3.18"   # Vazão Real s/ Serpentina (Padrão: 3.18 L/min)
-zn_torneira_l_min: "3.18"
+zn_torneira_l_min: "3.18"   # Vazão Real Torneira (Padrão: 3.18 L/min)
 ls_m: "26.0"   # Comprimento da Serpentina (Padrão: 26.0 m)
 ds_cm: "0.8"   # Diâmetro Interno Serpentina (Padrão: 0.8 cm)
 f_renovacao: "3"   # Fator de Renovação de Água (Padrão: 3)
