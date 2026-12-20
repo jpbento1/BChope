@@ -11,7 +11,7 @@ vt_u_l: "1.35"   # Volume Útil do Tanque (Teste: 1.35 L)
 vt_max_l: "1.7"   # Volume Máximo do Tanque (Teste: 1.70 L)
 vd_l: "0.6"   # Volume do Dispenser (Teste: 0.60 L)
 zn_l_min: "3.18"   # Vazão Real s/ Serpentina (Teste: 3.18 L/min)
-
+zn_torneira_l_min: "3.18"   # Vazão Real Torneira (Teste: 3.18 L/min)
 ls_m: "5.0"   # Comprimento da Serpentina (Teste: 5.0 m)
 ds_cm: "0.8"   # Diâmetro Interno Serpentina (Teste: 0.8 cm)
 f_renovacao: "1"   # Fator de Renovação de Água (Teste: 1)
