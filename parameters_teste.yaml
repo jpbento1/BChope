@@ -53,9 +53,6 @@ timeout_compressor_s: "540"   # Timeout Compressor SW (Teste: 540 s)
 timeout_misturador_continuo_s: "180"   # Timeout Misturador SW (Teste: 180 s)
 timeout_bloqueio_fisico_ms: "1500"   # Janela Bloqueio Físico (Teste: 1500 ms)
 timeout_feedback_fisico_ms: "1500"   # timeout para feedback de dispositivos (Teste: 1500 ms)
-
-
-
 misturador_pwm_step_ms: "400"   # Degrau Rampa PWM Misturador (Teste: 400 ms)
 misturador_pwm_max_pct: "80"   # Velocidade máxima PWM do misturador (30 a 100%)  
 fator_margem_aquecimento: "2.0"   # Fator Margem Aquecimento (Teste: 2.0)
