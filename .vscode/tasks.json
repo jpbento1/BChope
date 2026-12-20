@@ -9,9 +9,6 @@
         "ngrok",
         "abrir_paginas"
       ],
-      "runOptions": {
-        "runOn": "folderOpen"
-      },
       "problemMatcher": []
     },
     {
