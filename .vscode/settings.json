@@ -1,4 +1,5 @@
 {
     "terminal.integrated.cwd": "",
-    "terminal.integrated.defaultProfile.windows": "Command Prompt"
+    "terminal.integrated.defaultProfile.windows": "Command Prompt",
+    "C_Cpp.default.compilerPath": "c:\\esphb\\idf\\tools\\xtensa-esp-elf\\esp-14.2.0_20260121\\xtensa-esp-elf\\package.json"
 }
