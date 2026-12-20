@@ -1,4 +1,4 @@
-// BChope@ v35 - Sem cabeçalho ESPHome + Estado fixo no topo + Calibração por Fonte/Serpentina + (opaco + separador) + Grupo Dev com abas horizontais + largura dos títulos sincronizada com o corpo + grupos recolhíveis empilhados + bloqueio remoto (ESPHome Web Server v3)
+// BChope@ v36 - Sem cabeçalho ESPHome + Estado fixo no topo + Calibração por Fonte/Serpentina + (opaco + separador) + Grupo Dev com abas horizontais + largura dos títulos sincronizada com o corpo + grupos recolhíveis empilhados + bloqueio remoto (ESPHome Web Server v3)
 (function() {
   const LOCAL_HOSTS = new Set(['192.168.31.86', 'localhost', '127.0.0.1']);
   const isRemoteAccess = !LOCAL_HOSTS.has((window.location.hostname || '').toLowerCase());
@@ -1714,7 +1714,7 @@
         infValvRow = row;
       } else if (raw.includes('Informar: misturador desacoplou')) {
         infMistRow = row;
-      } else if (raw.startsWith('Status') && !raw.startsWith('Status &')) {
+      } else if (raw.startsWith('Status') && !raw.startsWith('Status &') && !row.closest('.bchope-top-sticky')) {
         calStatusRow = row;
       } else if (raw.startsWith('Fonte Externa [Cal]') || row.dataset.bchopeCalFonte === '1') {
         row.dataset.bchopeCalFonte = '1';
