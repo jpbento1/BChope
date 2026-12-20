@@ -15,6 +15,7 @@ ls_m: "26.0"   # Comprimento da Serpentina (Padrão: 26.0 m)
 ds_cm: "0.8"   # Diâmetro Interno Serpentina (Padrão: 0.8 cm)
 f_renovacao: "3"   # Fator de Renovação de Água (Padrão: 3)
 pa_atrito: "0.4"   # Redução de Vazão por Atrito (Padrão: 0.40)
+
 td_extra_pos_boia_s: "10"   # Espera Pós-Boia na Descarga (Padrão: 10 s)
 trb_pausa_bomba_s: "5"   # Pausa Bomba na Diluição (Padrão: 5 s)
 t_limp_circ1_s: "180"   # Limpeza: Circulação Inicial (Padrão: 180 s)
