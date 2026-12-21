@@ -1,10 +1,10 @@
-// BChope@ v36 - Sem cabeçalho ESPHome + Estado fixo no topo + Calibração por Fonte/Serpentina + (opaco + separador) + Grupo Dev com abas horizontais + largura dos títulos sincronizada com o corpo + grupos recolhíveis empilhados + bloqueio remoto (ESPHome Web Server v3)
+// BChope@ v42 - Aba Fábrica | EOL (Camada 2) + Sem cabeçalho ESPHome + Estado fixo no topo + Calibração por Fonte/Serpentina + (opaco + separador) + Grupo Dev com abas horizontais + largura dos títulos sincronizada com o corpo + grupos recolhíveis empilhados + bloqueio remoto (ESPHome Web Server v3)
 (function() {
   const LOCAL_HOSTS = new Set(['192.168.31.86', 'localhost', '127.0.0.1']);
   const isRemoteAccess = !LOCAL_HOSTS.has((window.location.hostname || '').toLowerCase());
 
   const FIXED_GROUPS = ['1. Sensores & Feedback', '2. Estado'];
-  const DEV_TABS = ['Calibração', 'Testes', 'Utilidades'];
+  const DEV_TABS = ['Fábrica | EOL', 'Calibração', 'Testes', 'Utilidades'];
 
   const COLLAPSIBLE_GROUPS = [
     '4. Ciclos',
@@ -36,48 +36,70 @@
     'Redução de Vazão por Atrito ( Torneira )': COLOR_CAL_AUTO,
     'Espera Pós-Boia na Descarga': COLOR_CAL_AUTO,
     'Eficiência Térmica': COLOR_CAL_AUTO,
-    'Temp. Ambiente da Água': COLOR_CAL_AUTO,
     'Histerese Térmica SW': COLOR_CAL_AUTO,
     'Divisor Qa Serpentina Água': COLOR_CHK1,
     'Tempo Extra Expulsão Balde': COLOR_CHK1,
+    'Velocidade Máxima PWM Misturador': COLOR_CHK3,
     'Degrau Rampa PWM Misturador': COLOR_CHK3
   };
 
-  // Mapeamento bidirecional de navegação: Grupo 6..10 <-> Grupo 3 (Calibração)
-  const PARAM_TO_CAL_KEY = {
-    'Tempo Válvula Bomba': '↳ Tempo Válvula Bomba ( TvB )',
-    'Tempo Válvula Retorno': '↳ Tempo Válvula Retorno ( TvR )',
-    'Tempo Válvula Torneira': '↳ Tempo Válvula Torneira ( TvT )',
-    'Tempo Válvula Ar': '↳ Tempo Válvula Ar ( TvA )',
-    'Vazão Real sem Serpentina ( Bomba )': '↳ Vazão Real sem Serpentina ( Zn )',
-    'Vazão Real sem Serpentina ( Torneira )': '↳ Vazão Real sem Serpentina ( Zn )',
-    'Redução de Vazão por Atrito ( Bomba )': '↳ Redução de Vazão por Atrito ( Pa )',
-    'Redução de Vazão por Atrito ( Torneira )': '↳ Redução de Vazão por Atrito ( Pa )',
-    'Espera Pós-Boia na Descarga': '↳ Espera Pós-Boia na Descarga',
-    'Eficiência Térmica': '↳ Eficiência Térmica ( Et )',
-    'Temp. Ambiente da Água': 'Auto-Calibrar',
-    'Histerese Térmica SW': '↳ Histerese Térmica SW',
-    'Divisor Qa Serpentina Água': '↳ Divisor Qa Serpentina Água',
-    'Tempo Extra Expulsão Balde': '↳ Tempo Extra Expulsão Balde',
-    'Degrau Rampa PWM Misturador': '↳ Degrau Rampa PWM Misturador'
+  // Mapeamento bidirecional de navegação: Grupo 6..10 <-> Grupo 3 (Fábrica | EOL ou Calibração)
+  const PARAM_TO_CAL_TARGET = {
+    'Tempo Válvula Bomba': { tab: 'Fábrica | EOL', key: '↳ Tempo Válvula Bomba  [ TvB ]' },
+    'Tempo Válvula Retorno': { tab: 'Fábrica | EOL', key: '↳ Tempo Válvula Retorno  [ TvR ]' },
+    'Tempo Válvula Torneira': { tab: 'Fábrica | EOL', key: '↳ Tempo Válvula Torneira  [ TvT ]' },
+    'Tempo Válvula Ar': { tab: 'Fábrica | EOL', key: '↳ Tempo Válvula Ar  [ TvA ]' },
+    'Vazão Real sem Serpentina ( Bomba )': { tab: 'Fábrica | EOL', key: '↳ Vazão Real sem Serpentina — Bomba  [ Zn ]' },
+    'Vazão Real sem Serpentina ( Torneira )': { tab: 'Calibração', key: '↳ Vazão Real sem Serpentina — Torneira  [ Zn ]' },
+    'Redução de Vazão por Atrito ( Bomba )': { tab: 'Calibração', key: '↳ Redução de Vazão por Atrito — Bomba  [ Pa ]' },
+    'Redução de Vazão por Atrito ( Torneira )': { tab: 'Calibração', key: '↳ Redução de Vazão por Atrito — Torneira  [ Pa ]' },
+    'Espera Pós-Boia na Descarga': { tab: 'Fábrica | EOL', key: '↳ Espera Pós-Boia na Descarga' },
+    'Eficiência Térmica': { tab: 'Fábrica | EOL', key: '↳ Eficiência Térmica  [ Et ]' },
+    'Histerese Térmica SW': { tab: 'Fábrica | EOL', key: '↳ Histerese Térmica SW' },
+    'Divisor Qa Serpentina Água': { tab: 'Calibração', key: '↳ Divisor Qa Serpentina Água' },
+    'Tempo Extra Expulsão Balde': { tab: 'Fábrica | EOL', key: '↳ Tempo Extra Expulsão Balde' },
+    'Velocidade Máxima PWM Misturador': { tab: 'Fábrica | EOL', key: '↳ Velocidade Máxima PWM Misturador' },
+    'Degrau Rampa PWM Misturador': { tab: 'Fábrica | EOL', key: '↳ Degrau Rampa PWM Misturador' }
   };
 
   const CAL_TO_PARAM_TARGET = [
-    { calKey: 'Tempo Válvula Bomba ( TvB )', group: '6. Params ( Flash ): Válvulas e Hidráulica', param: 'Tempo Válvula Bomba' },
-    { calKey: 'Tempo Válvula Retorno ( TvR )', group: '6. Params ( Flash ): Válvulas e Hidráulica', param: 'Tempo Válvula Retorno' },
-    { calKey: 'Tempo Válvula Torneira ( TvT )', group: '6. Params ( Flash ): Válvulas e Hidráulica', param: 'Tempo Válvula Torneira' },
-    { calKey: 'Tempo Válvula Ar ( TvA )', group: '6. Params ( Flash ): Válvulas e Hidráulica', param: 'Tempo Válvula Ar' },
+    { calKey: 'Tempo Válvula Bomba  [ TvB ]', group: '6. Params ( Flash ): Válvulas e Hidráulica', param: 'Tempo Válvula Bomba' },
+    { calKey: 'Tempo Válvula Retorno  [ TvR ]', group: '6. Params ( Flash ): Válvulas e Hidráulica', param: 'Tempo Válvula Retorno' },
+    { calKey: 'Tempo Válvula Torneira  [ TvT ]', group: '6. Params ( Flash ): Válvulas e Hidráulica', param: 'Tempo Válvula Torneira' },
+    { calKey: 'Tempo Válvula Ar  [ TvA ]', group: '6. Params ( Flash ): Válvulas e Hidráulica', param: 'Tempo Válvula Ar' },
+    { calKey: 'Velocidade Máxima PWM Misturador', group: '10. Params ( Flash ): Segurança', param: 'Velocidade Máxima PWM Misturador' },
     { calKey: 'Degrau Rampa PWM Misturador', group: '10. Params ( Flash ): Segurança', param: 'Degrau Rampa PWM Misturador' },
-    { calKey: 'Vazão Real sem Serpentina ( Zn )', group: '6. Params ( Flash ): Válvulas e Hidráulica', paramBalde: 'Vazão Real sem Serpentina ( Bomba )', paramTorneira: 'Vazão Real sem Serpentina ( Torneira )' },
+    { calKey: 'Vazão Real sem Serpentina — Bomba  [ Zn ]', group: '6. Params ( Flash ): Válvulas e Hidráulica', param: 'Vazão Real sem Serpentina ( Bomba )' },
+    { calKey: 'Vazão Real sem Serpentina — Torneira  [ Zn ]', group: '6. Params ( Flash ): Válvulas e Hidráulica', param: 'Vazão Real sem Serpentina ( Torneira )' },
     { calKey: 'Espera Pós-Boia na Descarga', group: '7. Params ( Flash ): Limpeza e Enxágue', param: 'Espera Pós-Boia na Descarga' },
-    { calKey: 'Eficiência Térmica ( Et )', group: '8. Params ( Flash ): Térmicos', param: 'Eficiência Térmica' },
+    { calKey: 'Eficiência Térmica  [ Et ]', group: '8. Params ( Flash ): Térmicos', param: 'Eficiência Térmica' },
     { calKey: 'Histerese Térmica SW', group: '8. Params ( Flash ): Térmicos', param: 'Histerese Térmica SW' },
-    { calKey: 'Redução de Vazão por Atrito ( Pa )', group: '6. Params ( Flash ): Válvulas e Hidráulica', paramBalde: 'Redução de Vazão por Atrito ( Bomba )', paramTorneira: 'Redução de Vazão por Atrito ( Torneira )' },
+    { calKey: 'Redução de Vazão por Atrito — Bomba  [ Pa ]', group: '6. Params ( Flash ): Válvulas e Hidráulica', param: 'Redução de Vazão por Atrito ( Bomba )' },
+    { calKey: 'Redução de Vazão por Atrito — Torneira  [ Pa ]', group: '6. Params ( Flash ): Válvulas e Hidráulica', param: 'Redução de Vazão por Atrito ( Torneira )' },
     { calKey: 'Divisor Qa Serpentina Água', group: '9. Params ( Flash ): Pneumáticos ( Secagem )', param: 'Divisor Qa Serpentina Água' },
     { calKey: 'Tempo Extra Expulsão Balde', group: '9. Params ( Flash ): Pneumáticos ( Secagem )', param: 'Tempo Extra Expulsão Balde' }
   ];
 
   let lastCalTorneira = false;
+  let opTimerStartMs = null;
+  let opLastLabel = '';
+
+  function ensureBlinkStyle(targetEl) {
+    const rootNode = (targetEl && typeof targetEl.getRootNode === 'function') ? targetEl.getRootNode() : document;
+    const container = (rootNode && rootNode.nodeType === 11) ? rootNode : (document.head || document.documentElement);
+    if (!container || container.querySelector('#bchope-blink-style')) return;
+    const st = document.createElement('style');
+    st.id = 'bchope-blink-style';
+    st.textContent = '@keyframes bchope-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.25; } } .bchope-blink { animation: bchope-blink 0.9s linear infinite !important; }';
+    container.appendChild(st);
+  }
+
+  function formatMmSs(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+    const ss = String(totalSec % 60).padStart(2, '0');
+    return `${mm}:${ss}`;
+  }
 
   function findRowAcrossRoots(root, predicate) {
     if (!root) return null;
@@ -124,24 +146,28 @@
 
   function scrollToRowWithOffset(row) {
     if (!row) return;
-    const rect = row.getBoundingClientRect();
-    const offset = getStickyHeaderOffset(document);
-    const targetY = Math.max(0, window.scrollY + rect.top - offset);
-    window.scrollTo({ top: targetY, behavior: 'smooth' });
+    try {
+      row.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+    } catch (e) {
+      const rect = row.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+      const targetY = Math.max(0, window.scrollY + rect.top - (vh / 2) + (rect.height / 2));
+      window.scrollTo({ top: targetY, behavior: 'smooth' });
+    }
     flashRowHighlight(row);
   }
 
   function navigateToCalibrationItem(paramName) {
     if (!isTestMode) return;
-    const calKey = PARAM_TO_CAL_KEY[paramName];
-    if (!calKey) return;
+    const target = PARAM_TO_CAL_TARGET[paramName];
+    if (!target) return;
     devExpanded = true;
-    devActiveTab = 'Calibração';
+    devActiveTab = target.tab;
     applyAll();
     setTimeout(() => {
       const targetRow = findRowAcrossRoots(document, (r) => {
         const raw = (r.textContent || '').replace(/\s+/g, ' ').trim();
-        return raw.includes(calKey);
+        return raw.includes(target.key);
       });
       if (targetRow) scrollToRowWithOffset(targetRow);
     }, 80);
@@ -165,7 +191,7 @@
     }, 80);
   }
 
-  const TOOLTIP_DELAY_MS = 3000;
+  const TOOLTIP_DELAY_MS = 1500;
   const TOOLTIP_RULES = [
     // 1. Sensores & Feedback
     { match: 'Temperatura Tanque', tip: 'Temperatura atual da água medida pelo sensor DS18B20 no tanque.' },
@@ -180,32 +206,36 @@
 
     // 2. Estado
     { match: 'Processo ou Ciclo', tip: 'Mostra qual ciclo, rotina ou utilidade está em execução no momento (ou se a máquina está pronta).' },
-    { match: 'Operação', tip: 'Etapa macro atual dentro do processo em andamento.' },
+    { match: 'Operação', tip: 'Etapa macro atual dentro do processo em andamento, acompanhada do tempo decorrido ( mm:ss ).' },
     { match: 'Passo', tip: 'Ação detalhada sendo executada na operação corrente.' },
-    { match: 'Último Alerta | Bloqueio', tip: 'Registra o último aviso, bloqueio de segurança ou evento relevante do sistema.' },
 
-    // 3. Manutenção > Calibração
-    { match: 'Última Calibração', tip: 'Data e hora da última auto-calibração concluída para a fonte selecionada (Balde ou Torneira).' },
+    // 3. Manutenção > Fábrica | EOL & Calibração
+    { match: 'Última Calibração', tip: 'Data e hora da última calibração doméstica concluída para a fonte selecionada (Balde ou Torneira).' },
     { match: 'Serpentina Acoplada', tip: 'Informe se a serpentina está conectada (ON) ou em bypass direto (OFF) para escolher os parâmetros calibrados.' },
-    { match: 'Informar: sem fluxo de descarte', tip: 'Marque para calibrar expulsão/volume com ajuda visual; durante a purga, clique no botão quando parar de sair água no ralo.' },
-    { match: 'Informar: válvula parou', tip: 'Marque para calibrar o tempo de curso das 4 válvulas; clique no botão assim que o ruído do motor de cada válvula cessar.' },
-    { match: 'Informar: misturador desacoplou', tip: 'Marque para calibrar a rampa PWM do misturador; clique no botão caso a barra magnética perca o acoplamento.' },
-    { match: 'Auto-Calibrar', tip: 'Inicia a rotina de medição empírica dos parâmetros selecionados (com tempo estimado ao lado).' },
-    { match: '↳ Tempo Válvula Bomba ( TvB )', tip: 'Tempo calibrado de comutação da válvula seletora da bomba (Balde x Tanque).' },
-    { match: '↳ Tempo Válvula Retorno ( TvR )', tip: 'Tempo calibrado de comutação da válvula de retorno (Descarte x Tanque).' },
-    { match: '↳ Tempo Válvula Torneira ( TvT )', tip: 'Tempo calibrado de abertura/fechamento da válvula de entrada da torneira.' },
-    { match: '↳ Tempo Válvula Ar ( TvA )', tip: 'Tempo calibrado de comutação da válvula pneumática (Torneira x Balde).' },
+    { match: 'Informar: sem fluxo de descarte', tip: 'Marque para calibrar volume (Vs) e divisor Qa com ajuda visual; durante a purga, clique no botão quando parar de sair água no ralo.' },
+    { match: 'Informar: válvula parou', tip: 'Teste obrigatório na calibração EOL: clique no botão assim que o ruído do motor de cada uma das 4 válvulas cessar.' },
+    { match: 'Informar: misturador desacoplou', tip: 'Teste obrigatório na calibração EOL: clique no botão caso a barra magnética perca o acoplamento durante a rampa PWM.' },
+    { match: 'Auto-Calibrar', tip: 'Inicia a rotina de medição empírica dos parâmetros domésticos (serpentina / torneira), com tempo estimado ao lado.' },
+    { match: '↳ Tempo Válvula Bomba  [ TvB ]', tip: 'Tempo calibrado de comutação da válvula seletora da bomba (Balde x Tanque).' },
+    { match: '↳ Tempo Válvula Retorno  [ TvR ]', tip: 'Tempo calibrado de comutação da válvula de retorno (Descarte x Tanque).' },
+    { match: '↳ Tempo Válvula Torneira  [ TvT ]', tip: 'Tempo calibrado de abertura/fechamento da válvula de entrada da torneira.' },
+    { match: '↳ Tempo Válvula Ar  [ TvA ]', tip: 'Tempo calibrado de comutação da válvula pneumática (Torneira x Balde).' },
+    { match: '↳ Velocidade Máxima PWM Misturador', tip: 'Velocidade máxima (duty PWM em %) suportada pelo misturador magnético sem desacoplar o peixinho.' },
     { match: '↳ Degrau Rampa PWM Misturador', tip: 'Intervalo entre degraus de aceleração PWM do misturador magnético para evitar desacoplamento.' },
-    { match: '↳ Vazão Real sem Serpentina ( Zn )', tip: 'Vazão medida da bomba ou torneira sem a restrição da serpentina (modo bypass).' },
-    { match: '↳ Tempo de Carga ( Tc )', tip: 'Tempo real medido para encher o tanque até a boia de nível alto (descontando a escorva no modo Balde).' },
-    { match: '↳ Tempo de Descarga ( Td )', tip: 'Tempo total de esvaziamento do tanque (até a boia baixa + espera pós-boia).' },
+    { match: '↳ Vazão Real sem Serpentina — Bomba  [ Zn ]', tip: 'Vazão medida da bomba (modo Balde) sem a restrição da serpentina (modo bypass).' },
+    { match: '↳ Vazão Real sem Serpentina — Torneira  [ Zn ]', tip: 'Vazão medida da torneira sem a restrição da serpentina (modo bypass).' },
+    { match: '↳ Tempo de Carga — Bomba  [ Tc ]', tip: 'Tempo real medido para encher o tanque via bomba (descontando a escorva no modo Balde).' },
+    { match: '↳ Tempo de Carga — Torneira  [ Tc ]', tip: 'Tempo real medido para encher o tanque pela pressão da torneira.' },
+    { match: '↳ Tempo de Descarga  [ Td ]', tip: 'Tempo total de esvaziamento do tanque (até a boia baixa + espera pós-boia).' },
     { match: '↳ Espera Pós-Boia na Descarga', tip: 'Tempo adicional de bomba ligada após a boia baixa atuar, medido pelo fluxostato até cessar a água.' },
-    { match: '↳ Tempo de Aquecimento ( t )', tip: 'Tempo estimado para aquecer o tanque até a temperatura alvo e limite máximo de segurança (Max).' },
-    { match: '↳ Eficiência Térmica ( Et )', tip: 'Fração da potência da resistência efetivamente convertida em aquecimento da água.' },
+    { match: '↳ Tempo de Aquecimento  [ t ]', tip: 'Tempo estimado para aquecer o tanque até a temperatura alvo e limite máximo de segurança (Max).' },
+    { match: '↳ Eficiência Térmica  [ Et ]', tip: 'Fração da potência da resistência efetivamente convertida em aquecimento da água.' },
     { match: '↳ Histerese Térmica SW', tip: 'Faixa de controle do termostato por software, ajustada conforme a inércia térmica medida.' },
-    { match: '↳ Vazão Efetiva na Serpentina ( Ze )', tip: 'Vazão real medida com a serpentina acoplada, já considerando a perda de carga.' },
-    { match: '↳ Redução de Vazão por Atrito ( Pa )', tip: 'Percentual de perda de vazão causado pelo atrito interno da serpentina em relação a Zn.' },
-    { match: '↳ Volume da Serpentina ( Vs )', tip: 'Volume interno estimado da serpentina, obtido pela diferença entre a carga com serpentina vazia e cheia.' },
+    { match: '↳ Vazão Efetiva na Serpentina — Bomba  [ Ze ]', tip: 'Vazão real da bomba com a serpentina acoplada, já considerando a perda de carga.' },
+    { match: '↳ Vazão Efetiva na Serpentina — Torneira  [ Ze ]', tip: 'Vazão real da torneira com a serpentina acoplada, já considerando a perda de carga.' },
+    { match: '↳ Redução de Vazão por Atrito — Bomba  [ Pa ]', tip: 'Percentual de perda de vazão causado pelo atrito da serpentina no modo Bomba em relação a Zn.' },
+    { match: '↳ Redução de Vazão por Atrito — Torneira  [ Pa ]', tip: 'Percentual de perda de vazão causado pelo atrito da serpentina no modo Torneira em relação a Zn.' },
+    { match: '↳ Volume da Serpentina  [ Vs ]', tip: 'Volume interno estimado da serpentina, obtido pela diferença entre a carga com serpentina vazia e cheia.' },
     { match: '↳ Divisor Qa Serpentina Água', tip: 'Fator que relaciona a vazão nominal do compressor à vazão efetiva de expulsão de água na serpentina.' },
     { match: '↳ Tempo Extra Expulsão Balde', tip: 'Folga adicional na purga pneumática do trecho do balde/bypass até cessar a saída de água.' },
     { match: '↳ Restaurar (', tip: 'Restaura apenas este parâmetro para o valor padrão de fábrica definido no firmware.' },
@@ -258,18 +288,14 @@
     { match: 'Limpeza: Circulação Curta', tip: 'Duração das circulações intermediárias (2ª e 3ª iterações) para renovar a solução na serpentina.' },
     { match: 'Enxágue Final: Duração Total', tip: 'Tempo total de circulação em cada rodada do enxágue final.' },
     { match: 'Enxágue Final: Dispenser ON', tip: 'Tempo em que a válvula do dispenser permanece aberta no início de cada rodada do enxágue final.' },
-    { match: 'Tempo de Enxágue', tip: 'Telemetria calculada: duração do enxágue baseada no volume da serpentina, renovação e vazão efetiva.' },
     { match: 'Pulsos de Diluição', tip: 'Telemetria calculada: quantidade e duração de cada pulso da bomba para diluir o percarbonato.' },
 
     // 8. Params: Térmicos
-    { match: 'Calor Específico da Água', tip: 'Constante física da água usada no cálculo de tempo e eficiência de aquecimento (padrão ~4186 J/kg°C).' },
     { match: 'Potência da Resistência', tip: 'Potência nominal elétrica da resistência de aquecimento (em Watts).' },
     { match: 'Eficiência Térmica', tip: 'Rendimento térmico real do conjunto tanque + resistência (0.10 a 1.00).' },
-    { match: 'Temp. Ambiente da Água', tip: 'Temperatura inicial da água (atualizada automaticamente pelo sensor quando em repouso).' },
     { match: 'Temperatura Alvo', tip: 'Temperatura desejada da água para iniciar a diluição e a limpeza química.' },
     { match: 'Histerese Térmica SW', tip: 'Diferença de temperatura abaixo do alvo para religar a resistência durante a manutenção térmica.' },
-    { match: 'Temp. Máxima Bloqueio SW', tip: 'Limite superior de temperatura por software que desliga a resistência por segurança.' },
-    { match: 'Temp. Ambiente Atual', tip: 'Telemetria: temperatura ambiente de referência atualmente usada nos cálculos térmicos.' },
+    { match: 'Temperatura Máxima Bloqueio SW', tip: 'Limite superior de temperatura por software que desliga a resistência por segurança.' },
     { match: 'Variação Térmica Necessária', tip: 'Telemetria: elevação de temperatura (ΔT) necessária para atingir a temperatura alvo.' },
 
     // 9. Params: Pneumáticos ( Secagem )
@@ -278,9 +304,9 @@
     { match: 'Divisor Qs Serpentina Ar', tip: 'Redutor de vazão de ar do compressor ao soprar apenas ar pela serpentina.' },
     { match: 'Divisor Qa Serpentina Água', tip: 'Redutor de vazão do compressor enquanto ainda está empurrando coluna de água.' },
     { match: 'Divisor Qt Tanque Ar', tip: 'Redutor de vazão de ar do compressor durante a secagem do tanque.' },
-    { match: 'Vol. Trecho Torneira', tip: 'Volume interno da tubulação da entrada da torneira (usado no tempo de secagem).' },
+    { match: 'Volume Trecho Torneira', tip: 'Volume interno da tubulação da entrada da torneira (usado no tempo de secagem).' },
     { match: 'Volume Trecho Bomba | Bypass', tip: 'Volume interno do trecho entre balde, bomba e bypass (usado no tempo de secagem).' },
-    { match: 'Vol. Trecho Retorno-Descarte', tip: 'Volume interno do trecho entre a válvula de retorno e o descarte.' },
+    { match: 'Volume Trecho Retorno-Descarte', tip: 'Volume interno do trecho entre a válvula de retorno e o descarte.' },
     { match: 'Tempo Extra Expulsão Balde', tip: 'Tempo adicional de sopro na linha do balde para garantir expulsão total da água.' },
     { match: 'Margem Fluxo Torneira', tip: 'Folga extra adicionada ao tempo de secagem da linha da torneira.' },
     { match: 'Período Pulso Secagem Tanque', tip: 'Intervalo total de cada ciclo de pulso durante a secagem do tanque.' },
@@ -292,8 +318,9 @@
     { match: 'Timeout Bomba Contínuo SW', tip: 'Tempo máximo contínuo que a bomba pode permanecer ligada sem pausa.' },
     { match: 'Timeout Compressor SW', tip: 'Tempo máximo contínuo permitido para o compressor antes do corte de segurança por software.' },
     { match: 'Timeout Misturador SW', tip: 'Tempo máximo contínuo permitido para o misturador magnético ligado.' },
-    { match: 'Janela Bloqueio Físico', tip: 'Tempo de tolerância para confirmar o retorno de feedback físico após acionar um relé.' },
-    { match: 'Degrau Rampa PWM Misturador', tip: 'Tempo de permanência em cada degrau de potência (10% a 80%) na partida do misturador.' },
+    { match: 'Timeout Feedback Dispositivos HW', tip: 'Tempo máximo de espera pelo retorno físico de 12V (optoacoplador) confirmando que Bomba, Resistência, Compressor ou Válvula Torneira energizaram sem bloqueio de hardware.' },
+    { match: 'Velocidade Máxima PWM Misturador', tip: 'Potência PWM máxima (30% a 100%) atingida pelo misturador magnético após a rampa de partida.' },
+    { match: 'Degrau Rampa PWM Misturador', tip: 'Tempo de permanência em cada degrau de 10% na partida do misturador até a velocidade máxima.' },
     { match: 'Fator Margem Aquecimento', tip: 'Multiplicador aplicado ao tempo estimado de aquecimento para definir o timeout de segurança.' },
     { match: 'Fator Margem Carga | Descarga', tip: 'Multiplicador aplicado aos tempos de carga e descarga para definir seus timeouts de segurança.' }
   ];
@@ -354,6 +381,18 @@
   }
 
   function resolveTooltipForRow(row, txt, rawText) {
+    if (row.dataset.bchopeEolUltima === '1' || rawText.includes('Última Calibração [EOL]')) {
+      return 'Data e hora da última calibração de fábrica (EOL) concluída em modo bypass.';
+    }
+    if (row.dataset.bchopeEolFonte === '1' || rawText.includes('Fonte Externa [EOL]')) {
+      return 'Define a fonte de água usada na calibração EOL em bypass (OFF = Balde, calibra Zn Bomba e expulsão do balde; ON = Torneira).';
+    }
+    if (row.dataset.bchopeEolInf1 === '1' || rawText.includes('Informar: sem fluxo de descarte [EOL]')) {
+      return 'Teste obrigatório no modo Balde (bypass): durante a purga pneumática, clique no botão quando parar de sair água no ralo.';
+    }
+    if (row.dataset.bchopeEolAutoCal === '1' || rawText.includes('Auto-Calibrar [EOL]')) {
+      return 'Inicia a calibração completa de fábrica (EOL) em modo bypass para todos os parâmetros da Camada 2 (com tempo estimado ao lado).';
+    }
     if (row.dataset.bchopeCalFonte === '1' || rawText.includes('Fonte Externa [Cal]')) {
       return 'Define qual fonte de água será usada e calibrada nesta rotina (OFF = Balde, ON = Torneira).';
     }
@@ -382,48 +421,53 @@
   function bindTooltipToRow(row, tipText) {
     if (!row || !tipText) return;
     row._bchopeTipText = tipText;
-    if (row.dataset.bchopeTipBound === '1') return;
-    row.dataset.bchopeTipBound = '1';
-
-    row.addEventListener('mouseenter', (e) => {
-      hideTooltip();
-      tooltipTargetRow = row;
-      tooltipLastX = e.clientX;
-      tooltipLastY = e.clientY;
-      tooltipTimer = setTimeout(() => {
-        if (tooltipTargetRow !== row || !row._bchopeTipText) return;
-        const el = ensureTooltipEl();
-        if (!el) return;
-        el.textContent = row._bchopeTipText;
-        el.style.setProperty('display', 'block', 'important');
-        positionTooltip(tooltipLastX, tooltipLastY);
-      }, TOOLTIP_DELAY_MS);
-    });
-
-    row.addEventListener('mousemove', (e) => {
-      tooltipLastX = e.clientX;
-      tooltipLastY = e.clientY;
-      if (tooltipEl && tooltipEl.style.display === 'block' && tooltipTargetRow === row) {
-        positionTooltip(tooltipLastX, tooltipLastY);
-      }
-    });
-
-    row.addEventListener('mouseleave', () => {
-      if (tooltipTargetRow === row) hideTooltip();
-    });
-
-    row.addEventListener('mousedown', () => {
-      hideTooltip();
-    });
   }
 
+  // Delegação global via composedPath() — funciona em qualquer nível de Shadow DOM do ESPHome v3
+  document.addEventListener('pointermove', (e) => {
+    tooltipLastX = e.clientX;
+    tooltipLastY = e.clientY;
+    const path = (typeof e.composedPath === 'function') ? e.composedPath() : [];
+    let foundRow = null;
+    for (const node of path) {
+      if (node && node.nodeType === 1 && node._bchopeTipText) {
+        foundRow = node;
+        break;
+      }
+    }
+
+    if (!foundRow) {
+      if (tooltipTargetRow) hideTooltip();
+      return;
+    }
+
+    if (foundRow === tooltipTargetRow) {
+      if (tooltipEl && tooltipEl.style.display === 'block') {
+        positionTooltip(tooltipLastX, tooltipLastY);
+      }
+      return;
+    }
+
+    hideTooltip();
+    tooltipTargetRow = foundRow;
+    tooltipTimer = setTimeout(() => {
+      if (tooltipTargetRow !== foundRow || !foundRow._bchopeTipText) return;
+      const el = ensureTooltipEl();
+      if (!el) return;
+      el.textContent = foundRow._bchopeTipText;
+      el.style.setProperty('display', 'block', 'important');
+      positionTooltip(tooltipLastX, tooltipLastY);
+    }, TOOLTIP_DELAY_MS);
+  }, true);
+
+  document.addEventListener('pointerdown', hideTooltip, true);
   window.addEventListener('scroll', hideTooltip, true);
   window.addEventListener('blur', hideTooltip);
 
   // Estado inicial: 3. Manutenção só aparece se secrets.yaml -> modo: "teste" (case-insensitive)
   let isTestMode = false;
   let devExpanded = false;
-  let devActiveTab = 'Calibração';
+  let devActiveTab = 'Fábrica | EOL';
 
   // Última largura válida medida de um corpo de grupo visível (usada quando um grupo está retraído)
   let lastKnownBodyMetrics = null;
@@ -781,7 +825,7 @@
     row.style.setProperty('align-items', 'center', 'important');
 
     row.querySelectorAll('td, th, div, span, label, input, button').forEach(el => {
-      if (el.classList && (el.classList.contains('bchope-cal-date') || el.classList.contains('bchope-caret') || el.classList.contains('bchope-calibravel-tag') || el.classList.contains('bchope-calibravel-word') || el.classList.contains('bchope-informar-u'))) return;
+      if (el.classList && (el.classList.contains('bchope-cal-date') || el.classList.contains('bchope-caret') || el.classList.contains('bchope-calibravel-tag') || el.classList.contains('bchope-calibravel-word') || el.classList.contains('bchope-informar-u') || el.classList.contains('bchope-restart-link') || el.classList.contains('bchope-cancel-link') || el.classList.contains('bchope-op-timer'))) return;
       compactInnerControl(el);
     });
     // Também compacta custom elements filhos que possuam shadowRoot (ex: esp-switch, esp-number, esp-button)
@@ -816,7 +860,7 @@
     const parent = first.info.header.parentElement;
     if (!parent) return;
 
-    const GAP_PX = '12px';
+    const GAP_PX = '24px';
     const pageBg = getOpaquePageBg(parent.parentElement || parent);
     const dividerLine = 'rgba(128, 128, 128, 0.35)';
 
@@ -1656,20 +1700,141 @@
     }
   }
 
+  function stripTagFromRowText(row, tag) {
+    const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue && n.nodeValue.includes(tag)) {
+        n.nodeValue = n.nodeValue.replace(new RegExp('\\s*' + tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*', 'g'), ' ').replace(/\s+$/, '');
+      }
+    }
+  }
+
+  function attachEstBadgeToRow(targetRow, estText) {
+    if (!targetRow || !estText) return;
+    const innerEst = estText.replace(/^\(\s*/, '').replace(/\s*\)$/, '').trim();
+    const formattedDate = `\u00A0\u00A0( ${innerEst} )`;
+
+    let targetParent = targetRow.children[0] || targetRow;
+    let anchorTextNode = null;
+    const walker = document.createTreeWalker(targetRow, NodeFilter.SHOW_TEXT);
+    let tn;
+    while ((tn = walker.nextNode())) {
+      if (tn.parentElement && tn.parentElement.classList.contains('bchope-cal-date')) continue;
+      if (tn.nodeValue && tn.nodeValue.includes('Auto-Calibrar')) {
+        anchorTextNode = tn;
+        targetParent = tn.parentElement || targetParent;
+        break;
+      }
+    }
+
+    if (targetParent && targetParent.nodeType === 1) {
+      targetParent.style.setProperty('white-space', 'nowrap', 'important');
+      const disp = getComputedStyle(targetParent).display;
+      if (disp.includes('flex')) {
+        targetParent.style.setProperty('flex-direction', 'row', 'important');
+        targetParent.style.setProperty('align-items', 'center', 'important');
+        targetParent.style.setProperty('flex-wrap', 'nowrap', 'important');
+      }
+    }
+    const labelCell = targetRow.children[0];
+    if (labelCell && labelCell !== targetParent) {
+      labelCell.style.setProperty('white-space', 'nowrap', 'important');
+    }
+
+    let dateSpan = targetRow.querySelector('.bchope-cal-date');
+    if (!dateSpan) {
+      dateSpan = document.createElement('span');
+      dateSpan.className = 'bchope-cal-date';
+      dateSpan.style.setProperty('display', 'inline', 'important');
+      dateSpan.style.setProperty('white-space', 'nowrap', 'important');
+      dateSpan.style.setProperty('opacity', '0.78', 'important');
+      dateSpan.style.setProperty('font-size', '0.9em', 'important');
+      dateSpan.style.setProperty('font-weight', '400', 'important');
+      if (anchorTextNode && anchorTextNode.parentNode) {
+        anchorTextNode.parentNode.insertBefore(dateSpan, anchorTextNode.nextSibling);
+      } else {
+        targetParent.appendChild(dateSpan);
+      }
+    }
+    if (dateSpan.textContent !== formattedDate) {
+      dateSpan.textContent = formattedDate;
+    }
+  }
+
+  function setupEolInterventionRow(row, labelText, hasDependentActive, isRunning, isWaitingThis, accentColor) {
+    if (!row) return;
+    let targetParent = null;
+    const existingU = row.querySelector('.bchope-informar-u');
+    if (existingU) {
+      targetParent = existingU.parentElement;
+    } else {
+      const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+      let tn;
+      let anchorTextNode = null;
+      while ((tn = walker.nextNode())) {
+        if (tn.nodeValue && tn.nodeValue.includes(labelText)) {
+          anchorTextNode = tn;
+          targetParent = tn.parentElement;
+          break;
+        }
+      }
+      if (anchorTextNode && anchorTextNode.parentNode) {
+        const val = anchorTextNode.nodeValue;
+        const pos = val.indexOf('Informar');
+        if (pos !== -1) {
+          const before = val.slice(0, pos);
+          const after = val.slice(pos + 'Informar'.length);
+          const frag = document.createDocumentFragment();
+          if (before) frag.appendChild(document.createTextNode(before));
+          const uSpan = document.createElement('span');
+          uSpan.className = 'bchope-informar-u';
+          uSpan.textContent = 'Informar';
+          uSpan.style.setProperty('text-decoration', 'underline', 'important');
+          uSpan.style.setProperty('text-underline-offset', '2px', 'important');
+          frag.appendChild(uSpan);
+          if (after) frag.appendChild(document.createTextNode(after));
+          anchorTextNode.parentNode.replaceChild(frag, anchorTextNode);
+        }
+      }
+    }
+
+    // Sem checkbox: todos os testes assistidos são obrigatórios na aba Fábrica | EOL
+    const toggleEnabled = !isRemoteAccess && isRunning && hasDependentActive && isWaitingThis;
+    const cells = Array.from(row.children);
+    const toggleCell = cells.length > 1 ? cells[cells.length - 1] : null;
+    if (toggleCell) {
+      setElementInteractiveState(toggleCell, toggleEnabled);
+    }
+
+    const labelCell = targetParent ? (targetParent.closest('td, div') || targetParent) : cells[0];
+    if (labelCell && labelCell !== toggleCell) {
+      if (!hasDependentActive) {
+        labelCell.style.setProperty('opacity', '0.5', 'important');
+        labelCell.style.removeProperty('color');
+      } else {
+        labelCell.style.setProperty('opacity', '1', 'important');
+        labelCell.style.setProperty('color', accentColor, 'important');
+      }
+    }
+  }
+
   function applyCalibrationUIInRoot(root) {
     if (!root) return;
     const rows = Array.from(root.querySelectorAll('tr, .entity-row'));
     if (!rows.length) return;
 
     let calFlags = null;
+    let eolEstText = '';
     let calEstText = '';
-    let autoCalRow = null;
-    let infSemFluxoRow = null;
-    let infValvRow = null;
-    let infMistRow = null;
+    let eolAutoCalRow = null;
+    let calAutoCalRow = null;
+    let eolFonteRow = null;
+    let eolInfSemFluxoRow = null;
+    let eolInfValvRow = null;
+    let eolInfMistRow = null;
+    let calInfSemFluxoRow = null;
     let chkSemFluxoRow = null;
-    let chkValvRow = null;
-    let chkMistRow = null;
     let calStatusRow = null;
     let calFonteRow = null;
     let calSerpRow = null;
@@ -1677,17 +1842,17 @@
     rows.forEach(row => {
       const raw = (row.textContent || '').replace(/\s+/g, ' ').trim();
       if (raw.startsWith('Cal UI Flags')) {
-        const m = raw.match(/M:(\d)\|F:(\d)\|S:(\d)\|I1:(\d)\|I2:(\d)\|I3:(\d)\|R:(\d)\|W:(\d)\|ST:(\d{17})/);
+        const m = raw.match(/M:(\d)\|F:(\d)\|S:(\d)\|I1:(\d)\|EF:(\d)\|R:(\d)\|ER:(\d)\|W:(\d)\|ST:(\d{19})/);
         if (m) {
           isTestMode = (m[1] === '1');
-          const stStr = m[9] || '00000000000000000';
+          const stStr = m[9] || '0000000000000000000';
           calFlags = {
             torneira: (lastCalTorneira = (m[2] === '1')),
             serpentina: m[3] === '1',
             i1: m[4] === '1',
-            i2: m[5] === '1',
-            i3: m[6] === '1',
-            running: m[7] === '1',
+            eolTorneira: m[5] === '1',
+            calRunning: m[6] === '1',
+            eolRunning: m[7] === '1',
             waitType: parseInt(m[8], 10) || 0,
             st: Array.from(stStr).map(ch => parseInt(ch, 10) || 0)
           };
@@ -1696,166 +1861,249 @@
       } else if (raw.startsWith('Cal Chk Sem Fluxo')) {
         chkSemFluxoRow = row;
         row.style.setProperty('display', 'none', 'important');
-      } else if (raw.startsWith('Cal Chk Valvulas')) {
-        chkValvRow = row;
+      } else if (raw.startsWith('Cal Reiniciar Teste')) {
+        window._bchopeRestartBtnRow = row;
         row.style.setProperty('display', 'none', 'important');
-      } else if (raw.startsWith('Cal Chk Misturador')) {
-        chkMistRow = row;
+      } else if (raw.startsWith('Cal Continuar Teste')) {
+        window._bchopeContinueBtnRow = row;
+        row.style.setProperty('display', 'none', 'important');
+      } else if (raw.startsWith('Cal Cancelar Etapa')) {
+        window._bchopeCancelStepBtnRow = row;
+        row.style.setProperty('display', 'none', 'important');
+      } else if (raw.startsWith('EOL Tempo Estimado')) {
+        const m = raw.match(/\([^)]+\)/);
+        if (m) eolEstText = m[0];
         row.style.setProperty('display', 'none', 'important');
       } else if (raw.startsWith('Cal Tempo Estimado')) {
         const m = raw.match(/\([^)]+\)/);
         if (m) calEstText = m[0];
         row.style.setProperty('display', 'none', 'important');
+      } else if (raw.startsWith('Última Calibração [EOL]') || row.dataset.bchopeEolUltima === '1') {
+        row.dataset.bchopeEolUltima = '1';
+        stripTagFromRowText(row, '[EOL]');
+      } else if (raw.startsWith('Fonte Externa [EOL]') || row.dataset.bchopeEolFonte === '1') {
+        row.dataset.bchopeEolFonte = '1';
+        eolFonteRow = row;
+        stripTagFromRowText(row, '[EOL]');
+      } else if (raw.includes('Informar: sem fluxo de descarte [EOL]') || row.dataset.bchopeEolInf1 === '1') {
+        row.dataset.bchopeEolInf1 = '1';
+        eolInfSemFluxoRow = row;
+        window._bchopeEolInf1Row = row;
+        stripTagFromRowText(row, '[EOL]');
+      } else if (raw.startsWith('Auto-Calibrar [EOL]') || row.dataset.bchopeEolAutoCal === '1') {
+        row.dataset.bchopeEolAutoCal = '1';
+        eolAutoCalRow = row;
+        stripTagFromRowText(row, '[EOL]');
       } else if (raw.startsWith('Auto-Calibrar')) {
-        autoCalRow = row;
+        calAutoCalRow = row;
       } else if (raw.includes('Informar: sem fluxo de descarte')) {
-        infSemFluxoRow = row;
+        calInfSemFluxoRow = row;
+        window._bchopeCalInf1Row = row;
       } else if (raw.includes('Informar: válvula parou')) {
-        infValvRow = row;
+        eolInfValvRow = row;
+        window._bchopeEolInf2Row = row;
       } else if (raw.includes('Informar: misturador desacoplou')) {
-        infMistRow = row;
-      } else if (raw.startsWith('Status') && !raw.startsWith('Status &') && !row.closest('.bchope-top-sticky')) {
+        eolInfMistRow = row;
+        window._bchopeEolInf3Row = row;
+      } else if (raw.startsWith('Status') && !raw.startsWith('Status &')) {
         calStatusRow = row;
       } else if (raw.startsWith('Fonte Externa [Cal]') || row.dataset.bchopeCalFonte === '1') {
         row.dataset.bchopeCalFonte = '1';
         calFonteRow = row;
-        const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
-        let n;
-        while ((n = walker.nextNode())) {
-          if (n.nodeValue && n.nodeValue.includes('[Cal]')) {
-            n.nodeValue = n.nodeValue.replace(/\s*\[Cal\]\s*/g, ' ');
-          }
-        }
+        stripTagFromRowText(row, '[Cal]');
       } else if (raw.startsWith('Serpentina Acoplada')) {
         calSerpRow = row;
       }
     });
 
-    // Exibe o tempo estimado da Auto-Calibração à direita de "Auto-Calibrar", na mesma linha
-    if (autoCalRow && calEstText) {
-      const innerEst = calEstText.replace(/^\(\s*/, '').replace(/\s*\)$/, '').trim();
-      const formattedDate = `\u00A0\u00A0( ${innerEst} )`;
-
-      let targetParent = autoCalRow.children[0] || autoCalRow;
-      let anchorTextNode = null;
-      const walker = document.createTreeWalker(autoCalRow, NodeFilter.SHOW_TEXT);
-      let tn;
-      while ((tn = walker.nextNode())) {
-        if (tn.parentElement && tn.parentElement.classList.contains('bchope-cal-date')) continue;
-        if (tn.nodeValue && tn.nodeValue.includes('Auto-Calibrar')) {
-          anchorTextNode = tn;
-          targetParent = tn.parentElement || targetParent;
-          break;
-        }
-      }
-
-      if (targetParent && targetParent.nodeType === 1) {
-        targetParent.style.setProperty('white-space', 'nowrap', 'important');
-        const disp = getComputedStyle(targetParent).display;
-        if (disp.includes('flex')) {
-          targetParent.style.setProperty('flex-direction', 'row', 'important');
-          targetParent.style.setProperty('align-items', 'center', 'important');
-          targetParent.style.setProperty('flex-wrap', 'nowrap', 'important');
-        }
-      }
-      const labelCell = autoCalRow.children[0];
-      if (labelCell && labelCell !== targetParent) {
-        labelCell.style.setProperty('white-space', 'nowrap', 'important');
-      }
-
-      let dateSpan = autoCalRow.querySelector('.bchope-cal-date');
-      if (!dateSpan) {
-        dateSpan = document.createElement('span');
-        dateSpan.className = 'bchope-cal-date';
-        dateSpan.style.setProperty('display', 'inline', 'important');
-        dateSpan.style.setProperty('white-space', 'nowrap', 'important');
-        dateSpan.style.setProperty('opacity', '0.78', 'important');
-        dateSpan.style.setProperty('font-size', '0.9em', 'important');
-        dateSpan.style.setProperty('font-weight', '400', 'important');
-        if (anchorTextNode && anchorTextNode.parentNode) {
-          anchorTextNode.parentNode.insertBefore(dateSpan, anchorTextNode.nextSibling);
-        } else {
-          targetParent.appendChild(dateSpan);
-        }
-      }
-      if (dateSpan.textContent !== formattedDate) {
-        dateSpan.textContent = formattedDate;
-      }
-    }
+    // Exibe o tempo estimado ao lado de "Auto-Calibrar" em ambas as abas (Fábrica | EOL e Calibração)
+    attachEstBadgeToRow(eolAutoCalRow, eolEstText);
+    attachEstBadgeToRow(calAutoCalRow, calEstText);
 
     if (!calFlags) return;
 
+    const anyRunning = calFlags.calRunning || calFlags.eolRunning;
     const COLOR_UPDATED = '#81c784';   // Verde claro (sucesso)
     const COLOR_CANCELLED = '#ef9a9a'; // Vermelho claro (cancelado / timeout)
     const COLOR_IGNORED = '#647d96';   // Azul suave (ignorado)
 
-    // 1. Configura os 3 checkboxes + botões toggle de intervenção assistida (cada um com seu tom)
-    const semFluxoHasDep = calFlags.serpentina || !calFlags.torneira;
-    setupAssistedInterventionRow(
-      infSemFluxoRow, chkSemFluxoRow, 'Informar: sem fluxo de descarte',
-      calFlags.i1, semFluxoHasDep, calFlags.running, calFlags.waitType === 1, COLOR_CHK1
+    // 1A. Aba Fábrica | EOL: 3 intervenções obrigatórias (sem checkbox)
+    setupEolInterventionRow(
+      eolInfSemFluxoRow, 'Informar: sem fluxo de descarte',
+      !calFlags.eolTorneira, calFlags.eolRunning, calFlags.waitType === 1, COLOR_CHK1
     );
-    setupAssistedInterventionRow(
-      infValvRow, chkValvRow, 'Informar: válvula parou',
-      calFlags.i2, true, calFlags.running, calFlags.waitType === 2, COLOR_CHK2
+    setupEolInterventionRow(
+      eolInfValvRow, 'Informar: válvula parou',
+      true, calFlags.eolRunning, calFlags.waitType === 2, COLOR_CHK2
     );
-    setupAssistedInterventionRow(
-      infMistRow, chkMistRow, 'Informar: misturador desacoplou',
-      calFlags.i3, true, calFlags.running, calFlags.waitType === 3, COLOR_CHK3
+    setupEolInterventionRow(
+      eolInfMistRow, 'Informar: misturador desacoplou',
+      true, calFlags.eolRunning, calFlags.waitType === 3, COLOR_CHK3
     );
 
-    // 2. Destaque visual no item "Status" da calibração (usa o tom exato da intervenção aguardada)
+    // 1B. Aba Calibração (Camada 3): 1 intervenção opcional com checkbox (somente se Serpentina ON)
+    setupAssistedInterventionRow(
+      calInfSemFluxoRow, chkSemFluxoRow, 'Informar: sem fluxo de descarte',
+      calFlags.i1, calFlags.serpentina, calFlags.calRunning, calFlags.waitType === 1, COLOR_CHK1
+    );
+
+    // 2. Destaque visual, texto clicável e links ( Reiniciar ) / ( Cancelar ) no item "Status"
+    window._bchopeCurWaitType = calFlags.waitType;
+    window._bchopeIsEolRunning = calFlags.eolRunning;
     if (calStatusRow) {
       const cells = Array.from(calStatusRow.children);
       const valCell = cells.length > 1 ? cells[cells.length - 1] : calStatusRow;
-      const stText = (valCell.textContent || '').trim();
+      const stDisp = getComputedStyle(calStatusRow).display;
+      if (stDisp.includes('grid')) {
+        calStatusRow.style.setProperty('grid-template-columns', cells.length >= 3 ? 'auto auto 1fr' : 'auto 1fr', 'important');
+      }
+      valCell.style.setProperty('overflow', 'visible', 'important');
+      valCell.style.setProperty('text-overflow', 'clip', 'important');
+      valCell.style.setProperty('max-width', 'none', 'important');
+      valCell.style.setProperty('white-space', 'nowrap', 'important');
 
-      if (calFlags.waitType > 0) {
-        const waitColor = calFlags.waitType === 1 ? COLOR_CHK1 : (calFlags.waitType === 2 ? COLOR_CHK2 : COLOR_CHK3);
+      if (!valCell.dataset.bchopeStatusActionBound) {
+        valCell.dataset.bchopeStatusActionBound = '1';
+        valCell.addEventListener('click', (e) => {
+          if (isRemoteAccess) return;
+          if (e.target && e.target.closest && (e.target.closest('.bchope-restart-link') || e.target.closest('.bchope-cancel-link'))) return;
+          const wt = window._bchopeCurWaitType || 0;
+          const isEol = !!window._bchopeIsEolRunning;
+          if (wt === 1) {
+            const targetRow = isEol ? window._bchopeEolInf1Row : window._bchopeCalInf1Row;
+            if (targetRow) { e.preventDefault(); e.stopPropagation(); clickNativeSwitchInRow(targetRow); }
+          } else if (wt === 2 && window._bchopeEolInf2Row) {
+            e.preventDefault(); e.stopPropagation();
+            clickNativeSwitchInRow(window._bchopeEolInf2Row);
+          } else if (wt === 3 && window._bchopeEolInf3Row) {
+            e.preventDefault(); e.stopPropagation();
+            clickNativeSwitchInRow(window._bchopeEolInf3Row);
+          } else if (wt === 4 && window._bchopeContinueBtnRow) {
+            e.preventDefault(); e.stopPropagation();
+            clickNativeSwitchInRow(window._bchopeContinueBtnRow);
+          }
+        });
+      }
+
+      const stText = (valCell.textContent || '').trim();
+      const wt = calFlags.waitType;
+      const isActionWait = (wt >= 1 && wt <= 4);
+      const showRestart = (wt === 1 || wt === 2 || wt === 3 || wt === 6);
+      const showCancel = (wt >= 1 && wt <= 6);
+
+      ensureBlinkStyle(valCell);
+      let restartLink = valCell.querySelector('.bchope-restart-link');
+      let cancelLink = valCell.querySelector('.bchope-cancel-link');
+
+      if (wt > 0) {
+        const waitColor = wt === 1 ? COLOR_CHK1 : (wt === 2 ? COLOR_CHK2 : ((wt === 3 || wt === 4) ? COLOR_CHK3 : '#81d4fa'));
         valCell.style.setProperty('color', waitColor, 'important');
-        valCell.style.setProperty('font-weight', '600', 'important');
-      } else if (stText.startsWith('Calibração terminada')) {
-        valCell.style.setProperty('color', COLOR_UPDATED, 'important');
-        valCell.style.setProperty('font-weight', '500', 'important');
-      } else if (/cancelad|interrompida|timeout/i.test(stText)) {
-        valCell.style.setProperty('color', COLOR_CANCELLED, 'important');
-        valCell.style.setProperty('font-weight', '500', 'important');
-      } else if (calFlags.running) {
-        valCell.style.setProperty('color', '#81d4fa', 'important');
-        valCell.style.setProperty('font-weight', '400', 'important');
+        valCell.style.setProperty('font-weight', isActionWait ? '600' : '400', 'important');
+        valCell.style.setProperty('cursor', (isActionWait && !isRemoteAccess) ? 'pointer' : 'default', 'important');
+        if (isActionWait) valCell.classList.add('bchope-blink');
+        else valCell.classList.remove('bchope-blink');
+
+        if (showRestart && !isRemoteAccess) {
+          if (!restartLink) {
+            restartLink = document.createElement('span');
+            restartLink.className = 'bchope-restart-link';
+            restartLink.textContent = '  ( Reiniciar )';
+            restartLink.style.setProperty('white-space', 'pre', 'important');
+            restartLink.style.setProperty('cursor', 'pointer', 'important');
+            restartLink.style.setProperty('text-decoration', 'underline', 'important');
+            restartLink.style.setProperty('font-weight', '500', 'important');
+            restartLink.addEventListener('click', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              if (window._bchopeRestartBtnRow) clickNativeSwitchInRow(window._bchopeRestartBtnRow);
+            });
+            valCell.appendChild(restartLink);
+          }
+          restartLink.style.setProperty('color', waitColor, 'important');
+        } else if (restartLink) {
+          restartLink.remove();
+          restartLink = null;
+        }
+
+        if (showCancel && !isRemoteAccess) {
+          if (!cancelLink) {
+            cancelLink = document.createElement('span');
+            cancelLink.className = 'bchope-cancel-link';
+            cancelLink.textContent = '  ( Cancelar )';
+            cancelLink.style.setProperty('white-space', 'pre', 'important');
+            cancelLink.style.setProperty('cursor', 'pointer', 'important');
+            cancelLink.style.setProperty('text-decoration', 'underline', 'important');
+            cancelLink.style.setProperty('font-weight', '500', 'important');
+            cancelLink.addEventListener('click', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              if (window._bchopeCancelStepBtnRow) clickNativeSwitchInRow(window._bchopeCancelStepBtnRow);
+            });
+            valCell.appendChild(cancelLink);
+          }
+          cancelLink.style.setProperty('color', COLOR_CANCELLED, 'important');
+        } else if (cancelLink) {
+          cancelLink.remove();
+          cancelLink = null;
+        }
       } else {
-        valCell.style.removeProperty('color');
-        valCell.style.removeProperty('font-weight');
+        valCell.classList.remove('bchope-blink');
+        valCell.style.removeProperty('cursor');
+        if (restartLink) restartLink.remove();
+        if (cancelLink) cancelLink.remove();
+        if (/^(Concluída|Calibração EOL concluída|Auto-Calibração concluída|Calibração terminada)/i.test(stText)) {
+          valCell.style.setProperty('color', COLOR_UPDATED, 'important');
+          valCell.style.setProperty('font-weight', '500', 'important');
+        } else if (/cancelad|interrompida|timeout|falha/i.test(stText)) {
+          valCell.style.setProperty('color', COLOR_CANCELLED, 'important');
+          valCell.style.setProperty('font-weight', '500', 'important');
+        } else if (anyRunning) {
+          valCell.style.setProperty('color', '#81d4fa', 'important');
+          valCell.style.setProperty('font-weight', '400', 'important');
+        } else {
+          valCell.style.removeProperty('color');
+          valCell.style.removeProperty('font-weight');
+        }
       }
     }
 
-    // 3. Bloqueia visualmente "Fonte Externa" e "Serpentina Acoplada" durante a calibração
+    // 3. Bloqueia seletores durante a execução da rotina correspondente
+    if (eolFonteRow) {
+      setControlInteractiveState(eolFonteRow, !calFlags.eolRunning);
+    }
     if (calFonteRow) {
-      setControlInteractiveState(calFonteRow, !calFlags.running);
+      setControlInteractiveState(calFonteRow, !calFlags.calRunning);
     }
     if (calSerpRow) {
-      setControlInteractiveState(calSerpRow, !calFlags.running);
+      setControlInteractiveState(calSerpRow, !calFlags.calRunning);
     }
 
-    // 4. Coloração dos 17 parâmetros de calibração
+    // 4. Coloração dos 22 parâmetros (13 em Fábrica | EOL + 9 em Calibração)
     const PARAM_DEFS = [
-      { key: 'Tempo Válvula Bomba ( TvB )', idx: 0, ignored: calFlags.running && !calFlags.i2, assistedColor: calFlags.i2 ? COLOR_CHK2 : null },
-      { key: 'Tempo Válvula Retorno ( TvR )', idx: 1, ignored: calFlags.running && !calFlags.i2, assistedColor: calFlags.i2 ? COLOR_CHK2 : null },
-      { key: 'Tempo Válvula Torneira ( TvT )', idx: 2, ignored: calFlags.running && !calFlags.i2, assistedColor: calFlags.i2 ? COLOR_CHK2 : null },
-      { key: 'Tempo Válvula Ar ( TvA )', idx: 3, ignored: calFlags.running && !calFlags.i2, assistedColor: calFlags.i2 ? COLOR_CHK2 : null },
-      { key: 'Degrau Rampa PWM Misturador', idx: 4, ignored: calFlags.running && !calFlags.i3, assistedColor: calFlags.i3 ? COLOR_CHK3 : null },
-      { key: 'Vazão Real sem Serpentina ( Zn )', idx: 5, ignored: calFlags.serpentina, assistedColor: null },
-      { key: 'Tempo de Carga ( Tc )', idx: 6, ignored: !calFlags.serpentina, assistedColor: null },
-      { key: 'Tempo de Descarga ( Td )', idx: 7, ignored: !calFlags.serpentina, assistedColor: null },
-      { key: 'Espera Pós-Boia na Descarga', idx: 8, ignored: !calFlags.serpentina, assistedColor: null },
-      { key: 'Tempo de Aquecimento ( t )', idx: 9, ignored: false, assistedColor: null },
-      { key: 'Eficiência Térmica ( Et )', idx: 10, ignored: false, assistedColor: null },
-      { key: 'Histerese Térmica SW', idx: 11, ignored: false, assistedColor: null },
-      { key: 'Vazão Efetiva na Serpentina ( Ze )', idx: 12, ignored: !calFlags.serpentina, assistedColor: null },
-      { key: 'Redução de Vazão por Atrito ( Pa )', idx: 13, ignored: !calFlags.serpentina, assistedColor: null },
-      { key: 'Volume da Serpentina ( Vs )', idx: 14, ignored: !calFlags.serpentina || (calFlags.running && !calFlags.i1), assistedColor: (calFlags.serpentina && calFlags.i1) ? COLOR_CHK1 : null },
-      { key: 'Divisor Qa Serpentina Água', idx: 15, ignored: !calFlags.serpentina || (calFlags.running && !calFlags.i1), assistedColor: (calFlags.serpentina && calFlags.i1) ? COLOR_CHK1 : null },
-      { key: 'Tempo Extra Expulsão Balde', idx: 16, ignored: calFlags.serpentina || calFlags.torneira || (calFlags.running && !calFlags.i1), assistedColor: (!calFlags.serpentina && !calFlags.torneira && calFlags.i1) ? COLOR_CHK1 : null }
+      // --- Fábrica | EOL (Camada 2 — Bypass) ---
+      { key: 'Tempo Válvula Bomba  [ TvB ]', idx: 0, ignored: false, assistedColor: COLOR_CHK2 },
+      { key: 'Tempo Válvula Retorno  [ TvR ]', idx: 1, ignored: false, assistedColor: COLOR_CHK2 },
+      { key: 'Tempo Válvula Torneira  [ TvT ]', idx: 2, ignored: false, assistedColor: COLOR_CHK2 },
+      { key: 'Tempo Válvula Ar  [ TvA ]', idx: 3, ignored: false, assistedColor: COLOR_CHK2 },
+      { key: 'Velocidade Máxima PWM Misturador', idx: 4, ignored: false, assistedColor: COLOR_CHK3 },
+      { key: 'Degrau Rampa PWM Misturador', idx: 5, ignored: false, assistedColor: COLOR_CHK3 },
+      { key: 'Vazão Real sem Serpentina — Bomba  [ Zn ]', idx: 6, ignored: calFlags.eolTorneira, assistedColor: null },
+      { key: 'Tempo de Descarga  [ Td ]', idx: 9, ignored: false, assistedColor: null },
+      { key: 'Espera Pós-Boia na Descarga', idx: 10, ignored: false, assistedColor: null },
+      { key: 'Tempo de Aquecimento  [ t ]', idx: 11, ignored: false, assistedColor: null },
+      { key: 'Eficiência Térmica  [ Et ]', idx: 12, ignored: false, assistedColor: null },
+      { key: 'Histerese Térmica SW', idx: 13, ignored: false, assistedColor: null },
+      { key: 'Tempo Extra Expulsão Balde', idx: 18, ignored: calFlags.eolTorneira, assistedColor: !calFlags.eolTorneira ? COLOR_CHK1 : null },
+      // --- Calibração (Camada 3 — Serpentina / Torneira) ---
+      { key: 'Vazão Real sem Serpentina — Torneira  [ Zn ]', idx: 7, ignored: calFlags.serpentina || !calFlags.torneira, assistedColor: null },
+      { key: 'Tempo de Carga — Bomba  [ Tc ]', idx: 8, ignored: !calFlags.serpentina || calFlags.torneira, assistedColor: null },
+      { key: 'Tempo de Carga — Torneira  [ Tc ]', idx: 8, ignored: !calFlags.serpentina || !calFlags.torneira, assistedColor: null },
+      { key: 'Vazão Efetiva na Serpentina — Bomba  [ Ze ]', idx: 14, ignored: !calFlags.serpentina || calFlags.torneira, assistedColor: null },
+      { key: 'Vazão Efetiva na Serpentina — Torneira  [ Ze ]', idx: 14, ignored: !calFlags.serpentina || !calFlags.torneira, assistedColor: null },
+      { key: 'Redução de Vazão por Atrito — Bomba  [ Pa ]', idx: 15, ignored: !calFlags.serpentina || calFlags.torneira, assistedColor: null },
+      { key: 'Redução de Vazão por Atrito — Torneira  [ Pa ]', idx: 15, ignored: !calFlags.serpentina || !calFlags.torneira, assistedColor: null },
+      { key: 'Volume da Serpentina  [ Vs ]', idx: 16, ignored: !calFlags.serpentina || (calFlags.calRunning && !calFlags.i1), assistedColor: (calFlags.serpentina && calFlags.i1) ? COLOR_CHK1 : null },
+      { key: 'Divisor Qa Serpentina Água', idx: 17, ignored: !calFlags.serpentina || (calFlags.calRunning && !calFlags.i1), assistedColor: (calFlags.serpentina && calFlags.i1) ? COLOR_CHK1 : null }
     ];
 
     rows.forEach(row => {
@@ -1868,15 +2116,15 @@
       let targetColor = null;
       let targetOpacity = null;
 
-      if (stVal === 1) {
+      if (def.ignored) {
+        targetColor = COLOR_IGNORED;
+        targetOpacity = '0.72';
+      } else if (stVal === 1) {
         targetColor = COLOR_UPDATED;
         targetOpacity = '1';
       } else if (stVal === 2) {
         targetColor = COLOR_CANCELLED;
         targetOpacity = '1';
-      } else if (def.ignored) {
-        targetColor = COLOR_IGNORED;
-        targetOpacity = '0.72';
       } else if (def.assistedColor) {
         targetColor = def.assistedColor;
         targetOpacity = '1';
@@ -2036,8 +2284,48 @@
     applyRemoteLockInRoot(root);
   }
 
+  function updateOperacaoTimer(root) {
+    const opRow = findRowAcrossRoots(root, (r) => {
+      const t = cleanText(r);
+      return t.startsWith('Operação') && !t.startsWith('Operações');
+    });
+    if (!opRow) return;
+    const cells = Array.from(opRow.children);
+    const valCell = cells.length > 1 ? cells[cells.length - 1] : null;
+    if (!valCell) return;
+
+    const timerSpan = valCell.querySelector('.bchope-op-timer');
+    const rawVal = (valCell.textContent || '').replace(/\s*\(\s*\d{2}:\d{2}\s*\)\s*$/, '').trim();
+    const isIdle = (!rawVal || rawVal === '—' || rawVal === '-');
+
+    if (isIdle) {
+      opTimerStartMs = null;
+      opLastLabel = '';
+      if (timerSpan) timerSpan.remove();
+      return;
+    }
+
+    if (rawVal !== opLastLabel || opTimerStartMs === null) {
+      opLastLabel = rawVal;
+      opTimerStartMs = Date.now();
+    }
+
+    const formatted = ` ( ${formatMmSs(Date.now() - opTimerStartMs)} ) `;
+    if (!timerSpan) {
+      const sp = document.createElement('span');
+      sp.className = 'bchope-op-timer';
+      sp.style.setProperty('white-space', 'pre', 'important');
+      sp.style.setProperty('opacity', '0.82', 'important');
+      sp.textContent = formatted;
+      valCell.appendChild(sp);
+    } else if (timerSpan.textContent !== formatted) {
+      timerSpan.textContent = formatted;
+    }
+  }
+
   function applyAll() {
     processRoot(document);
+    updateOperacaoTimer(document);
   }
 
   window.addEventListener('resize', () => {
