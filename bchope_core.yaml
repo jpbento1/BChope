@@ -2,7 +2,6 @@
 # BChope@ - Núcleo Unificado do Firmware ESPHome (bchope_core.yaml)
 # Hardware: YD-ESP32-S3 44P / ESP32-S3-N16R8 (16MB Flash, 8MB Octal PSRAM)
 # ==============================================================================
-
 globals:
   # A. PARÂMETROS PRIMÁRIOS PERSISTENTES NA FLASH
   - { id: g_tv_bomba_s, type: int, restore_value: true, initial_value: "${tv_bomba_s}" }

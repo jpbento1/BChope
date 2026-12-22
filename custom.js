@@ -1,10 +1,10 @@
-// BChope@ v42 - Aba Fábrica | EOL (Camada 2) + Sem cabeçalho ESPHome + Estado fixo no topo + Calibração por Fonte/Serpentina + (opaco + separador) + Grupo Dev com abas horizontais + largura dos títulos sincronizada com o corpo + grupos recolhíveis empilhados + bloqueio remoto (ESPHome Web Server v3)
+// BChope@ v50 - Nova ordem abas 3. Manutenção (Firmeware, EOL, Testes, Utilidades, Calibração) + Visibilidade/Bloqueio Local vs Remoto (modo=teste vs demais modos) + Taxa de Aquecimento (s/°C) substituindo Pr+Et+c_agua + Diâmetro Interno das Mangueiras (mm) e Comprimentos dos 3 trechos (cm) com volumes derivados informativos + Aba Calibração com rótulo fixo "Configuração: Com Serpentina" em amarelo (igual à EOL) + EOL Config em amarelo após Última Calibração + Zn Bomba & Torneira juntos na EOL + Fix separador Firmeware + Tips apenas por clique + Defaults (calibrável) com links + Fix estabilidade das tips (ignora auto-scroll de logs/cliques sintéticos; tip permanece aberto com mouse parado) + Aba Firmeware (10 físicas editáveis + 24 informativas) + Fix ordem abas Dev + Tips detalhadas e disparo por clique + Sem cabeçalho ESPHome + Estado fixo no topo + Calibração por Fonte/Serpentina + (opaco + separador) + Grupo Dev com abas horizontais + largura dos títulos sincronizada com o corpo + grupos recolhíveis empilhados + bloqueio remoto (ESPHome Web Server v3)
 (function() {
-  const LOCAL_HOSTS = new Set(['192.168.31.86', 'localhost', '127.0.0.1']);
+  const LOCAL_HOSTS = new Set(['192.168.31.86', 'localhost', '127.0.0.1', 'bchope.local']);
   const isRemoteAccess = !LOCAL_HOSTS.has((window.location.hostname || '').toLowerCase());
 
   const FIXED_GROUPS = ['1. Sensores & Feedback', '2. Estado'];
-  const DEV_TABS = ['Fábrica | EOL', 'Calibração', 'Testes', 'Utilidades'];
+  const DEV_TABS = ['Firmeware', 'EOL', 'Testes', 'Utilidades', 'Calibração'];
 
   const COLLAPSIBLE_GROUPS = [
     '4. Ciclos',
@@ -24,7 +24,7 @@
   const COLOR_CHK3 = '#ea80fc';      // Magenta / orquídea claro (Misturador desacoplou)
   const COLOR_CAL_AUTO = '#ffd54f';  // Âmbar / dourado claro (Calibrável automático, sem checkbox)
 
-  // Cor fixa da palavra "calibrável" nos grupos 6 a 10 (cor do checkbox pai ou COLOR_CAL_AUTO)
+  // Cor fixa da palavra "calibrável" em Firmeware e nos grupos 6 a 10 (cor do checkbox pai ou COLOR_CAL_AUTO)
   const CALIBRATABLE_PARAM_COLORS = {
     'Tempo Válvula Bomba': COLOR_CHK2,
     'Tempo Válvula Retorno': COLOR_CHK2,
@@ -32,10 +32,12 @@
     'Tempo Válvula Ar': COLOR_CHK2,
     'Vazão Real sem Serpentina ( Bomba )': COLOR_CAL_AUTO,
     'Vazão Real sem Serpentina ( Torneira )': COLOR_CAL_AUTO,
-    'Redução de Vazão por Atrito ( Bomba )': COLOR_CAL_AUTO,
-    'Redução de Vazão por Atrito ( Torneira )': COLOR_CAL_AUTO,
+    'Comprimento da Serpentina ( Default )': COLOR_CHK1,
+    'Diâmetro Interno da Serpentina ( Default )': COLOR_CHK1,
+    'Redução de Vazão — Bomba ( Default )': COLOR_CAL_AUTO,
+    'Redução de Vazão — Torneira ( Default )': COLOR_CAL_AUTO,
     'Espera Pós-Boia na Descarga': COLOR_CAL_AUTO,
-    'Eficiência Térmica': COLOR_CAL_AUTO,
+    'Taxa de Aquecimento': COLOR_CAL_AUTO,
     'Histerese Térmica SW': COLOR_CAL_AUTO,
     'Divisor Qa Serpentina Água': COLOR_CHK1,
     'Tempo Extra Expulsão Balde': COLOR_CHK1,
@@ -43,23 +45,25 @@
     'Degrau Rampa PWM Misturador': COLOR_CHK3
   };
 
-  // Mapeamento bidirecional de navegação: Grupo 6..10 <-> Grupo 3 (Fábrica | EOL ou Calibração)
+  // Mapeamento bidirecional de navegação: Firmeware / Grupos 6..10 <-> Grupo 3 (EOL ou Calibração)
   const PARAM_TO_CAL_TARGET = {
-    'Tempo Válvula Bomba': { tab: 'Fábrica | EOL', key: '↳ Tempo Válvula Bomba  [ TvB ]' },
-    'Tempo Válvula Retorno': { tab: 'Fábrica | EOL', key: '↳ Tempo Válvula Retorno  [ TvR ]' },
-    'Tempo Válvula Torneira': { tab: 'Fábrica | EOL', key: '↳ Tempo Válvula Torneira  [ TvT ]' },
-    'Tempo Válvula Ar': { tab: 'Fábrica | EOL', key: '↳ Tempo Válvula Ar  [ TvA ]' },
-    'Vazão Real sem Serpentina ( Bomba )': { tab: 'Fábrica | EOL', key: '↳ Vazão Real sem Serpentina — Bomba  [ Zn ]' },
-    'Vazão Real sem Serpentina ( Torneira )': { tab: 'Calibração', key: '↳ Vazão Real sem Serpentina — Torneira  [ Zn ]' },
-    'Redução de Vazão por Atrito ( Bomba )': { tab: 'Calibração', key: '↳ Redução de Vazão por Atrito — Bomba  [ Pa ]' },
-    'Redução de Vazão por Atrito ( Torneira )': { tab: 'Calibração', key: '↳ Redução de Vazão por Atrito — Torneira  [ Pa ]' },
-    'Espera Pós-Boia na Descarga': { tab: 'Fábrica | EOL', key: '↳ Espera Pós-Boia na Descarga' },
-    'Eficiência Térmica': { tab: 'Fábrica | EOL', key: '↳ Eficiência Térmica  [ Et ]' },
-    'Histerese Térmica SW': { tab: 'Fábrica | EOL', key: '↳ Histerese Térmica SW' },
+    'Tempo Válvula Bomba': { tab: 'EOL', key: '↳ Tempo Válvula Bomba  [ TvB ]' },
+    'Tempo Válvula Retorno': { tab: 'EOL', key: '↳ Tempo Válvula Retorno  [ TvR ]' },
+    'Tempo Válvula Torneira': { tab: 'EOL', key: '↳ Tempo Válvula Torneira  [ TvT ]' },
+    'Tempo Válvula Ar': { tab: 'EOL', key: '↳ Tempo Válvula Ar  [ TvA ]' },
+    'Vazão Real sem Serpentina ( Bomba )': { tab: 'EOL', key: '↳ Vazão Real sem Serpentina — Bomba  [ Zn ]' },
+    'Vazão Real sem Serpentina ( Torneira )': { tab: 'EOL', key: '↳ Vazão Real sem Serpentina — Torneira  [ Zn ]' },
+    'Comprimento da Serpentina ( Default )': { tab: 'Calibração', key: '↳ Volume da Serpentina  [ Vs ]' },
+    'Diâmetro Interno da Serpentina ( Default )': { tab: 'Calibração', key: '↳ Volume da Serpentina  [ Vs ]' },
+    'Redução de Vazão — Bomba ( Default )': { tab: 'Calibração', key: '↳ Redução de Vazão por Atrito — Bomba  [ Pa ]' },
+    'Redução de Vazão — Torneira ( Default )': { tab: 'Calibração', key: '↳ Redução de Vazão por Atrito — Torneira  [ Pa ]' },
+    'Espera Pós-Boia na Descarga': { tab: 'EOL', key: '↳ Espera Pós-Boia na Descarga' },
+    'Taxa de Aquecimento': { tab: 'EOL', key: '↳ Taxa de Aquecimento' },
+    'Histerese Térmica SW': { tab: 'EOL', key: '↳ Histerese Térmica SW' },
     'Divisor Qa Serpentina Água': { tab: 'Calibração', key: '↳ Divisor Qa Serpentina Água' },
-    'Tempo Extra Expulsão Balde': { tab: 'Fábrica | EOL', key: '↳ Tempo Extra Expulsão Balde' },
-    'Velocidade Máxima PWM Misturador': { tab: 'Fábrica | EOL', key: '↳ Velocidade Máxima PWM Misturador' },
-    'Degrau Rampa PWM Misturador': { tab: 'Fábrica | EOL', key: '↳ Degrau Rampa PWM Misturador' }
+    'Tempo Extra Expulsão Balde': { tab: 'EOL', key: '↳ Tempo Extra Expulsão Balde' },
+    'Velocidade Máxima PWM Misturador': { tab: 'EOL', key: '↳ Velocidade Máxima PWM Misturador' },
+    'Degrau Rampa PWM Misturador': { tab: 'EOL', key: '↳ Degrau Rampa PWM Misturador' }
   };
 
   const CAL_TO_PARAM_TARGET = [
@@ -72,10 +76,11 @@
     { calKey: 'Vazão Real sem Serpentina — Bomba  [ Zn ]', group: '6. Params ( Flash ): Válvulas e Hidráulica', param: 'Vazão Real sem Serpentina ( Bomba )' },
     { calKey: 'Vazão Real sem Serpentina — Torneira  [ Zn ]', group: '6. Params ( Flash ): Válvulas e Hidráulica', param: 'Vazão Real sem Serpentina ( Torneira )' },
     { calKey: 'Espera Pós-Boia na Descarga', group: '7. Params ( Flash ): Limpeza e Enxágue', param: 'Espera Pós-Boia na Descarga' },
-    { calKey: 'Eficiência Térmica  [ Et ]', group: '8. Params ( Flash ): Térmicos', param: 'Eficiência Térmica' },
+    { calKey: 'Taxa de Aquecimento', group: '8. Params ( Flash ): Térmicos', param: 'Taxa de Aquecimento' },
     { calKey: 'Histerese Térmica SW', group: '8. Params ( Flash ): Térmicos', param: 'Histerese Térmica SW' },
-    { calKey: 'Redução de Vazão por Atrito — Bomba  [ Pa ]', group: '6. Params ( Flash ): Válvulas e Hidráulica', param: 'Redução de Vazão por Atrito ( Bomba )' },
-    { calKey: 'Redução de Vazão por Atrito — Torneira  [ Pa ]', group: '6. Params ( Flash ): Válvulas e Hidráulica', param: 'Redução de Vazão por Atrito ( Torneira )' },
+    { calKey: 'Redução de Vazão por Atrito — Bomba  [ Pa ]', tab: 'Firmeware', param: 'Redução de Vazão — Bomba ( Default )' },
+    { calKey: 'Redução de Vazão por Atrito — Torneira  [ Pa ]', tab: 'Firmeware', param: 'Redução de Vazão — Torneira ( Default )' },
+    { calKey: 'Volume da Serpentina  [ Vs ]', tab: 'Firmeware', param: 'Comprimento da Serpentina ( Default )' },
     { calKey: 'Divisor Qa Serpentina Água', group: '9. Params ( Flash ): Pneumáticos ( Secagem )', param: 'Divisor Qa Serpentina Água' },
     { calKey: 'Tempo Extra Expulsão Balde', group: '9. Params ( Flash ): Pneumáticos ( Secagem )', param: 'Tempo Extra Expulsão Balde' }
   ];
@@ -157,10 +162,23 @@
     flashRowHighlight(row);
   }
 
+  function getVisibleDevTabs() {
+    // Local: tudo liberado (todas as 5 abas visíveis)
+    // Remoto + modo=teste: todas as 5 abas visíveis (mas ações proibidas)
+    // Remoto + qualquer outro modo: apenas "Calibração" visível (e ações proibidas)
+    if (!isRemoteAccess || isTestMode) {
+      return DEV_TABS;
+    }
+    return ['Calibração'];
+  }
+
+  function isTabVisible(tabName) {
+    return getVisibleDevTabs().includes(tabName);
+  }
+
   function navigateToCalibrationItem(paramName) {
-    if (!isTestMode) return;
     const target = PARAM_TO_CAL_TARGET[paramName];
-    if (!target) return;
+    if (!target || !isTabVisible(target.tab)) return;
     devExpanded = true;
     devActiveTab = target.tab;
     applyAll();
@@ -175,9 +193,13 @@
 
   function navigateToParamItem(targetDef) {
     if (!targetDef) return;
+    if (targetDef.tab && !isTabVisible(targetDef.tab)) return;
     const targetParam = targetDef.param || (lastCalTorneira ? targetDef.paramTorneira : targetDef.paramBalde);
     if (!targetParam) return;
-    if (targetDef.group && Object.prototype.hasOwnProperty.call(groupOpen, targetDef.group)) {
+    if (targetDef.tab) {
+      devExpanded = true;
+      devActiveTab = targetDef.tab;
+    } else if (targetDef.group && Object.prototype.hasOwnProperty.call(groupOpen, targetDef.group)) {
       groupOpen[targetDef.group] = true;
     }
     applyAll();
@@ -191,7 +213,6 @@
     }, 80);
   }
 
-  const TOOLTIP_DELAY_MS = 1500;
   const TOOLTIP_RULES = [
     // 1. Sensores & Feedback
     { match: 'Temperatura Tanque', tip: 'Temperatura atual da água medida pelo sensor DS18B20 no tanque.' },
@@ -209,35 +230,35 @@
     { match: 'Operação', tip: 'Etapa macro atual dentro do processo em andamento, acompanhada do tempo decorrido ( mm:ss ).' },
     { match: 'Passo', tip: 'Ação detalhada sendo executada na operação corrente.' },
 
-    // 3. Manutenção > Fábrica | EOL & Calibração
+    // 3. Manutenção > EOL & Calibração
     { match: 'Última Calibração', tip: 'Data e hora da última calibração doméstica concluída para a fonte selecionada (Balde ou Torneira).' },
-    { match: 'Serpentina Acoplada', tip: 'Informe se a serpentina está conectada (ON) ou em bypass direto (OFF) para escolher os parâmetros calibrados.' },
     { match: 'Informar: sem fluxo de descarte', tip: 'Marque para calibrar volume (Vs) e divisor Qa com ajuda visual; durante a purga, clique no botão quando parar de sair água no ralo.' },
-    { match: 'Informar: válvula parou', tip: 'Teste obrigatório na calibração EOL: clique no botão assim que o ruído do motor de cada uma das 4 válvulas cessar.' },
-    { match: 'Informar: misturador desacoplou', tip: 'Teste obrigatório na calibração EOL: clique no botão caso a barra magnética perca o acoplamento durante a rampa PWM.' },
-    { match: 'Auto-Calibrar', tip: 'Inicia a rotina de medição empírica dos parâmetros domésticos (serpentina / torneira), com tempo estimado ao lado.' },
-    { match: '↳ Tempo Válvula Bomba  [ TvB ]', tip: 'Tempo calibrado de comutação da válvula seletora da bomba (Balde x Tanque).' },
-    { match: '↳ Tempo Válvula Retorno  [ TvR ]', tip: 'Tempo calibrado de comutação da válvula de retorno (Descarte x Tanque).' },
-    { match: '↳ Tempo Válvula Torneira  [ TvT ]', tip: 'Tempo calibrado de abertura/fechamento da válvula de entrada da torneira.' },
-    { match: '↳ Tempo Válvula Ar  [ TvA ]', tip: 'Tempo calibrado de comutação da válvula pneumática (Torneira x Balde).' },
-    { match: '↳ Velocidade Máxima PWM Misturador', tip: 'Velocidade máxima (duty PWM em %) suportada pelo misturador magnético sem desacoplar o peixinho.' },
-    { match: '↳ Degrau Rampa PWM Misturador', tip: 'Intervalo entre degraus de aceleração PWM do misturador magnético para evitar desacoplamento.' },
-    { match: '↳ Vazão Real sem Serpentina — Bomba  [ Zn ]', tip: 'Vazão medida da bomba (modo Balde) sem a restrição da serpentina (modo bypass).' },
-    { match: '↳ Vazão Real sem Serpentina — Torneira  [ Zn ]', tip: 'Vazão medida da torneira sem a restrição da serpentina (modo bypass).' },
-    { match: '↳ Tempo de Carga — Bomba  [ Tc ]', tip: 'Tempo real medido para encher o tanque via bomba (descontando a escorva no modo Balde).' },
-    { match: '↳ Tempo de Carga — Torneira  [ Tc ]', tip: 'Tempo real medido para encher o tanque pela pressão da torneira.' },
-    { match: '↳ Tempo de Descarga  [ Td ]', tip: 'Tempo total de esvaziamento do tanque (até a boia baixa + espera pós-boia).' },
-    { match: '↳ Espera Pós-Boia na Descarga', tip: 'Tempo adicional de bomba ligada após a boia baixa atuar, medido pelo fluxostato até cessar a água.' },
-    { match: '↳ Tempo de Aquecimento  [ t ]', tip: 'Tempo estimado para aquecer o tanque até a temperatura alvo e limite máximo de segurança (Max).' },
-    { match: '↳ Eficiência Térmica  [ Et ]', tip: 'Fração da potência da resistência efetivamente convertida em aquecimento da água.' },
-    { match: '↳ Histerese Térmica SW', tip: 'Faixa de controle do termostato por software, ajustada conforme a inércia térmica medida.' },
-    { match: '↳ Vazão Efetiva na Serpentina — Bomba  [ Ze ]', tip: 'Vazão real da bomba com a serpentina acoplada, já considerando a perda de carga.' },
-    { match: '↳ Vazão Efetiva na Serpentina — Torneira  [ Ze ]', tip: 'Vazão real da torneira com a serpentina acoplada, já considerando a perda de carga.' },
-    { match: '↳ Redução de Vazão por Atrito — Bomba  [ Pa ]', tip: 'Percentual de perda de vazão causado pelo atrito da serpentina no modo Bomba em relação a Zn.' },
-    { match: '↳ Redução de Vazão por Atrito — Torneira  [ Pa ]', tip: 'Percentual de perda de vazão causado pelo atrito da serpentina no modo Torneira em relação a Zn.' },
-    { match: '↳ Volume da Serpentina  [ Vs ]', tip: 'Volume interno estimado da serpentina, obtido pela diferença entre a carga com serpentina vazia e cheia.' },
-    { match: '↳ Divisor Qa Serpentina Água', tip: 'Fator que relaciona a vazão nominal do compressor à vazão efetiva de expulsão de água na serpentina.' },
-    { match: '↳ Tempo Extra Expulsão Balde', tip: 'Folga adicional na purga pneumática do trecho do balde/bypass até cessar a saída de água.' },
+    { match: '↳ sem fluxo de descarte', tip: 'Na purga pneumática EOL (modo Balde), clique no aviso piscante em Status assim que cessar a água no descarte.' },
+    { match: '↳ válvula parou', tip: 'No teste EOL das 4 válvulas motorizadas, clique no aviso piscante em Status assim que o motor de cada válvula parar.' },
+    { match: '↳ misturador desacoplou', tip: 'Na rampa PWM EOL do misturador magnético, clique no aviso piscante em Status caso o peixinho perca o acoplamento.' },
+    { match: 'Auto-Calibrar', tip: 'Inicia a rotina de medição empírica dos parâmetros com serpentina acoplada, com tempo estimado ao lado.' },
+    { match: '↳ Tempo Válvula Bomba  [ TvB ]', tip: 'Tempo calibrado de comutação da válvula seletora da bomba (Balde x Tanque).\nCálculo (EOL): TvB = ⌈t_curso⌉ + 1 s, onde t_curso é o tempo medido do acionamento até a parada do motor.' },
+    { match: '↳ Tempo Válvula Retorno  [ TvR ]', tip: 'Tempo calibrado de comutação da válvula de retorno (Descarte x Tanque).\nCálculo (EOL): TvR = ⌈t_curso⌉ + 1 s, onde t_curso é o tempo medido do acionamento até a parada do motor.' },
+    { match: '↳ Tempo Válvula Torneira  [ TvT ]', tip: 'Tempo calibrado de abertura/fechamento da válvula da torneira.\nCálculo (EOL): TvT = ⌈t_curso⌉ + 1 s, onde t_curso é o tempo medido do acionamento até a parada do motor.' },
+    { match: '↳ Tempo Válvula Ar  [ TvA ]', tip: 'Tempo calibrado de comutação da válvula pneumática (Torneira x Balde).\nCálculo (EOL): TvA = ⌈t_curso⌉ + 1 s, onde t_curso é o tempo medido do acionamento até a parada do motor.' },
+    { match: '↳ Velocidade Máxima PWM Misturador', tip: 'Velocidade máxima (duty PWM em %) suportada pelo misturador magnético sem desacoplar o peixinho.\nCálculo (EOL): varredura de 30% a 100% (5 s por patamar), gravando o maior nível estável antes de desacoplar.' },
+    { match: '↳ Degrau Rampa PWM Misturador', tip: 'Intervalo entre degraus de 10% na partida do misturador magnético para evitar desacoplamento.\nCálculo (EOL): testa degraus decrescentes (1000 → 700 → 500 → 350 → 200 ms; fallback 1500/2000 ms) e grava o menor estável.' },
+    { match: '↳ Vazão Real sem Serpentina — Bomba  [ Zn ]', tip: 'Vazão livre da bomba (modo Balde) sem a restrição da serpentina (bypass).\nCálculo (EOL): Zn = (VtU / t_carga) × 60 (L/min), onde VtU = volume útil do tanque (L) e t_carga = tempo de carga em bypass (s), descontada a escorva.' },
+    { match: '↳ Vazão Real sem Serpentina — Torneira  [ Zn ]', tip: 'Vazão livre da rede hidráulica (Torneira) sem a restrição da serpentina (bypass).\nCálculo (EOL): Zn = (VtU / t_carga) × 60 (L/min), onde VtU = volume útil do tanque (L) e t_carga = tempo de enchimento em bypass (s).' },
+    { match: '↳ Tempo de Carga — Bomba  [ Tc ]', tip: 'Tempo real para encher o tanque via bomba com serpentina acoplada (descontando a escorva).\nCálculo: medido diretamente na Carga 2; sem calibração, estimado por Tc = ⌈(VtU / Zn) × 60⌉ s (VtU = volume útil, Zn = vazão livre).' },
+    { match: '↳ Tempo de Carga — Torneira  [ Tc ]', tip: 'Tempo real para encher o tanque pela pressão da torneira com serpentina acoplada.\nCálculo: medido diretamente na Carga 2; sem calibração, estimado por Tc = ⌈(VtU / Zn) × 60⌉ s (VtU = volume útil, Zn = vazão livre).' },
+    { match: '↳ Tempo de Descarga  [ Td ]', tip: 'Tempo total de esvaziamento do tanque.\nCálculo: Td = Td_base + Td_extra, onde Td_base = tempo medido até a boia baixa atuar (ou estimado por VtU / Zn_bomba) e Td_extra = espera pós-boia.' },
+    { match: '↳ Espera Pós-Boia na Descarga', tip: 'Tempo extra de bomba ligada após a boia baixa atuar para esgotar o fundo do tanque.\nCálculo (EOL): cronometrado da atuação da boia baixa até o fluxostato indicar sem fluxo (estimativa inicial: 10 s).' },
+    { match: '↳ Tempo de Aquecimento  [ t ]', tip: 'Tempo estimado para aquecer o tanque até a temperatura alvo e limite máximo de segurança (Max).\nCálculo: t = taxa × ΔT e Max = t × F_aq, onde taxa = Taxa de Aquecimento (s/°C), ΔT = T_alvo − Ta (°C) e F_aq = Fator Margem Aquecimento.' },
+    { match: '↳ Taxa de Aquecimento', tip: 'Tempo necessário para elevar a temperatura da água do tanque em 1 °C (s/°C).\nCálculo (EOL): taxa = dt / ΔT, onde dt = tempo medido com a resistência ligada (s) e ΔT = elevação de temperatura (+2,0 °C).' },
+    { match: '↳ Histerese Térmica SW', tip: 'Faixa abaixo da temperatura alvo para religar a resistência na manutenção térmica.\nCálculo (EOL): H = overshoot + 0,5 °C (entre 0,5 e 3,0 °C), onde overshoot = pico térmico 15 s após desligar a resistência menos a temperatura de corte.' },
+    { match: '↳ Vazão Efetiva na Serpentina — Bomba  [ Ze ]', tip: 'Vazão real da bomba com a serpentina acoplada.\nCálculo: Ze = (VtU / Tc) × 60 na calibração; sem calibração, estimado por Ze = Zn × (1 − Pa), onde Zn = vazão livre e Pa = perda por atrito.' },
+    { match: '↳ Vazão Efetiva na Serpentina — Torneira  [ Ze ]', tip: 'Vazão real da torneira com a serpentina acoplada.\nCálculo: Ze = (VtU / Tc) × 60 na calibração; sem calibração, estimado por Ze = Zn × (1 − Pa), onde Zn = vazão livre e Pa = perda por atrito.' },
+    { match: '↳ Redução de Vazão por Atrito — Bomba  [ Pa ]', tip: 'Percentual de perda de vazão causado pelo atrito da serpentina no modo Bomba.\nCálculo: Pa = 1 − (Ze / Zn), onde Ze = vazão efetiva com serpentina e Zn = vazão livre da bomba em bypass.' },
+    { match: '↳ Redução de Vazão por Atrito — Torneira  [ Pa ]', tip: 'Percentual de perda de vazão causado pelo atrito da serpentina no modo Torneira.\nCálculo: Pa = 1 − (Ze / Zn), onde Ze = vazão efetiva com serpentina e Zn = vazão livre da torneira em bypass.' },
+    { match: '↳ Volume da Serpentina  [ Vs ]', tip: 'Volume interno estimado da serpentina.\nCálculo: Vs = (Ze / 60) × (T1 − T2) na calibração (T1 = carga vazia, T2 = carga cheia, Ze = vazão efetiva); fallback teórico: Vs = π × (Ds/2)² × (Ls × 100) / 1000.' },
+    { match: '↳ Divisor Qa Serpentina Água', tip: 'Fator redutor da vazão do compressor ao empurrar coluna de água na serpentina.\nCálculo: div_Qa = Qn / ((Vs / t_purga) × 60), onde Qn = vazão nominal do compressor (L/min), Vs = volume da serpentina (L) e t_purga = tempo até parar água no descarte (s).' },
+    { match: '↳ Tempo Extra Expulsão Balde', tip: 'Folga adicional na purga pneumática do trecho do balde/bypass.\nCálculo (EOL): Teb_extra = ⌈t_purga − (Vtb / Qa)⌉, onde t_purga = tempo até parar água (s), Vtb = volume trecho balde (L) e Qa = (Qn / div_Qa) / 60 (L/s).' },
     { match: '↳ Restaurar (', tip: 'Restaura apenas este parâmetro para o valor padrão de fábrica definido no firmware.' },
 
     // 3. Manutenção > Utilidades
@@ -255,82 +276,92 @@
     { match: 'Válvula Torneira', tip: 'Abre ou fecha manualmente a válvula da entrada de água da torneira.' },
 
     // 4. Ciclos
-    { match: 'Enxágue | Lavagem', tip: 'Ciclo completo de limpeza química: carga, aquecimento, enxágue inicial, diluição, limpeza com molhos e enxágue final.' },
-    { match: 'Enxágue', exactPrefix: true, tip: 'Executa apenas o enxágue da serpentina com água limpa, descartando no ralo.' },
-    { match: 'Secagem', exactPrefix: true, tip: 'Sopro pneumático sequencial para expulsar água e secar linhas da torneira, balde, tanque, dispenser e serpentina.' },
-    { match: 'Completo', exactPrefix: true, tip: 'Executa a Lavagem completa seguida automaticamente pelo ciclo de Secagem.' },
+    { match: 'Enxágue | Lavagem', tip: 'Ciclo completo de limpeza química: carga, aquecimento, enxágue inicial, diluição, limpeza com molhos e enxágue final.\nTempo previsto: soma de carga (Tc), maior tempo entre aquecimento (t) e enxágue (Te), pulsos de diluição, 3 circulações + 3 molhos e rodadas de enxágue final + descargas.' },
+    { match: 'Enxágue', exactPrefix: true, tip: 'Executa apenas o enxágue da serpentina com água limpa, descartando no ralo.\nTempo previsto: Te = ⌈((Vs × f_ren) / Ze) × 60⌉ s, onde Vs = volume da serpentina, f_ren = fator de renovação de água e Ze = vazão efetiva.' },
+    { match: 'Secagem', exactPrefix: true, tip: 'Sopro pneumático sequencial para expulsar água e secar linhas da torneira, balde, tanque, dispenser e serpentina.\nTempo previsto: T_sec = Tft + Tfb + Tfd + Tfs (soma das 4 etapas pneumáticas calculadas pelos volumes, vazões Qs/Qa/Qt e fator de renovação de ar).' },
+    { match: 'Completo', exactPrefix: true, tip: 'Executa a Lavagem completa seguida automaticamente pelo ciclo de Secagem.\nTempo previsto: T_completo = T_lavagem + T_secagem.' },
 
     // 5. Params ( Flash )
     { match: 'Restaurar TODOS os Parâmetros', tip: 'Reverte todos os parâmetros da memória Flash e medições empíricas para os valores padrão de fábrica.' },
 
-    // 6. Params: Válvulas e Hidráulica
-    { match: 'Tempo Válvula Bomba', tip: 'Tempo de espera para a válvula seletora da bomba concluir o curso mecânico.' },
-    { match: 'Tempo Válvula Retorno', tip: 'Tempo de espera para a válvula de retorno concluir o curso mecânico.' },
-    { match: 'Tempo Válvula Torneira', tip: 'Tempo de espera para a válvula da torneira abrir ou fechar totalmente.' },
-    { match: 'Tempo Válvula Ar', tip: 'Tempo de espera para a válvula pneumática concluir a comutação.' },
-    { match: 'Volume Total do Tanque', tip: 'Capacidade física total do reservatório (usada no cálculo de secagem do tanque).' },
-    { match: 'Volume Útil do Tanque', tip: 'Volume de água entre a boia baixa e a boia alta; base para cálculos de vazão, aquecimento e diluição.' },
-    { match: 'Volume Máximo do Tanque', tip: 'Volume limite de segurança do tanque antes do transbordamento.' },
-    { match: 'Volume do Dispenser', tip: 'Volume interno do compartimento de percarbonato; define a duração de cada pulso de diluição.' },
-    { match: 'Vazão Real sem Serpentina ( Bomba )', tip: 'Vazão de referência da bomba (modo Balde) sem a serpentina acoplada; usada em pulsos, carga e atrito.' },
-    { match: 'Vazão Real sem Serpentina ( Torneira )', tip: 'Vazão de referência da rede hidráulica (modo Torneira) sem a serpentina acoplada; usada em carga e atrito.' },
-    { match: 'Comprimento da Serpentina', tip: 'Comprimento total da serpentina da chopeira (usado no cálculo teórico do volume interno).' },
-    { match: 'Diâmetro Interno Serpentina', tip: 'Diâmetro interno do tubo da serpentina (usado no cálculo teórico do volume interno).' },
-    { match: 'Fator de Renovação de Água', tip: 'Quantas vezes o volume da serpentina/tanque é renovado nos enxágues e na diluição.' },
-    { match: 'Redução de Vazão por Atrito ( Bomba )', tip: 'Fração de perda de vazão imposta pela serpentina no modo Balde/Bomba (0.00 a 0.85).' },
-    { match: 'Redução de Vazão por Atrito ( Torneira )', tip: 'Fração de perda de vazão imposta pela serpentina no modo Torneira (0.00 a 0.85).' },
+    // 3. Manutenção > Firmeware — Bloco 1: Constantes Primárias Físicas da Máquina (Editáveis)
+    { match: 'Volume Total do Tanque', tip: 'Capacidade física total do reservatório em aço inox 304 (usada no cálculo do tempo de secagem pneumática do tanque).' },
+    { match: 'Volume Máximo do Tanque', tip: 'Limite físico de segurança do reservatório acima da boia alta para validação contra transbordamento.' },
+    { match: 'Volume do Dispenser', tip: 'Volume interno útil do compartimento de percarbonato; define a duração de cada pulso da bomba na diluição.' },
+    { match: 'Diâmetro Interno das Mangueiras', tip: 'Diâmetro interno físico das mangueiras hidráulicas internas da máquina (em mm); base para calcular automaticamente o volume dos 3 trechos.' },
+    { match: 'Comprimento Trecho Torneira', tip: 'Comprimento físico total (em cm) das mangueiras e conexões entre a válvula da torneira e a entrada da serpentina.' },
+    { match: 'Comprimento Trecho Bomba | Bypass', tip: 'Comprimento físico total (em cm) das mangueiras e conexões no trecho entre a sucção do balde, bomba e bypass.' },
+    { match: 'Comprimento Trecho Retorno-Descarte', tip: 'Comprimento físico total (em cm) das mangueiras e conexões entre a válvula de retorno e a saída de descarte.' },
+    { match: 'Temperatura Máxima Bloqueio HW', tip: 'Temperatura de atuação física do termostato bimetálico (hardware), limite superior absoluto de validação.' },
+    { match: 'Delay Bloqueio Bomba HW', tip: 'Temporização física do circuito de hardware anti-funcionamento a seco da bomba; teto de validação do timeout SW.' },
+    { match: 'Delay Bloqueio Compressor HW', tip: 'Temporização máxima física do circuito de hardware de proteção do compressor; teto de validação do timeout SW.' },
 
-    // 7. Params: Limpeza e Enxágue
-    { match: 'Espera Pós-Boia na Descarga', tip: 'Tempo que a bomba continua ligada após a boia baixa atuar para esgotar o fundo do tanque.' },
-    { match: 'Pausa Bomba na Diluição', tip: 'Intervalo de descanso da bomba entre pulsos de diluição do percarbonato.' },
-    { match: 'Limpeza: Circulação Inicial', tip: 'Duração da primeira circulação contínua da solução quente de percarbonato na serpentina.' },
-    { match: 'Limpeza: Tempo de Molho', tip: 'Tempo de repouso com a bomba desligada para ação química da solução na serpentina.' },
-    { match: 'Limpeza: Circulação Curta', tip: 'Duração das circulações intermediárias (2ª e 3ª iterações) para renovar a solução na serpentina.' },
-    { match: 'Enxágue Final: Duração Total', tip: 'Tempo total de circulação em cada rodada do enxágue final.' },
-    { match: 'Enxágue Final: Dispenser ON', tip: 'Tempo em que a válvula do dispenser permanece aberta no início de cada rodada do enxágue final.' },
-    { match: 'Pulsos de Diluição', tip: 'Telemetria calculada: quantidade e duração de cada pulso da bomba para diluir o percarbonato.' },
+    // 3. Manutenção > Firmeware — Bloco 2: Constantes Derivadas, Teóricas, Processo, Segurança SW e Fallbacks (Informativas)
+    { match: 'Volume Trecho Torneira', tip: 'Volume interno calculado da tubulação entre a válvula da torneira e a entrada da serpentina (usado na secagem).\nCálculo: Vtt = π × (D_mm / 20)² × Ltt_cm / 1000 (L), onde D_mm = Diâmetro Interno das Mangueiras (mm) e Ltt_cm = Comprimento Trecho Torneira (cm).' },
+    { match: 'Volume Trecho Bomba | Bypass', tip: 'Volume interno calculado do trecho entre a sucção do balde, bomba e bypass (usado na secagem e purga).\nCálculo: Vtb = π × (D_mm / 20)² × Ltb_cm / 1000 (L), onde D_mm = Diâmetro Interno das Mangueiras (mm) e Ltb_cm = Comprimento Trecho Bomba | Bypass (cm).' },
+    { match: 'Volume Trecho Retorno-Descarte', tip: 'Volume interno calculado da tubulação entre a válvula de retorno e a saída de descarte (usado na secagem).\nCálculo: Vtd = π × (D_mm / 20)² × Ltd_cm / 1000 (L), onde D_mm = Diâmetro Interno das Mangueiras (mm) e Ltd_cm = Comprimento Trecho Retorno-Descarte (cm).' },
+    { match: 'Fator de Renovação de Água', tip: 'Número de trocas completas de volume usadas nos enxágues, rodadas finais e pulsos de diluição.\nRaciocínio: na diluição contínua (resíduo ≈ e⁻ⁿ), 3 trocas completas (n = 3) reduzem os resíduos a menos de 5% sem desperdiçar água.' },
+    { match: 'Pausa Bomba na Diluição', tip: 'Tempo de descanso da bomba entre pulsos consecutivos de diluição do percarbonato no dispenser.\nRaciocínio: estimativa prática (5 s) para o misturador magnético dissolver o pó antes do próximo pulso, evitando arrastar grânulos para a bomba.' },
+    { match: 'Limpeza: Circulação Inicial', tip: 'Duração da primeira circulação contínua da solução quente de percarbonato pela serpentina.\nRaciocínio: estimativa de processo CIP (180 s = 3 min) para preencher a serpentina, aquecer o metal e iniciar o desprendimento de sujeira.' },
+    { match: 'Limpeza: Tempo de Molho', tip: 'Tempo de repouso com a bomba desligada entre circulações para ação química.\nRaciocínio: estimativa de processo (120 s × 3 molhos) para o oxigênio ativo do percarbonato quebrar proteínas e pedra cervejeira.' },
+    { match: 'Limpeza: Circulação Curta', tip: 'Duração das circulações intermediárias (2ª e 3ª iterações) entre os molhos.\nRaciocínio: estimativa prática (30 s) suficiente para deslocar a solução já reagida e renovar a solução quente ativa na serpentina.' },
+    { match: 'Enxágue Final: Duração Total', tip: 'Duração de circulação com água limpa em cada rodada do enxágue final pós-limpeza.\nRaciocínio: estimativa prática (60 s por rodada, repetida pelo Fator de Renovação de Água) para eliminar totalmente traços químicos.' },
+    { match: 'Enxágue Final: Dispenser ON', tip: 'Tempo inicial de cada rodada do enxágue final com a válvula do dispenser aberta.\nRaciocínio: estimativa prática (10 s iniciais) para enxaguar o copo do dispenser antes de direcionar o fluxo principal à serpentina.' },
+    { match: 'Fator de Renovação de Ar', tip: 'Quantidade de trocas completas de volume de ar injetadas pelo compressor para secar tubulações e tanque.\nRaciocínio: estimativa psicrométrica prática (60 trocas de volume) para que o fluxo de ar evapore e arraste o filme de umidade residual após expulsar a água líquida.' },
+    { match: 'Período Pulso Secagem Tanque', tip: 'Intervalo total de cada ciclo periódico de drenagem assistida durante a secagem do tanque.\nRaciocínio: estimativa empírica (75 s) para que gotículas escorram das paredes até o fundo antes do próximo pulso de drenagem.' },
+    { match: 'Pulso Dispenser Secagem', tip: 'Duração de abertura da válvula do dispenser em cada pulso de secagem do tanque.\nRaciocínio: estimativa prática (20 s) para desviar parte do fluxo de ar pelo dispenser e secar sua câmara sem perder pressão no tanque.' },
+    { match: 'Pulso Bomba Secagem', tip: 'Tempo de acionamento breve da bomba em cada pulso de secagem para drenar gotículas do fundo.\nRaciocínio: estimativa conservadora (10 s, bem abaixo do Timeout Bomba Seco SW) para drenar o resíduo sem forçar a bomba a seco.' },
+    { match: 'Temperatura Máxima Bloqueio SW', tip: 'Limite térmico máximo monitorado por software que desliga imediatamente a resistência.\nRaciocínio: definido com margem logo abaixo do termostato físico (HW − 2 °C, ex.: 58 °C para HW de 60 °C) para o software cortar antes do hardware.' },
+    { match: 'Timeout Bomba Seco SW', tip: 'Tempo máximo de bomba ligada sem sinal no fluxostato antes do corte por software.\nRaciocínio: margem abaixo do Delay Bloqueio Bomba HW (ex.: 20 s < 35 s), suficiente para a escorva inicial mas protegendo o rotor contra funcionamento a seco.' },
+    { match: 'Timeout Bomba Contínuo SW', tip: 'Tempo máximo contínuo permitido para a bomba operar sem pausa antes do bloqueio de segurança.\nRaciocínio: estimado acima da maior etapa contínua da bomba (Circulação Inicial de 180 s ou Enxágue) com ~30% de folga (ex.: 240 s).' },
+    { match: 'Timeout Compressor SW', tip: 'Tempo máximo contínuo permitido para o compressor operar antes do corte por software.\nRaciocínio: estimado entre o tempo total de secagem (~454 s) e o Delay Bloqueio Compressor HW (900 s), mantendo margem segura contra superaquecimento.' },
+    { match: 'Timeout Misturador SW', tip: 'Tempo máximo contínuo permitido para o misturador magnético ligado.\nRaciocínio: estimado acima da rampa PWM somada a todos os pulsos e pausas da diluição (N × (Tp + pausa)), com folga de segurança (ex.: 180 s).' },
+    { match: 'Timeout Feedback Dispositivos HW', tip: 'Tempo máximo de espera pelo retorno físico de 12 V (optoacoplador) confirmando energização de Bomba, Resistência, Compressor ou Torneira.\nRaciocínio: estimativa conservadora (1500 ms) acima da soma do atracamento do relé + debounce de 100 ms + ciclo de supervisão de 500 ms.' },
+    { match: 'Fator Margem Aquecimento', tip: 'Multiplicador de segurança aplicado ao tempo estimado de aquecimento para gerar o timeout térmico.\nCálculo: Timeout_Aq = t_aquec × Fator (t_aquec = tempo teórico; ex.: 1,50 = +50% de folga para variação de tensão ou perda térmica).' },
+    { match: 'Fator Margem Carga | Descarga', tip: 'Multiplicador de segurança aplicado aos tempos estimados de carga e descarga para gerar seus timeouts.\nCálculo: Timeout = T_est × Fator (T_est = Tc ou Td; ex.: 2,00 = dobro do tempo normal para tolerar baixa pressão da rede ou escorva lenta).' },
+    { match: 'Comprimento da Serpentina ( Default )', tip: 'Comprimento de referência da serpentina (m) usado apenas como fallback antes da calibração de Vs.\nEstimativa: valor típico de chopeira comercial (26 m), usado no cálculo teórico Vs = π × (Ds/2)² × (Ls × 100) / 1000 (Ds = diâmetro em cm, Ls = comprimento em m).' },
+    { match: 'Diâmetro Interno da Serpentina ( Default )', tip: 'Diâmetro interno de referência do tubo (cm) usado apenas como fallback antes da calibração de Vs.\nEstimativa: medida interna típica de tubo inox 3/8" (0,75 cm), usada em Vs = π × (Ds/2)² × (Ls × 100) / 1000 (Ds = diâmetro em cm, Ls = comprimento em m).' },
+    { match: 'Redução de Vazão — Bomba ( Default )', tip: 'Perda de carga percentual na serpentina no modo Bomba/Balde (fallback inicial, atualizada na Calibração).\nCálculo: Pa = 1 − (Ze / Zn), onde Ze = vazão efetiva com serpentina e Zn = vazão livre da bomba (estimativa inicial de ~45% pela restrição de 26 m de tubo fino).' },
+    { match: 'Redução de Vazão — Torneira ( Default )', tip: 'Perda de carga percentual na serpentina no modo Torneira (fallback inicial, atualizada na Calibração).\nCálculo: Pa = 1 − (Ze / Zn), onde Ze = vazão efetiva com serpentina e Zn = vazão livre da torneira (estimativa inicial de ~35%, menor que na bomba pela pressão da rede).' },
 
-    // 8. Params: Térmicos
-    { match: 'Potência da Resistência', tip: 'Potência nominal elétrica da resistência de aquecimento (em Watts).' },
-    { match: 'Eficiência Térmica', tip: 'Rendimento térmico real do conjunto tanque + resistência (0.10 a 1.00).' },
-    { match: 'Temperatura Alvo', tip: 'Temperatura desejada da água para iniciar a diluição e a limpeza química.' },
-    { match: 'Histerese Térmica SW', tip: 'Diferença de temperatura abaixo do alvo para religar a resistência durante a manutenção térmica.' },
-    { match: 'Temperatura Máxima Bloqueio SW', tip: 'Limite superior de temperatura por software que desliga a resistência por segurança.' },
-    { match: 'Variação Térmica Necessária', tip: 'Telemetria: elevação de temperatura (ΔT) necessária para atingir a temperatura alvo.' },
-
-    // 9. Params: Pneumáticos ( Secagem )
-    { match: 'Fator de Renovação de Ar', tip: 'Quantas trocas de volume de ar o compressor faz para secar cada trecho interno.' },
-    { match: 'Vazão Nominal Compressor', tip: 'Vazão livre nominal do compressor de ar (em L/min).' },
-    { match: 'Divisor Qs Serpentina Ar', tip: 'Redutor de vazão de ar do compressor ao soprar apenas ar pela serpentina.' },
-    { match: 'Divisor Qa Serpentina Água', tip: 'Redutor de vazão do compressor enquanto ainda está empurrando coluna de água.' },
-    { match: 'Divisor Qt Tanque Ar', tip: 'Redutor de vazão de ar do compressor durante a secagem do tanque.' },
-    { match: 'Volume Trecho Torneira', tip: 'Volume interno da tubulação da entrada da torneira (usado no tempo de secagem).' },
-    { match: 'Volume Trecho Bomba | Bypass', tip: 'Volume interno do trecho entre balde, bomba e bypass (usado no tempo de secagem).' },
-    { match: 'Volume Trecho Retorno-Descarte', tip: 'Volume interno do trecho entre a válvula de retorno e o descarte.' },
-    { match: 'Tempo Extra Expulsão Balde', tip: 'Tempo adicional de sopro na linha do balde para garantir expulsão total da água.' },
-    { match: 'Margem Fluxo Torneira', tip: 'Folga extra adicionada ao tempo de secagem da linha da torneira.' },
-    { match: 'Período Pulso Secagem Tanque', tip: 'Intervalo total de cada ciclo de pulso durante a secagem do tanque.' },
-    { match: 'Pulso Dispenser Secagem', tip: 'Tempo que a válvula do dispenser fica aberta em cada pulso de secagem do tanque.' },
-    { match: 'Pulso Bomba Secagem', tip: 'Tempo que a bomba liga brevemente em cada pulso de secagem para drenar gotículas residuais.' },
-
-    // 10. Params: Segurança
-    { match: 'Timeout Bomba Seco SW', tip: 'Tempo máximo permitido de bomba ligada sem detectar fluxo no fluxostato antes de abortar.' },
-    { match: 'Timeout Bomba Contínuo SW', tip: 'Tempo máximo contínuo que a bomba pode permanecer ligada sem pausa.' },
-    { match: 'Timeout Compressor SW', tip: 'Tempo máximo contínuo permitido para o compressor antes do corte de segurança por software.' },
-    { match: 'Timeout Misturador SW', tip: 'Tempo máximo contínuo permitido para o misturador magnético ligado.' },
-    { match: 'Timeout Feedback Dispositivos HW', tip: 'Tempo máximo de espera pelo retorno físico de 12V (optoacoplador) confirmando que Bomba, Resistência, Compressor ou Válvula Torneira energizaram sem bloqueio de hardware.' },
-    { match: 'Velocidade Máxima PWM Misturador', tip: 'Potência PWM máxima (30% a 100%) atingida pelo misturador magnético após a rampa de partida.' },
-    { match: 'Degrau Rampa PWM Misturador', tip: 'Tempo de permanência em cada degrau de 10% na partida do misturador até a velocidade máxima.' },
-    { match: 'Fator Margem Aquecimento', tip: 'Multiplicador aplicado ao tempo estimado de aquecimento para definir o timeout de segurança.' },
-    { match: 'Fator Margem Carga | Descarga', tip: 'Multiplicador aplicado aos tempos de carga e descarga para definir seus timeouts de segurança.' }
+    // Demais parâmetros (Camadas 2 e 3 nos grupos 6 a 10)
+    { match: 'Tempo Válvula Bomba', tip: 'Tempo de espera para a válvula seletora da bomba concluir o curso mecânico.\nCálculo (EOL): TvB = ⌈t_curso⌉ + 1 s de folga (t_curso cronometrado até a parada do motor).' },
+    { match: 'Tempo Válvula Retorno', tip: 'Tempo de espera para a válvula de retorno concluir o curso mecânico.\nCálculo (EOL): TvR = ⌈t_curso⌉ + 1 s de folga (t_curso cronometrado até a parada do motor).' },
+    { match: 'Tempo Válvula Torneira', tip: 'Tempo de espera para a válvula da torneira abrir ou fechar totalmente.\nCálculo (EOL): TvT = ⌈t_curso⌉ + 1 s de folga (t_curso cronometrado até a parada do motor).' },
+    { match: 'Tempo Válvula Ar', tip: 'Tempo de espera para a válvula pneumática concluir a comutação.\nCálculo (EOL): TvA = ⌈t_curso⌉ + 1 s de folga (t_curso cronometrado até a parada do motor).' },
+    { match: 'Volume Útil do Tanque', tip: 'Volume de água entre a boia baixa e a boia alta; régua mestra para vazões, aquecimento e diluição.\nMedição: obtido na bancada medindo em jarra graduada a água descarregada entre a boia alta e a boia baixa.' },
+    { match: 'Vazão Real sem Serpentina ( Bomba )', tip: 'Vazão de referência da bomba (modo Balde) sem a serpentina acoplada.\nCálculo (EOL): Zn = (VtU / t_carga) × 60 (L/min), onde VtU = volume útil do tanque (L) e t_carga = tempo de carga em bypass (s), descontando a escorva.' },
+    { match: 'Vazão Real sem Serpentina ( Torneira )', tip: 'Vazão de referência da rede hidráulica (modo Torneira) sem a serpentina acoplada.\nCálculo: Zn = (VtU / t_carga) × 60 (L/min), onde VtU = volume útil do tanque (L) e t_carga = tempo de enchimento em bypass (s).' },
+    { match: 'Espera Pós-Boia na Descarga', tip: 'Tempo que a bomba continua ligada após a boia baixa atuar para esgotar o fundo do tanque.\nCálculo (EOL): cronometrado automaticamente da boia baixa até o fluxostato cair para OFF (estimativa inicial: 10 s).' },
+    { match: 'Pulsos de Diluição', tip: 'Telemetria calculada: quantidade (N) e duração (Tp) de cada pulso da bomba para diluir o percarbonato.\nCálculo: N = ⌈(VtU × f_ren) / Vd⌉ e Tp = ⌈(Vd / Zn) × 60⌉ s, onde VtU = volume útil, f_ren = renovação de água, Vd = volume do dispenser e Zn = vazão livre da bomba.' },
+    { match: 'Taxa de Aquecimento', tip: 'Tempo real necessário para aquecer o tanque em 1 °C (em s/°C), calibrável na EOL e auto-atualizado durante a Lavagem.\nCálculo: taxa = dt / ΔT (s/°C), onde dt = tempo de aquecimento (s) e ΔT = elevação de temperatura (°C); tempo previsto = taxa × (T_alvo − Ta).' },
+    { match: 'Temperatura Alvo', tip: 'Temperatura desejada da água para iniciar a diluição e a limpeza química.\nRaciocínio: escolha operacional (padrão 50 °C — faixa ótima de ativação do percarbonato, com margem abaixo do bloqueio SW de 58 °C).' },
+    { match: 'Histerese Térmica SW', tip: 'Diferença de temperatura abaixo do alvo para religar a resistência durante a manutenção térmica.\nCálculo (EOL): H = overshoot + 0,5 °C (0,5 a 3,0 °C), onde overshoot = pico térmico medido 15 s após desligar a resistência.' },
+    { match: 'Variação Térmica Necessária', tip: 'Telemetria calculada: elevação de temperatura (ΔT) necessária para atingir a temperatura alvo.\nCálculo: ΔT = T_alvo − Ta, onde T_alvo = temperatura alvo e Ta = temperatura ambiente/atual lida no sensor DS18B20.' },
+    { match: 'Vazão Nominal Compressor', tip: 'Vazão livre nominal do compressor de ar (em L/min).\nOrigem: especificação física de placa do compressor; base para estimar Qs = Qn/div_Qs, Qa = Qn/div_Qa e Qt = Qn/div_Qt.' },
+    { match: 'Divisor Qs Serpentina Ar', tip: 'Redutor de vazão de ar do compressor ao soprar apenas ar pela serpentina.\nEstimativa: valor empírico de projeto (2,0 → metade de Qn) para representar a perda de carga do ar em alta velocidade no tubo longo e fino.' },
+    { match: 'Divisor Qa Serpentina Água', tip: 'Redutor de vazão do compressor enquanto ainda está empurrando coluna de água na serpentina.\nCálculo (Calibração): div_Qa = Qn / ((Vs / t_purga) × 60), onde Qn = vazão nominal (L/min), Vs = volume da serpentina (L) e t_purga = tempo até parar água (s); estimativa inicial: 12,0.' },
+    { match: 'Divisor Qt Tanque Ar', tip: 'Redutor de vazão de ar do compressor durante a secagem do tanque.\nEstimativa: valor empírico de projeto (2,0 → metade de Qn) considerando a contrapressão nas válvulas e conexões até o tanque.' },
+    { match: 'Tempo Extra Expulsão Balde', tip: 'Tempo adicional de sopro na linha do balde para garantir expulsão total da água.\nCálculo (EOL): Teb_extra = ⌈t_purga − (Vtb / Qa)⌉, onde t_purga = tempo medido até parar água (s), Vtb = volume trecho balde (L) e Qa = (Qn / div_Qa) / 60 (L/s).' },
+    { match: 'Margem Fluxo Torneira', tip: 'Folga extra adicionada ao tempo de secagem da linha da torneira.\nEstimativa: margem prática fixa (2 s) somada em Tft = Tes + Tst + margem (Tes = expulsão de água da serpentina, Tst = secagem do trecho torneira).' },
+    { match: 'Velocidade Máxima PWM Misturador', tip: 'Potência PWM máxima (30% a 100%) atingida pelo misturador magnético após a rampa de partida.\nCálculo (EOL): varredura de 30% a 100% (5 s por patamar), gravando a maior velocidade estável sem desacoplar o peixinho.' },
+    { match: 'Degrau Rampa PWM Misturador', tip: 'Tempo de permanência em cada degrau de 10% na partida do misturador até a velocidade máxima.\nCálculo (EOL): testa degraus decrescentes (1000 → 700 → 500 → 350 → 200 ms; fallback 1500/2000 ms) e grava o menor degrau estável.' }
   ];
 
-  // Tooltip customizado flutuante com atraso de 3 segundos
+  // Tooltip customizado flutuante (APENAS por clique — sem disparo por tempo de mouse):
+  // - Abre imediatamente ao clicar no texto/linha do item
+  // - NUNCA fecha enquanto o mouse estiver parado (ignora auto-scroll de logs, cliques sintéticos de <label> e micro-tremores)
+  // - Só fecha ao mover o mouse de verdade (>= 4 px) para fora da linha, clicar novamente/fora/em controle, rolar a página principal, pressionar Esc ou sair da aba
   let tooltipEl = null;
-  let tooltipTimer = null;
   let tooltipTargetRow = null;
-  let tooltipLastX = 0;
-  let tooltipLastY = 0;
+  let tooltipVisible = false;
+  let tooltipAnchorX = 0;
+  let tooltipAnchorY = 0;
+  let tooltipLastClickOpenAt = 0;
+  let tooltipLastClickRow = null;
+  let lastWindowScrollX = window.scrollX || 0;
+  let lastWindowScrollY = window.scrollY || 0;
+  const TOOLTIP_MOVE_TOLERANCE_PX = 4;
 
   function ensureTooltipEl() {
     if (tooltipEl && document.body && document.body.contains(tooltipEl)) return tooltipEl;
@@ -339,28 +370,25 @@
     tooltipEl.className = 'bchope-tooltip';
     tooltipEl.style.setProperty('position', 'fixed', 'important');
     tooltipEl.style.setProperty('z-index', '2147483647', 'important');
-    tooltipEl.style.setProperty('max-width', '340px', 'important');
-    tooltipEl.style.setProperty('padding', '8px 11px', 'important');
+    tooltipEl.style.setProperty('max-width', '420px', 'important');
+    tooltipEl.style.setProperty('padding', '9px 12px', 'important');
     tooltipEl.style.setProperty('border-radius', '6px', 'important');
-    tooltipEl.style.setProperty('background', 'rgba(20, 24, 30, 0.96)', 'important');
+    tooltipEl.style.setProperty('background', 'rgba(20, 24, 30, 0.97)', 'important');
     tooltipEl.style.setProperty('color', '#f1f5f9', 'important');
-    tooltipEl.style.setProperty('border', '1px solid rgba(255, 255, 255, 0.18)', 'important');
-    tooltipEl.style.setProperty('box-shadow', '0 6px 20px rgba(0, 0, 0, 0.45)', 'important');
+    tooltipEl.style.setProperty('border', '1px solid rgba(255, 255, 255, 0.2)', 'important');
+    tooltipEl.style.setProperty('box-shadow', '0 6px 22px rgba(0, 0, 0, 0.5)', 'important');
     tooltipEl.style.setProperty('font-size', '12.5px', 'important');
-    tooltipEl.style.setProperty('line-height', '1.38', 'important');
+    tooltipEl.style.setProperty('line-height', '1.42', 'important');
     tooltipEl.style.setProperty('pointer-events', 'none', 'important');
     tooltipEl.style.setProperty('display', 'none', 'important');
-    tooltipEl.style.setProperty('white-space', 'normal', 'important');
+    tooltipEl.style.setProperty('white-space', 'pre-line', 'important');
     document.body.appendChild(tooltipEl);
     return tooltipEl;
   }
 
   function hideTooltip() {
-    if (tooltipTimer) {
-      clearTimeout(tooltipTimer);
-      tooltipTimer = null;
-    }
     tooltipTargetRow = null;
+    tooltipVisible = false;
     if (tooltipEl) {
       tooltipEl.style.setProperty('display', 'none', 'important');
     }
@@ -380,15 +408,38 @@
     tooltipEl.style.setProperty('top', `${Math.round(top)}px`, 'important');
   }
 
+  function showTooltipNow(row, x, y) {
+    if (!row || !row._bchopeTipText) return;
+    const el = ensureTooltipEl();
+    if (!el) return;
+    tooltipTargetRow = row;
+    tooltipVisible = true;
+    tooltipAnchorX = x;
+    tooltipAnchorY = y;
+    tooltipLastClickOpenAt = Date.now();
+    tooltipLastClickRow = row;
+    lastWindowScrollX = window.scrollX || 0;
+    lastWindowScrollY = window.scrollY || 0;
+    el.textContent = row._bchopeTipText;
+    el.style.setProperty('display', 'block', 'important');
+    positionTooltip(x, y);
+  }
+
   function resolveTooltipForRow(row, txt, rawText) {
     if (row.dataset.bchopeEolUltima === '1' || rawText.includes('Última Calibração [EOL]')) {
       return 'Data e hora da última calibração de fábrica (EOL) concluída em modo bypass.';
     }
     if (row.dataset.bchopeEolFonte === '1' || rawText.includes('Fonte Externa [EOL]')) {
-      return 'Define a fonte de água usada na calibração EOL em bypass (OFF = Balde, calibra Zn Bomba e expulsão do balde; ON = Torneira).';
+      return 'Define a fonte de água usada na calibração EOL em bypass (OFF = Balde, calibra Zn Bomba e expulsão do balde; ON = Torneira, calibra Zn Torneira).';
     }
-    if (row.dataset.bchopeEolInf1 === '1' || rawText.includes('Informar: sem fluxo de descarte [EOL]')) {
-      return 'Teste obrigatório no modo Balde (bypass): durante a purga pneumática, clique no botão quando parar de sair água no ralo.';
+    if (txt.startsWith('Configuração:') && txt.includes('By-Pass')) {
+      return 'Montagem obrigatória da bancada EOL: conecte a mangueira em by-pass direto, sem serpentina acoplada.';
+    }
+    if (txt.startsWith('Configuração:') && txt.includes('Com Serpentina')) {
+      return 'Montagem obrigatória da Calibração: mantenha a serpentina da chopeira conectada à máquina.';
+    }
+    if (txt === 'Informar') {
+      return 'Eventos assistidos obrigatórios durante a EOL: confirme cada etapa clicando no aviso em destaque na barra Status.';
     }
     if (row.dataset.bchopeEolAutoCal === '1' || rawText.includes('Auto-Calibrar [EOL]')) {
       return 'Inicia a calibração completa de fábrica (EOL) em modo bypass para todos os parâmetros da Camada 2 (com tempo estimado ao lado).';
@@ -423,51 +474,124 @@
     row._bchopeTipText = tipText;
   }
 
-  // Delegação global via composedPath() — funciona em qualquer nível de Shadow DOM do ESPHome v3
-  document.addEventListener('pointermove', (e) => {
-    tooltipLastX = e.clientX;
-    tooltipLastY = e.clientY;
+  function findTooltipRowFromEvent(e) {
     const path = (typeof e.composedPath === 'function') ? e.composedPath() : [];
-    let foundRow = null;
     for (const node of path) {
       if (node && node.nodeType === 1 && node._bchopeTipText) {
-        foundRow = node;
-        break;
+        return node;
       }
     }
+    for (const node of path) {
+      if (node && node.nodeType === 1 && (node.tagName === 'TR' || (node.classList && node.classList.contains('entity-row')))) {
+        if (node.classList.contains('bchope-dev-bar') || (node.closest && node.closest('.bchope-dev-bar'))) return null;
+        const txt = cleanText(node);
+        if (ALL_GROUPS.includes(txt)) return null;
+        const tip = resolveTooltipForRow(node, txt, node.textContent || '');
+        if (tip) {
+          node._bchopeTipText = tip;
+          return node;
+        }
+        return null;
+      }
+    }
+    return null;
+  }
 
-    if (!foundRow) {
-      if (tooltipTargetRow) hideTooltip();
+  function isInteractiveEventTarget(e) {
+    const path = (typeof e.composedPath === 'function') ? e.composedPath() : [];
+    for (const node of path) {
+      if (!node || node.nodeType !== 1) continue;
+      const tag = (node.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'button' || tag === 'select' || tag === 'textarea' || tag === 'a') return true;
+      const role = node.getAttribute && node.getAttribute('role');
+      if (role === 'button' || role === 'switch') return true;
+      if (node.classList && (
+        node.classList.contains('bchope-cal-chk') ||
+        node.classList.contains('bchope-calibravel-word') ||
+        node.classList.contains('bchope-restart-link') ||
+        node.classList.contains('bchope-cancel-link') ||
+        node.classList.contains('bchope-dev-tab') ||
+        node.classList.contains('bchope-dev-bar')
+      )) return true;
+      if (node.dataset && node.dataset.bchopeGroupBound) return true;
+    }
+    return false;
+  }
+
+  function hasMouseReallyMovedFrom(x, y, refX, refY) {
+    return (Math.abs(x - refX) >= TOOLTIP_MOVE_TOLERANCE_PX) || (Math.abs(y - refY) >= TOOLTIP_MOVE_TOLERANCE_PX);
+  }
+
+  // Sem disparo por hover! Só fecha um tip já aberto se o mouse realmente se mover para fora da linha dele.
+  function handlePointerMoveForTooltip(e) {
+    if (!tooltipVisible || !tooltipTargetRow) return;
+    if (!hasMouseReallyMovedFrom(e.clientX, e.clientY, tooltipAnchorX, tooltipAnchorY)) return;
+    const foundRow = findTooltipRowFromEvent(e);
+    if (foundRow !== tooltipTargetRow) {
+      hideTooltip();
+    }
+  }
+
+  document.addEventListener('pointermove', handlePointerMoveForTooltip, true);
+  document.addEventListener('mousemove', handlePointerMoveForTooltip, true);
+
+  // Disparo exclusivo da dica por clique no texto/linha do item
+  document.addEventListener('click', (e) => {
+    const clickRow = findTooltipRowFromEvent(e);
+    const elapsedSinceOpen = Date.now() - tooltipLastClickOpenAt;
+    const justOpenedThisRow = elapsedSinceOpen < 350 && clickRow && clickRow === tooltipLastClickRow;
+
+    if (isInteractiveEventTarget(e)) {
+      if (justOpenedThisRow) return;
+      hideTooltip();
       return;
     }
 
-    if (foundRow === tooltipTargetRow) {
-      if (tooltipEl && tooltipEl.style.display === 'block') {
-        positionTooltip(tooltipLastX, tooltipLastY);
-      }
+    if (!clickRow) {
+      hideTooltip();
       return;
     }
 
-    hideTooltip();
-    tooltipTargetRow = foundRow;
-    tooltipTimer = setTimeout(() => {
-      if (tooltipTargetRow !== foundRow || !foundRow._bchopeTipText) return;
-      const el = ensureTooltipEl();
-      if (!el) return;
-      el.textContent = foundRow._bchopeTipText;
-      el.style.setProperty('display', 'block', 'important');
-      positionTooltip(tooltipLastX, tooltipLastY);
-    }, TOOLTIP_DELAY_MS);
+    // Se já está aberto nesta mesma linha (clique subsequente intencional), fecha; caso contrário, abre
+    if (tooltipVisible && tooltipTargetRow === clickRow && elapsedSinceOpen >= 350) {
+      hideTooltip();
+      return;
+    }
+
+    showTooltipNow(clickRow, e.clientX, e.clientY);
   }, true);
 
-  document.addEventListener('pointerdown', hideTooltip, true);
-  window.addEventListener('scroll', hideTooltip, true);
-  window.addEventListener('blur', hideTooltip);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') hideTooltip();
+  }, true);
 
-  // Estado inicial: 3. Manutenção só aparece se secrets.yaml -> modo: "teste" (case-insensitive)
+  // Escuta APENAS rolagem real da janela principal (ignora auto-scroll dos logs do ESPHome)
+  window.addEventListener('scroll', () => {
+    const sx = window.scrollX || 0;
+    const sy = window.scrollY || 0;
+    if (Math.abs(sx - lastWindowScrollX) >= 2 || Math.abs(sy - lastWindowScrollY) >= 2) {
+      lastWindowScrollX = sx;
+      lastWindowScrollY = sy;
+      hideTooltip();
+    }
+  }, false);
+
+  window.addEventListener('blur', hideTooltip);
+  window.addEventListener('focus', () => {
+    applyAll();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      hideTooltip();
+    } else {
+      applyAll();
+    }
+  });
+
+  // Estado inicial: no acesso local tudo liberado; no acesso remoto, modo="teste" mostra todas as abas (somente leitura) e outros modos mostram apenas "Calibração" (somente leitura)
   let isTestMode = false;
   let devExpanded = false;
-  let devActiveTab = 'Fábrica | EOL';
+  let devActiveTab = isRemoteAccess ? 'Calibração' : 'Firmeware';
 
   // Última largura válida medida de um corpo de grupo visível (usada quando um grupo está retraído)
   let lastKnownBodyMetrics = null;
@@ -825,7 +949,7 @@
     row.style.setProperty('align-items', 'center', 'important');
 
     row.querySelectorAll('td, th, div, span, label, input, button').forEach(el => {
-      if (el.classList && (el.classList.contains('bchope-cal-date') || el.classList.contains('bchope-caret') || el.classList.contains('bchope-calibravel-tag') || el.classList.contains('bchope-calibravel-word') || el.classList.contains('bchope-informar-u') || el.classList.contains('bchope-restart-link') || el.classList.contains('bchope-cancel-link') || el.classList.contains('bchope-op-timer'))) return;
+      if (el.classList && (el.classList.contains('bchope-cal-date') || el.classList.contains('bchope-caret') || el.classList.contains('bchope-calibravel-tag') || el.classList.contains('bchope-calibravel-word') || el.classList.contains('bchope-informar-u') || el.classList.contains('bchope-restart-link') || el.classList.contains('bchope-cancel-link') || el.classList.contains('bchope-op-timer') || el.classList.contains('bchope-eol-cfg-hi'))) return;
       compactInnerControl(el);
     });
     // Também compacta custom elements filhos que possuam shadowRoot (ex: esp-switch, esp-number, esp-button)
@@ -1030,7 +1154,7 @@
           e.stopPropagation();
           if (label === 'Dev') {
             devExpanded = !devExpanded;
-          } else {
+          } else if (isTabVisible(label)) {
             devActiveTab = label;
             devExpanded = true;
           }
@@ -1040,6 +1164,8 @@
         container.appendChild(btn);
       });
 
+      parent.insertBefore(bar, firstDevInfo.header);
+    } else if (bar.parentElement !== parent || !(bar.compareDocumentPosition(firstDevInfo.header) & Node.DOCUMENT_POSITION_FOLLOWING)) {
       parent.insertBefore(bar, firstDevInfo.header);
     }
 
@@ -1059,13 +1185,12 @@
       syncTableHeaderRow(bar);
     }
 
-    // Exibe a barra "3. Manutenção" somente quando modo == "teste"
-    if (!isTestMode) {
-      bar.style.setProperty('display', 'none', 'important');
-      return;
-    } else {
-      bar.style.removeProperty('display');
+    // Garante aba ativa válida dentro das abas permitidas no modo/acesso atual
+    const visibleTabs = getVisibleDevTabs();
+    if (!visibleTabs.includes(devActiveTab)) {
+      devActiveTab = visibleTabs[0] || 'Calibração';
     }
+    bar.style.removeProperty('display');
 
     // Alinha exatamente o início do texto "3. Manutenção" com a coordenada X dos títulos dos demais grupos
     let computedPadLeft = '8px';
@@ -1106,6 +1231,11 @@
         btn.style.setProperty('font-weight', '400', 'important');
         btn.style.setProperty('box-shadow', 'none', 'important');
       } else {
+        if (!visibleTabs.includes(tab)) {
+          btn.style.setProperty('display', 'none', 'important');
+          return;
+        }
+        btn.style.setProperty('display', 'inline-flex', 'important');
         btn.textContent = tab;
         btn.style.setProperty('margin', '0', 'important');
         btn.style.setProperty('padding', '4px 12px', 'important');
@@ -1161,14 +1291,23 @@
       const isCycleRow = CYCLE_NAMES.some(k => txt === k || txt.startsWith(k + ' ('));
       const isReset = rawText.includes('↳ Restaurar (');
       const isTempo = !isCycleRow && txt.startsWith('Tempo Previsto ');
-      const isStatusSub = rawText.includes('↳ ') && !isReset && !isTempo;
+      const EOL_INFO_SUBS = ['↳ sem fluxo de descarte', '↳ válvula parou', '↳ misturador desacoplou'];
+      const isEolInfoSub = EOL_INFO_SUBS.some(k => rawText.includes(k));
+      const isEolConfigRow = txt.startsWith('Configuração:') && txt.includes('By-Pass');
+      const isCalConfigRow = txt.startsWith('Configuração:') && txt.includes('Com Serpentina');
+      const isConfigInfoRow = isEolConfigRow || isCalConfigRow;
+      const isEolInfoHeader = (txt === 'Informar');
+      const isStatusSub = rawText.includes('↳ ') && !isReset && !isTempo && !isEolInfoSub;
       const isAutoCalCmd = txt.startsWith('Auto-Calibrar');
       const prevRowTxt = row.previousElementSibling ? cleanText(row.previousElementSibling) : '';
-      const isAfterUltimaCal = prevRowTxt.startsWith('Última Calibração');
+      const isAfterConfigInfo = prevRowTxt.startsWith('Configuração:') && (prevRowTxt.includes('By-Pass') || prevRowTxt.includes('Com Serpentina'));
+      const isAfterUltimaCal = !isConfigInfoRow && prevRowTxt.startsWith('Última Calibração');
+      const isFwReadonlyStart = txt.startsWith('Volume Trecho Torneira');
 
       // Aplica a mesma altura uniforme dos grupos 1 e 2 em todos os grupos,
-      // com separação visual idêntica abaixo de "Última Calibração" e acima de "Auto-Calibrar"
-      if (isAutoCalCmd || isAfterUltimaCal) {
+      // com separação visual idêntica abaixo de "Configuração:" (EOL e Calibração),
+      // acima de "Auto-Calibrar" e entre físicas editáveis e teóricas informativas em Firmeware
+      if (isAutoCalCmd || isAfterUltimaCal || isAfterConfigInfo || isFwReadonlyStart) {
         applyUniformRowHeight(row, 8);
         row.style.setProperty('margin-top', '10px', 'important');
         row.style.setProperty('border-top', '1px solid rgba(255,255,255,0.12)', 'important');
@@ -1219,13 +1358,89 @@
         });
       }
 
-      if (isReset) {
-        // Remove visualmente qualquer "*" residual no rótulo "↳ Restaurar (...)"
+      if (isConfigInfoRow || isEolInfoHeader) {
+        // Linhas informativas puras das abas EOL e Calibração (sem botão e sem coluna de estado à direita)
+        const cells = Array.from(row.children);
+        cells.forEach((cell, idx) => {
+          const cText = (cell.textContent || '').trim();
+          if (idx === cells.length - 1 && cells.length >= 2 && (cText === '' || cText === 'unknown' || cText === '—')) {
+            cell.style.setProperty('display', 'none', 'important');
+          } else if (cText.length > 0) {
+            cell.style.setProperty('overflow', 'visible', 'important');
+            cell.style.setProperty('text-overflow', 'clip', 'important');
+            cell.style.setProperty('max-width', 'none', 'important');
+            cell.style.setProperty('white-space', 'pre', 'important');
+            if (isConfigInfoRow) {
+              const highlightText = isEolConfigRow ? 'Sem Serpentina ( By-Pass )' : 'Com Serpentina';
+              let hiSpan = cell.querySelector('.bchope-eol-cfg-hi');
+              if (!hiSpan) {
+                const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+                let tn;
+                while ((tn = walker.nextNode())) {
+                  if (tn.nodeValue && tn.nodeValue.includes('Configuração:') && (tn.nodeValue.includes('By-Pass') || tn.nodeValue.includes('Com Serpentina'))) {
+                    const frag = document.createDocumentFragment();
+                    frag.appendChild(document.createTextNode('Configuração:  '));
+                    hiSpan = document.createElement('span');
+                    hiSpan.className = 'bchope-eol-cfg-hi';
+                    hiSpan.textContent = highlightText;
+                    hiSpan.style.setProperty('color', COLOR_CAL_AUTO, 'important');
+                    hiSpan.style.setProperty('font-weight', '500', 'important');
+                    frag.appendChild(hiSpan);
+                    tn.parentNode.replaceChild(frag, tn);
+                    break;
+                  }
+                }
+              } else {
+                if (hiSpan.textContent !== highlightText) hiSpan.textContent = highlightText;
+                hiSpan.style.setProperty('color', COLOR_CAL_AUTO, 'important');
+                hiSpan.style.setProperty('font-weight', '500', 'important');
+              }
+            }
+          }
+        });
+      }
+
+      if (isEolInfoSub) {
+        // Mesmo formato e indentação (88px + "↳") dos subitens dos grupos de parâmetros (grupos 6..10), puramente informativo
+        row.style.setProperty('display', 'flex', 'important');
+        row.style.setProperty('justify-content', 'flex-start', 'important');
+        row.style.setProperty('align-items', 'center', 'important');
+        row.style.setProperty('padding-left', '88px', 'important');
+        row.style.setProperty('gap', '0', 'important');
+        row.style.setProperty('cursor', 'default', 'important');
+
+        const cells = Array.from(row.children);
+        cells.forEach(cell => {
+          const cText = (cell.textContent || '').trim();
+          if (cText.includes('↳')) {
+            cell.style.setProperty('display', 'inline-flex', 'important');
+            cell.style.setProperty('align-items', 'center', 'important');
+            cell.style.setProperty('flex', '0 0 auto', 'important');
+            cell.style.setProperty('width', 'auto', 'important');
+            cell.style.setProperty('min-width', '0', 'important');
+            cell.style.setProperty('max-width', 'none', 'important');
+            cell.style.setProperty('overflow', 'visible', 'important');
+            cell.style.setProperty('text-overflow', 'clip', 'important');
+            cell.style.setProperty('text-align', 'left', 'important');
+            cell.style.setProperty('white-space', 'nowrap', 'important');
+            cell.style.setProperty('margin-left', '0', 'important');
+            cell.style.setProperty('padding-left', '0', 'important');
+            cell.style.setProperty('cursor', 'default', 'important');
+          } else {
+            cell.style.setProperty('display', 'none', 'important');
+          }
+        });
+      } else if (isReset) {
+        // Remove visualmente a tag única "[R01]".."[R53]" e qualquer "*" residual no rótulo "↳ Restaurar (...)"
         const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
         let tn;
         while ((tn = walker.nextNode())) {
-          if (tn.nodeValue && /\*+/.test(tn.nodeValue)) {
-            tn.nodeValue = tn.nodeValue.replace(/\s*\*+\s*/g, ' ').replace(/\s+\)$/, ' )');
+          if (tn.nodeValue && (/\[R\d+\]/.test(tn.nodeValue) || /\*+/.test(tn.nodeValue))) {
+            tn.nodeValue = tn.nodeValue
+              .replace(/\s*\[R\d+\]\s*/g, '')
+              .replace(/\s*\*+\s*/g, ' ')
+              .replace(/\s+\)$/, ' )')
+              .replace(/\s+$/, '');
           }
         }
         row.style.setProperty('display', 'flex', 'important');
@@ -1386,24 +1601,33 @@
             cell.style.setProperty('overflow', 'visible', 'important');
             const calDef = CAL_TO_PARAM_TARGET.find(d => rawText.includes(d.calKey));
             if (calDef && (cell.textContent || '').includes('↳')) {
+              const canNav = !calDef.tab || isTabVisible(calDef.tab);
+              cell._bchopeCanNav = canNav;
               cell.dataset.bchopeGroupBound = 'cal-to-param';
-              cell.style.setProperty('cursor', 'pointer', 'important');
+              cell.style.setProperty('cursor', canNav ? 'pointer' : 'default', 'important');
               cell.style.setProperty('user-select', 'none', 'important');
-              if (!cell.dataset.bchopeCalNavBound) {
-                cell.dataset.bchopeCalNavBound = '1';
+              if (canNav) {
                 cell.setAttribute('role', 'button');
                 cell.setAttribute('tabindex', '0');
+              } else {
+                cell.removeAttribute('role');
+                cell.removeAttribute('tabindex');
+                cell.style.removeProperty('text-decoration');
+              }
+              if (!cell.dataset.bchopeCalNavBound) {
+                cell.dataset.bchopeCalNavBound = '1';
                 const go = (e) => {
+                  if (!cell._bchopeCanNav) return;
                   e.preventDefault();
                   e.stopPropagation();
                   navigateToParamItem(calDef);
                 };
                 cell.addEventListener('click', go);
                 cell.addEventListener('keydown', (e) => {
-                  if (e.key === 'Enter' || e.key === ' ') go(e);
+                  if (cell._bchopeCanNav && (e.key === 'Enter' || e.key === ' ')) go(e);
                 });
                 cell.addEventListener('mouseenter', () => {
-                  cell.style.setProperty('text-decoration', 'underline', 'important');
+                  if (cell._bchopeCanNav) cell.style.setProperty('text-decoration', 'underline', 'important');
                 });
                 cell.addEventListener('mouseleave', () => {
                   cell.style.removeProperty('text-decoration');
@@ -1456,19 +1680,19 @@
             wordSpan.style.setProperty('color', wordColor, 'important');
             wordSpan.style.setProperty('user-select', 'none', 'important');
             wordSpan.addEventListener('mouseenter', () => {
-              if (isTestMode) wordSpan.style.setProperty('text-decoration', 'underline', 'important');
+              if (wordSpan._bchopeCanNav) wordSpan.style.setProperty('text-decoration', 'underline', 'important');
             });
             wordSpan.addEventListener('mouseleave', () => {
               wordSpan.style.removeProperty('text-decoration');
             });
             wordSpan.addEventListener('click', (e) => {
-              if (!isTestMode) return;
+              if (!wordSpan._bchopeCanNav) return;
               e.preventDefault();
               e.stopPropagation();
               navigateToCalibrationItem(matchedParamName);
             });
             wordSpan.addEventListener('keydown', (e) => {
-              if (isTestMode && (e.key === 'Enter' || e.key === ' ')) {
+              if (wordSpan._bchopeCanNav && (e.key === 'Enter' || e.key === ' ')) {
                 e.preventDefault();
                 e.stopPropagation();
                 navigateToCalibrationItem(matchedParamName);
@@ -1488,10 +1712,13 @@
           }
           const wordSpanNow = tagSpan.querySelector('.bchope-calibravel-word');
           if (wordSpanNow) {
+            const targetDef = PARAM_TO_CAL_TARGET[matchedParamName];
+            const canNav = !!(targetDef && isTabVisible(targetDef.tab));
+            wordSpanNow._bchopeCanNav = canNav;
             wordSpanNow.style.setProperty('color', wordColor, 'important');
-            wordSpanNow.style.setProperty('cursor', isTestMode ? 'pointer' : 'default', 'important');
-            wordSpanNow.style.setProperty('pointer-events', isTestMode ? 'auto' : 'none', 'important');
-            if (isTestMode) {
+            wordSpanNow.style.setProperty('cursor', canNav ? 'pointer' : 'default', 'important');
+            wordSpanNow.style.setProperty('pointer-events', canNav ? 'auto' : 'none', 'important');
+            if (canNav) {
               wordSpanNow.setAttribute('role', 'button');
               wordSpanNow.setAttribute('tabindex', '0');
             } else {
@@ -1762,63 +1989,6 @@
     }
   }
 
-  function setupEolInterventionRow(row, labelText, hasDependentActive, isRunning, isWaitingThis, accentColor) {
-    if (!row) return;
-    let targetParent = null;
-    const existingU = row.querySelector('.bchope-informar-u');
-    if (existingU) {
-      targetParent = existingU.parentElement;
-    } else {
-      const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
-      let tn;
-      let anchorTextNode = null;
-      while ((tn = walker.nextNode())) {
-        if (tn.nodeValue && tn.nodeValue.includes(labelText)) {
-          anchorTextNode = tn;
-          targetParent = tn.parentElement;
-          break;
-        }
-      }
-      if (anchorTextNode && anchorTextNode.parentNode) {
-        const val = anchorTextNode.nodeValue;
-        const pos = val.indexOf('Informar');
-        if (pos !== -1) {
-          const before = val.slice(0, pos);
-          const after = val.slice(pos + 'Informar'.length);
-          const frag = document.createDocumentFragment();
-          if (before) frag.appendChild(document.createTextNode(before));
-          const uSpan = document.createElement('span');
-          uSpan.className = 'bchope-informar-u';
-          uSpan.textContent = 'Informar';
-          uSpan.style.setProperty('text-decoration', 'underline', 'important');
-          uSpan.style.setProperty('text-underline-offset', '2px', 'important');
-          frag.appendChild(uSpan);
-          if (after) frag.appendChild(document.createTextNode(after));
-          anchorTextNode.parentNode.replaceChild(frag, anchorTextNode);
-        }
-      }
-    }
-
-    // Sem checkbox: todos os testes assistidos são obrigatórios na aba Fábrica | EOL
-    const toggleEnabled = !isRemoteAccess && isRunning && hasDependentActive && isWaitingThis;
-    const cells = Array.from(row.children);
-    const toggleCell = cells.length > 1 ? cells[cells.length - 1] : null;
-    if (toggleCell) {
-      setElementInteractiveState(toggleCell, toggleEnabled);
-    }
-
-    const labelCell = targetParent ? (targetParent.closest('td, div') || targetParent) : cells[0];
-    if (labelCell && labelCell !== toggleCell) {
-      if (!hasDependentActive) {
-        labelCell.style.setProperty('opacity', '0.5', 'important');
-        labelCell.style.removeProperty('color');
-      } else {
-        labelCell.style.setProperty('opacity', '1', 'important');
-        labelCell.style.setProperty('color', accentColor, 'important');
-      }
-    }
-  }
-
   function applyCalibrationUIInRoot(root) {
     if (!root) return;
     const rows = Array.from(root.querySelectorAll('tr, .entity-row'));
@@ -1830,14 +2000,13 @@
     let eolAutoCalRow = null;
     let calAutoCalRow = null;
     let eolFonteRow = null;
-    let eolInfSemFluxoRow = null;
-    let eolInfValvRow = null;
-    let eolInfMistRow = null;
+    let eolInfo1Row = null;
+    let eolInfo2Row = null;
+    let eolInfo3Row = null;
     let calInfSemFluxoRow = null;
     let chkSemFluxoRow = null;
     let calStatusRow = null;
     let calFonteRow = null;
-    let calSerpRow = null;
 
     rows.forEach(row => {
       const raw = (row.textContent || '').replace(/\s+/g, ' ').trim();
@@ -1870,6 +2039,15 @@
       } else if (raw.startsWith('Cal Cancelar Etapa')) {
         window._bchopeCancelStepBtnRow = row;
         row.style.setProperty('display', 'none', 'important');
+      } else if (raw.startsWith('EOL Ack Sem Fluxo')) {
+        window._bchopeEolAck1Row = row;
+        row.style.setProperty('display', 'none', 'important');
+      } else if (raw.startsWith('EOL Ack Valvula')) {
+        window._bchopeEolAck2Row = row;
+        row.style.setProperty('display', 'none', 'important');
+      } else if (raw.startsWith('EOL Ack Misturador')) {
+        window._bchopeEolAck3Row = row;
+        row.style.setProperty('display', 'none', 'important');
       } else if (raw.startsWith('EOL Tempo Estimado')) {
         const m = raw.match(/\([^)]+\)/);
         if (m) eolEstText = m[0];
@@ -1885,38 +2063,31 @@
         row.dataset.bchopeEolFonte = '1';
         eolFonteRow = row;
         stripTagFromRowText(row, '[EOL]');
-      } else if (raw.includes('Informar: sem fluxo de descarte [EOL]') || row.dataset.bchopeEolInf1 === '1') {
-        row.dataset.bchopeEolInf1 = '1';
-        eolInfSemFluxoRow = row;
-        window._bchopeEolInf1Row = row;
-        stripTagFromRowText(row, '[EOL]');
       } else if (raw.startsWith('Auto-Calibrar [EOL]') || row.dataset.bchopeEolAutoCal === '1') {
         row.dataset.bchopeEolAutoCal = '1';
         eolAutoCalRow = row;
         stripTagFromRowText(row, '[EOL]');
       } else if (raw.startsWith('Auto-Calibrar')) {
         calAutoCalRow = row;
+      } else if (raw.includes('↳ sem fluxo de descarte')) {
+        eolInfo1Row = row;
+      } else if (raw.includes('↳ válvula parou')) {
+        eolInfo2Row = row;
+      } else if (raw.includes('↳ misturador desacoplou')) {
+        eolInfo3Row = row;
       } else if (raw.includes('Informar: sem fluxo de descarte')) {
         calInfSemFluxoRow = row;
         window._bchopeCalInf1Row = row;
-      } else if (raw.includes('Informar: válvula parou')) {
-        eolInfValvRow = row;
-        window._bchopeEolInf2Row = row;
-      } else if (raw.includes('Informar: misturador desacoplou')) {
-        eolInfMistRow = row;
-        window._bchopeEolInf3Row = row;
       } else if (raw.startsWith('Status') && !raw.startsWith('Status &')) {
         calStatusRow = row;
       } else if (raw.startsWith('Fonte Externa [Cal]') || row.dataset.bchopeCalFonte === '1') {
         row.dataset.bchopeCalFonte = '1';
         calFonteRow = row;
         stripTagFromRowText(row, '[Cal]');
-      } else if (raw.startsWith('Serpentina Acoplada')) {
-        calSerpRow = row;
       }
     });
 
-    // Exibe o tempo estimado ao lado de "Auto-Calibrar" em ambas as abas (Fábrica | EOL e Calibração)
+    // Exibe o tempo estimado ao lado de "Auto-Calibrar" em ambas as abas (EOL e Calibração)
     attachEstBadgeToRow(eolAutoCalRow, eolEstText);
     attachEstBadgeToRow(calAutoCalRow, calEstText);
 
@@ -1927,24 +2098,27 @@
     const COLOR_CANCELLED = '#ef9a9a'; // Vermelho claro (cancelado / timeout)
     const COLOR_IGNORED = '#647d96';   // Azul suave (ignorado)
 
-    // 1A. Aba Fábrica | EOL: 3 intervenções obrigatórias (sem checkbox)
-    setupEolInterventionRow(
-      eolInfSemFluxoRow, 'Informar: sem fluxo de descarte',
-      !calFlags.eolTorneira, calFlags.eolRunning, calFlags.waitType === 1, COLOR_CHK1
-    );
-    setupEolInterventionRow(
-      eolInfValvRow, 'Informar: válvula parou',
-      true, calFlags.eolRunning, calFlags.waitType === 2, COLOR_CHK2
-    );
-    setupEolInterventionRow(
-      eolInfMistRow, 'Informar: misturador desacoplou',
-      true, calFlags.eolRunning, calFlags.waitType === 3, COLOR_CHK3
-    );
+    // 1A. Aba EOL: legenda visual puramente informativa (sem botões/interação) alinhada às cores dos parâmetros
+    const paintEolInfoRow = (row, active, color) => {
+      if (!row) return;
+      if (!active) {
+        row.style.setProperty('opacity', '0.5', 'important');
+        row.style.removeProperty('color');
+        row.querySelectorAll('*').forEach(ch => ch.style.removeProperty('color'));
+      } else {
+        row.style.setProperty('opacity', '1', 'important');
+        row.style.setProperty('color', color, 'important');
+        row.querySelectorAll('*').forEach(ch => ch.style.setProperty('color', color, 'important'));
+      }
+    };
+    paintEolInfoRow(eolInfo1Row, !calFlags.eolTorneira, COLOR_CHK1);
+    paintEolInfoRow(eolInfo2Row, true, COLOR_CHK2);
+    paintEolInfoRow(eolInfo3Row, true, COLOR_CHK3);
 
-    // 1B. Aba Calibração (Camada 3): 1 intervenção opcional com checkbox (somente se Serpentina ON)
+    // 1B. Aba Calibração (Camada 3 — Com Serpentina): 1 intervenção opcional com checkbox
     setupAssistedInterventionRow(
       calInfSemFluxoRow, chkSemFluxoRow, 'Informar: sem fluxo de descarte',
-      calFlags.i1, calFlags.serpentina, calFlags.calRunning, calFlags.waitType === 1, COLOR_CHK1
+      calFlags.i1, true, calFlags.calRunning, calFlags.waitType === 1, COLOR_CHK1
     );
 
     // 2. Destaque visual, texto clicável e links ( Reiniciar ) / ( Cancelar ) no item "Status"
@@ -1970,14 +2144,14 @@
           const wt = window._bchopeCurWaitType || 0;
           const isEol = !!window._bchopeIsEolRunning;
           if (wt === 1) {
-            const targetRow = isEol ? window._bchopeEolInf1Row : window._bchopeCalInf1Row;
+            const targetRow = isEol ? window._bchopeEolAck1Row : window._bchopeCalInf1Row;
             if (targetRow) { e.preventDefault(); e.stopPropagation(); clickNativeSwitchInRow(targetRow); }
-          } else if (wt === 2 && window._bchopeEolInf2Row) {
+          } else if (wt === 2 && window._bchopeEolAck2Row) {
             e.preventDefault(); e.stopPropagation();
-            clickNativeSwitchInRow(window._bchopeEolInf2Row);
-          } else if (wt === 3 && window._bchopeEolInf3Row) {
+            clickNativeSwitchInRow(window._bchopeEolAck2Row);
+          } else if (wt === 3 && window._bchopeEolAck3Row) {
             e.preventDefault(); e.stopPropagation();
-            clickNativeSwitchInRow(window._bchopeEolInf3Row);
+            clickNativeSwitchInRow(window._bchopeEolAck3Row);
           } else if (wt === 4 && window._bchopeContinueBtnRow) {
             e.preventDefault(); e.stopPropagation();
             clickNativeSwitchInRow(window._bchopeContinueBtnRow);
@@ -2074,13 +2248,10 @@
     if (calFonteRow) {
       setControlInteractiveState(calFonteRow, !calFlags.calRunning);
     }
-    if (calSerpRow) {
-      setControlInteractiveState(calSerpRow, !calFlags.calRunning);
-    }
 
-    // 4. Coloração dos 22 parâmetros (13 em Fábrica | EOL + 9 em Calibração)
+    // 4. Coloração dos 22 parâmetros (13 em EOL + 9 em Calibração)
     const PARAM_DEFS = [
-      // --- Fábrica | EOL (Camada 2 — Bypass) ---
+      // --- EOL (Camada 2 — Bypass) ---
       { key: 'Tempo Válvula Bomba  [ TvB ]', idx: 0, ignored: false, assistedColor: COLOR_CHK2 },
       { key: 'Tempo Válvula Retorno  [ TvR ]', idx: 1, ignored: false, assistedColor: COLOR_CHK2 },
       { key: 'Tempo Válvula Torneira  [ TvT ]', idx: 2, ignored: false, assistedColor: COLOR_CHK2 },
@@ -2088,22 +2259,22 @@
       { key: 'Velocidade Máxima PWM Misturador', idx: 4, ignored: false, assistedColor: COLOR_CHK3 },
       { key: 'Degrau Rampa PWM Misturador', idx: 5, ignored: false, assistedColor: COLOR_CHK3 },
       { key: 'Vazão Real sem Serpentina — Bomba  [ Zn ]', idx: 6, ignored: calFlags.eolTorneira, assistedColor: null },
+      { key: 'Vazão Real sem Serpentina — Torneira  [ Zn ]', idx: 7, ignored: !calFlags.eolTorneira, assistedColor: null },
       { key: 'Tempo de Descarga  [ Td ]', idx: 9, ignored: false, assistedColor: null },
       { key: 'Espera Pós-Boia na Descarga', idx: 10, ignored: false, assistedColor: null },
       { key: 'Tempo de Aquecimento  [ t ]', idx: 11, ignored: false, assistedColor: null },
-      { key: 'Eficiência Térmica  [ Et ]', idx: 12, ignored: false, assistedColor: null },
+      { key: 'Taxa de Aquecimento', idx: 12, ignored: false, assistedColor: null },
       { key: 'Histerese Térmica SW', idx: 13, ignored: false, assistedColor: null },
       { key: 'Tempo Extra Expulsão Balde', idx: 18, ignored: calFlags.eolTorneira, assistedColor: !calFlags.eolTorneira ? COLOR_CHK1 : null },
-      // --- Calibração (Camada 3 — Serpentina / Torneira) ---
-      { key: 'Vazão Real sem Serpentina — Torneira  [ Zn ]', idx: 7, ignored: calFlags.serpentina || !calFlags.torneira, assistedColor: null },
-      { key: 'Tempo de Carga — Bomba  [ Tc ]', idx: 8, ignored: !calFlags.serpentina || calFlags.torneira, assistedColor: null },
-      { key: 'Tempo de Carga — Torneira  [ Tc ]', idx: 8, ignored: !calFlags.serpentina || !calFlags.torneira, assistedColor: null },
-      { key: 'Vazão Efetiva na Serpentina — Bomba  [ Ze ]', idx: 14, ignored: !calFlags.serpentina || calFlags.torneira, assistedColor: null },
-      { key: 'Vazão Efetiva na Serpentina — Torneira  [ Ze ]', idx: 14, ignored: !calFlags.serpentina || !calFlags.torneira, assistedColor: null },
-      { key: 'Redução de Vazão por Atrito — Bomba  [ Pa ]', idx: 15, ignored: !calFlags.serpentina || calFlags.torneira, assistedColor: null },
-      { key: 'Redução de Vazão por Atrito — Torneira  [ Pa ]', idx: 15, ignored: !calFlags.serpentina || !calFlags.torneira, assistedColor: null },
-      { key: 'Volume da Serpentina  [ Vs ]', idx: 16, ignored: !calFlags.serpentina || (calFlags.calRunning && !calFlags.i1), assistedColor: (calFlags.serpentina && calFlags.i1) ? COLOR_CHK1 : null },
-      { key: 'Divisor Qa Serpentina Água', idx: 17, ignored: !calFlags.serpentina || (calFlags.calRunning && !calFlags.i1), assistedColor: (calFlags.serpentina && calFlags.i1) ? COLOR_CHK1 : null }
+      // --- Calibração (Camada 3 — Com Serpentina) ---
+      { key: 'Tempo de Carga — Bomba  [ Tc ]', idx: 8, ignored: calFlags.torneira, assistedColor: null },
+      { key: 'Tempo de Carga — Torneira  [ Tc ]', idx: 8, ignored: !calFlags.torneira, assistedColor: null },
+      { key: 'Vazão Efetiva na Serpentina — Bomba  [ Ze ]', idx: 14, ignored: calFlags.torneira, assistedColor: null },
+      { key: 'Vazão Efetiva na Serpentina — Torneira  [ Ze ]', idx: 14, ignored: !calFlags.torneira, assistedColor: null },
+      { key: 'Redução de Vazão por Atrito — Bomba  [ Pa ]', idx: 15, ignored: calFlags.torneira, assistedColor: null },
+      { key: 'Redução de Vazão por Atrito — Torneira  [ Pa ]', idx: 15, ignored: !calFlags.torneira, assistedColor: null },
+      { key: 'Volume da Serpentina  [ Vs ]', idx: 16, ignored: (calFlags.calRunning && !calFlags.i1), assistedColor: calFlags.i1 ? COLOR_CHK1 : null },
+      { key: 'Divisor Qa Serpentina Água', idx: 17, ignored: (calFlags.calRunning && !calFlags.i1), assistedColor: calFlags.i1 ? COLOR_CHK1 : null }
     ];
 
     rows.forEach(row => {
@@ -2179,7 +2350,11 @@
       } else if (DEV_TABS.includes(name)) {
         if (!firstDevInfo) firstDevInfo = info;
         info.header.style.setProperty('display', 'none', 'important');
-        const showThisTab = isTestMode && devExpanded && (devActiveTab === name);
+        const visibleTabs = getVisibleDevTabs();
+        if (!visibleTabs.includes(devActiveTab)) {
+          devActiveTab = visibleTabs[0] || 'Calibração';
+        }
+        const showThisTab = visibleTabs.includes(name) && devExpanded && (devActiveTab === name);
         setGroupVisibility(info, showThisTab, false);
         if (showThisTab) {
           if (info.body) {
