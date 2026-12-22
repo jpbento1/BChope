@@ -6,3 +6,11 @@ substitutions: !include parameters.yaml
 
 packages:
   core: !include bchope_core.yaml
+
+
+packages:
+  params_comum:
+    substitutions: !include parameters_comum.yaml
+  params_ambiente:
+    substitutions: !include parameters_producao.yaml
+  core: !include bchope_core.yaml
