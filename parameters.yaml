@@ -15,6 +15,7 @@ ltb_cm: "180.0"                        # cm (comprimento total trecho Bomba | By
 ltd_cm: "90.0"                         # cm (comprimento total trecho Retorno-Descarte + conexões -> ~0.030 L)
 zn_l_min: "3.18"                       # Vazão Real s/ Serpentina (Padrão: 3.18 L/min)
 zn_torneira_l_min: "3.18"              # Vazão Real Torneira (Padrão: 3.18 L/min)
+
 taxa_aquec_s_c: "43.2"                 # s/°C (ex.: 25 °C em 18 min = 1080 / 25 = 43.2 s/°C)
 d_mang_mm: "6.5"                       # mm (diâmetro interno da mangueira 3/8" DMfit; ajuste se usar outra)
 ls_m: "26.0"                           # Comprimento da Serpentina (Padrão: 26.0 m)
