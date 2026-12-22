@@ -6,3 +6,4 @@ packages:
   params_comum: !include parameters_comum.yaml
   params_ambiente: !include parameters_teste.yaml
   core: !include bchope_core.yaml
+  
