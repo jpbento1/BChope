@@ -3,9 +3,6 @@
 # ==============================================================================
 
 packages:
-  params_comum:
-    substitutions: !include parameters_comum.yaml
-  params_ambiente:
-    substitutions: !include parameters_teste.yaml
+  params_comum: !include parameters_comum.yaml
+  params_ambiente: !include parameters_teste.yaml
   core: !include bchope_core.yaml
-    
