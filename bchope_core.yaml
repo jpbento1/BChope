@@ -3779,3 +3779,4 @@ script:
           else:
             - text_sensor.template.publish: { id: subpasso_corrente, state: "Circulando pela Serpentina..." }
       - switch.turn_on: rele_bomba
+

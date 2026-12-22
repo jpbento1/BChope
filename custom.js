@@ -1,4 +1,4 @@
-// BChope@ v52 - Blindagem anti-travamento de comandos (retry POST + Digest 401 + watchdog SSE /events c/ preservação de abas/grupos + cache de compactação anti-reflow) + "fluxo de água para descarte parou" + Configuração estilo Última Calibração (valor à direita amarelo) + EOL ordem (Configuração, Fonte Externa, Última Calibração, separador) + "fluxo de descarte parou" + Fix scroll centralizado na área livre abaixo dos grupos 1 e 2 + pulso de destaque + Fix links calibrável Grupo 6/Firmeware (normalização de espaços) + Nova ordem abas 3. Manutenção (Firmeware, EOL, Testes, Utilidades, Calibração) + Visibilidade/Bloqueio Local vs Remoto (modo=teste vs demais modos) + Taxa de Aquecimento (s/°C) substituindo Pr+Et+c_agua + Diâmetro Interno das Mangueiras (mm) e Comprimentos dos 3 trechos (cm) com volumes derivados informativos + Aba Calibração com rótulo fixo "Configuração: Com Serpentina" em amarelo (igual à EOL) + EOL Config em amarelo após Última Calibração + Zn Bomba & Torneira juntos na EOL + Fix separador Firmeware + Tips apenas por clique + Defaults (calibrável) com links + Fix estabilidade das tips (ignora auto-scroll de logs/cliques sintéticos; tip permanece aberto com mouse parado) + Aba Firmeware (10 físicas editáveis + 24 informativas) + Fix ordem abas Dev + Tips detalhadas e disparo por clique + Sem cabeçalho ESPHome + Estado fixo no topo + Calibração por Fonte/Serpentina + (opaco + separador) + Grupo Dev com abas horizontais + largura dos títulos sincronizada com o corpo + grupos recolhíveis empilhados + bloqueio remoto (ESPHome Web Server v3)
+// BChope@ v54 - Botão "Desligar Tudo" restrito exclusivamente aos 9 dispositivos da guia Testes + Emergência "Desligar Tudo" (amarelo) no topo de Testes + Calibração reordenada sem 1º separador + Status "Aguardando Calibração..." em âmbar + Link "Última Calibração ( Apagar )" em EOL e Calibração + Exclusividade Utilidades/Ciclos/EOL/Calibração + Bloqueio de edição de parâmetros durante operações + Blindagem anti-travamento de comandos (retry POST + Digest 401 + watchdog SSE /events c/ preservação de abas/grupos + cache de compactação anti-reflow) + "fluxo de água para descarte parou" + Configuração estilo Última Calibração (valor à direita amarelo) + EOL ordem (Configuração, Fonte Externa, Última Calibração, separador) + "fluxo de descarte parou" + Fix scroll centralizado na área livre abaixo dos grupos 1 e 2 + pulso de destaque + Fix links calibrável Grupo 6/Firmeware (normalização de espaços) + Nova ordem abas 3. Manutenção (Firmeware, EOL, Testes, Utilidades, Calibração) + Visibilidade/Bloqueio Local vs Remoto (modo=teste vs demais modos) + Taxa de Aquecimento (s/°C) substituindo Pr+Et+c_agua + Diâmetro Interno das Mangueiras (mm) e Comprimentos dos 3 trechos (cm) com volumes derivados informativos + Aba Calibração com rótulo fixo "Configuração: Com Serpentina" em amarelo (igual à EOL) + EOL Config em amarelo após Última Calibração + Zn Bomba & Torneira juntos na EOL + Fix separador Firmeware + Tips apenas por clique + Defaults (calibrável) com links + Fix estabilidade das tips (ignora auto-scroll de logs/cliques sintéticos; tip permanece aberto com mouse parado) + Aba Firmeware (10 físicas editáveis + 24 informativas) + Fix ordem abas Dev + Tips detalhadas e disparo por clique + Sem cabeçalho ESPHome + Estado fixo no topo + Calibração por Fonte/Serpentina + (opaco + separador) + Grupo Dev com abas horizontais + largura dos títulos sincronizada com o corpo + grupos recolhíveis empilhados + bloqueio remoto (ESPHome Web Server v3)
 (function() {
   const LOCAL_HOSTS = new Set(['192.168.31.86', 'localhost', '127.0.0.1', 'bchope.local']);
   const isRemoteAccess = !LOCAL_HOSTS.has((window.location.hostname || '').toLowerCase());
@@ -279,6 +279,7 @@
   ];
 
   let lastCalTorneira = false;
+  let isParamsLocked = false;
   let opTimerStartMs = null;
   let opLastLabel = '';
 
@@ -542,6 +543,7 @@
     { match: 'Circulação de Água no Dispenser', tip: 'Enche o tanque (se necessário) e circula água continuamente passando pelo dispenser até você desligar.' },
 
     // 3. Manutenção > Testes
+    { match: 'Desligar Tudo', tip: 'Botão de emergência da guia Testes: desliga de uma vez todos os 9 dispositivos acionados manualmente em Testes (não atua em Ciclos, EOL, Calibração ou Utilidades).' },
     { match: 'Válvula Bomba ( Balde x Tanque )', tip: 'Comuta manualmente a sucção da bomba entre Balde (OFF) e Tanque (ON).' },
     { match: 'Válvula Retorno ( Descarte x Tanque )', tip: 'Comuta manualmente o retorno da serpentina entre Descarte (OFF) e Tanque (ON).' },
     { match: 'Válvula Ar ( Torneira x Balde )', tip: 'Comuta manualmente a linha de ar do compressor entre Torneira (OFF) e Balde (ON).' },
@@ -783,6 +785,7 @@
       if (node.classList && (
         node.classList.contains('bchope-cal-chk') ||
         node.classList.contains('bchope-calibravel-word') ||
+        node.classList.contains('bchope-apagar-link') ||
         node.classList.contains('bchope-restart-link') ||
         node.classList.contains('bchope-cancel-link') ||
         node.classList.contains('bchope-dev-tab') ||
@@ -1221,7 +1224,7 @@
     row.style.setProperty('align-items', 'center', 'important');
 
     row.querySelectorAll('td, th, div, span, label, input, button').forEach(el => {
-      if (el.classList && (el.classList.contains('bchope-cal-date') || el.classList.contains('bchope-caret') || el.classList.contains('bchope-calibravel-tag') || el.classList.contains('bchope-calibravel-word') || el.classList.contains('bchope-informar-u') || el.classList.contains('bchope-restart-link') || el.classList.contains('bchope-cancel-link') || el.classList.contains('bchope-op-timer') || el.classList.contains('bchope-eol-cfg-hi'))) return;
+      if (el.classList && (el.classList.contains('bchope-cal-date') || el.classList.contains('bchope-caret') || el.classList.contains('bchope-calibravel-tag') || el.classList.contains('bchope-calibravel-word') || el.classList.contains('bchope-informar-u') || el.classList.contains('bchope-restart-link') || el.classList.contains('bchope-cancel-link') || el.classList.contains('bchope-op-timer') || el.classList.contains('bchope-eol-cfg-hi') || el.classList.contains('bchope-apagar-tag') || el.classList.contains('bchope-apagar-link'))) return;
       compactInnerControl(el);
     });
     // Também compacta custom elements filhos que possuam shadowRoot (ex: esp-switch, esp-number, esp-button)
@@ -1534,20 +1537,21 @@
       const row = btn.closest ? btn.closest('tr, .entity-row') : null;
       const rowTxt = row ? (row.textContent || '') : '';
       const isResetAll = rowTxt.includes('Restaurar TODOS os Parâmetros');
-      const targetWord = isResetAll ? 'Restaurar' : 'Clique';
+      const isDesligarTudo = rowTxt.includes('Desligar Tudo');
+      const targetWord = isDesligarTudo ? 'Desligar' : (isResetAll ? 'Restaurar' : 'Clique');
 
       const walker = document.createTreeWalker(btn, NodeFilter.SHOW_TEXT);
       let tn;
       let changed = false;
       while ((tn = walker.nextNode())) {
-        if (tn.nodeValue && /^\s*(press|clique|restaurar)\s*$/i.test(tn.nodeValue)) {
+        if (tn.nodeValue && /^\s*(press|clique|restaurar|desligar)\s*$/i.test(tn.nodeValue)) {
           if (tn.nodeValue.trim() !== targetWord) {
             tn.nodeValue = targetWord;
             changed = true;
           }
         }
       }
-      if (changed || /^\s*(clique|restaurar)\s*$/i.test(btn.textContent || '')) {
+      if (changed || /^\s*(clique|restaurar|desligar)\s*$/i.test(btn.textContent || '')) {
         btn.style.setProperty('text-transform', 'none', 'important');
       }
     });
@@ -1578,17 +1582,18 @@
       const isConfigInfoRow = isEolConfigRow || isCalConfigRow;
       const isEolInfoHeader = (txt === 'Informar');
       const isStatusSub = rawText.includes('↳ ') && !isReset && !isTempo && !isEolInfoSub;
+      const isDesligarTudo = txt.startsWith('Desligar Tudo');
       const isAutoCalCmd = txt.startsWith('Auto-Calibrar');
       const prevRow = row.previousElementSibling;
       const prevRowTxt = prevRow ? cleanText(prevRow) : '';
-      const isAfterCalConfig = !!(prevRow && (prevRow.dataset.bchopeCalCfg === '1' || (prevRowTxt.startsWith('Configuração') && prevRowTxt.includes('Com Serpentina'))));
-      const isAfterUltimaCal = !isCalConfigRow && prevRowTxt.startsWith('Última Calibração');
+      const isAfterEolUltima = !!(prevRow && (prevRow.dataset.bchopeEolUltima === '1' || prevRowTxt.includes('Última Calibração [EOL]')));
+      const isAfterDesligarTudo = prevRowTxt.startsWith('Desligar Tudo');
       const isFwReadonlyStart = txt.startsWith('Volume Trecho Torneira');
 
       // Aplica a mesma altura uniforme dos grupos 1 e 2 em todos os grupos,
-      // com separação visual idêntica abaixo de "Última Calibração" (EOL), abaixo de "Configuração" (Calibração),
-      // acima de "Auto-Calibrar" e entre físicas editáveis e teóricas informativas em Firmeware
-      if (isAutoCalCmd || isAfterUltimaCal || isAfterCalConfig || isFwReadonlyStart) {
+      // com separação visual idêntica abaixo de "Desligar Tudo" (Testes), abaixo de "Última Calibração" (somente EOL),
+      // acima de "Auto-Calibrar" (EOL e Calibração) e entre físicas editáveis e teóricas informativas em Firmeware
+      if (isAutoCalCmd || isAfterEolUltima || isAfterDesligarTudo || isFwReadonlyStart) {
         applyUniformRowHeight(row, 8);
         row.style.setProperty('margin-top', '10px', 'important');
         row.style.setProperty('border-top', '1px solid rgba(255,255,255,0.12)', 'important');
@@ -1605,6 +1610,27 @@
             cell.style.setProperty('height', `${UNIFORM_ROW_HEIGHT_PX}px`, 'important');
           });
         }
+      }
+
+      if (isDesligarTudo) {
+        row.style.setProperty('color', COLOR_CAL_AUTO, 'important');
+        row.style.setProperty('font-weight', '600', 'important');
+        Array.from(row.children).forEach(cell => {
+          cell.style.setProperty('color', COLOR_CAL_AUTO, 'important');
+          cell.style.setProperty('font-weight', '600', 'important');
+        });
+        const styleEmergencyBtn = (b) => {
+          b.style.setProperty('color', COLOR_CAL_AUTO, 'important');
+          b.style.setProperty('border', `1px solid ${COLOR_CAL_AUTO}`, 'important');
+          b.style.setProperty('background', 'rgba(255, 213, 79, 0.14)', 'important');
+          b.style.setProperty('font-weight', '600', 'important');
+          b.style.setProperty('border-radius', '4px', 'important');
+          b.style.setProperty('padding', '0 10px', 'important');
+        };
+        row.querySelectorAll('button, [role="button"], .btn').forEach(styleEmergencyBtn);
+        Array.from(row.querySelectorAll('*')).forEach(el => {
+          if (el.shadowRoot) el.shadowRoot.querySelectorAll('button, [role="button"], .btn').forEach(styleEmergencyBtn);
+        });
       }
 
       if (isCycleRow) {
@@ -1762,16 +1788,19 @@
           labelCell.style.setProperty('white-space', 'nowrap', 'important');
           labelCell.style.setProperty('margin-left', '0', 'important');
           labelCell.style.setProperty('padding-left', '0', 'important');
+          const resetBlocked = isRemoteAccess || isParamsLocked;
           labelCell.style.setProperty('color', linkColor, 'important');
-          labelCell.style.setProperty('cursor', isRemoteAccess ? 'not-allowed' : 'pointer', 'important');
+          labelCell.style.setProperty('opacity', resetBlocked ? '0.45' : '1', 'important');
+          labelCell.style.setProperty('cursor', resetBlocked ? 'not-allowed' : 'pointer', 'important');
           labelCell.style.setProperty('user-select', 'none', 'important');
+          labelCell.setAttribute('tabindex', resetBlocked ? '-1' : '0');
+          if (resetBlocked) labelCell.style.removeProperty('text-decoration');
 
           if (!labelCell.dataset.bchopeResetClickBound && realBtn) {
             labelCell.dataset.bchopeResetClickBound = '1';
             labelCell.setAttribute('role', 'button');
-            labelCell.setAttribute('tabindex', isRemoteAccess ? '-1' : '0');
             const triggerReset = (e) => {
-              if (isRemoteAccess) return;
+              if (isRemoteAccess || isParamsLocked) return;
               e.preventDefault();
               e.stopPropagation();
               realBtn.click();
@@ -1781,7 +1810,7 @@
               if (e.key === 'Enter' || e.key === ' ') triggerReset(e);
             });
             labelCell.addEventListener('mouseenter', () => {
-              if (!isRemoteAccess) labelCell.style.setProperty('text-decoration', 'underline', 'important');
+              if (!isRemoteAccess && !isParamsLocked) labelCell.style.setProperty('text-decoration', 'underline', 'important');
             });
             labelCell.addEventListener('mouseleave', () => {
               labelCell.style.removeProperty('text-decoration');
@@ -2028,9 +2057,26 @@
     }
   }
 
+  function collectInteractiveControls(container) {
+    const out = [];
+    const sel = 'button, input, select, textarea, [role="switch"], [role="button"], [class*="switch"], [class*="button"], [class*="toggle"]';
+    function walk(node) {
+      if (!node || !node.querySelectorAll) return;
+      node.querySelectorAll(sel).forEach(el => {
+        if (el.dataset && (el.dataset.bchopeGroupBound === 'cal-nav' || el.dataset.bchopeGroupBound === 'cal-to-param')) return;
+        out.push(el);
+      });
+      node.querySelectorAll('*').forEach(el => {
+        if (el.shadowRoot) walk(el.shadowRoot);
+      });
+    }
+    walk(container);
+    return out;
+  }
+
   function setControlInteractiveState(row, enabled) {
     if (!row || isRemoteAccess) return;
-    const controls = row.querySelectorAll('button, input, select, [role="switch"], [role="button"], [class*="switch"], [class*="button"], [class*="toggle"]');
+    const controls = collectInteractiveControls(row);
     if (!enabled) {
       row.style.setProperty('opacity', '0.45', 'important');
       row.style.setProperty('pointer-events', 'none', 'important');
@@ -2263,6 +2309,93 @@
     }
   }
 
+  function attachApagarLinkToRow(row, getBtnRow, enabled) {
+    if (!row) return;
+    let anchorTextNode = null;
+    let targetParent = null;
+    const existingTag = row.querySelector('.bchope-apagar-tag');
+    if (!existingTag) {
+      const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+      let tn;
+      while ((tn = walker.nextNode())) {
+        if (tn.parentElement && (tn.parentElement.classList.contains('bchope-apagar-tag') || tn.parentElement.classList.contains('bchope-apagar-link'))) continue;
+        if (tn.nodeValue && tn.nodeValue.includes('Última Calibração')) {
+          anchorTextNode = tn;
+          targetParent = tn.parentElement;
+          break;
+        }
+      }
+      if (anchorTextNode && targetParent) {
+        let anc = targetParent;
+        while (anc && anc !== row) {
+          anc.style.setProperty('overflow', 'visible', 'important');
+          anc.style.setProperty('text-overflow', 'clip', 'important');
+          anc.style.setProperty('max-width', 'none', 'important');
+          anc.style.setProperty('white-space', 'nowrap', 'important');
+          anc = anc.parentElement;
+        }
+        const tagSpan = document.createElement('span');
+        tagSpan.className = 'bchope-apagar-tag';
+        tagSpan.style.setProperty('display', 'inline', 'important');
+        tagSpan.style.setProperty('white-space', 'pre', 'important');
+        tagSpan.style.setProperty('color', 'inherit', 'important');
+        tagSpan.style.setProperty('font-weight', '400', 'important');
+
+        const openTxt = document.createTextNode(' ( ');
+        const linkSpan = document.createElement('span');
+        linkSpan.className = 'bchope-apagar-link';
+        linkSpan.textContent = 'Apagar';
+        linkSpan.dataset.bchopeGroupBound = 'apagar-cal';
+        linkSpan.style.setProperty('user-select', 'none', 'important');
+        linkSpan.addEventListener('mouseenter', () => {
+          if (linkSpan._bchopeApagarEnabled) linkSpan.style.setProperty('text-decoration', 'underline', 'important');
+        });
+        linkSpan.addEventListener('mouseleave', () => {
+          linkSpan.style.removeProperty('text-decoration');
+        });
+        const triggerApagar = (e) => {
+          if (!linkSpan._bchopeApagarEnabled) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const btnRow = getBtnRow();
+          if (btnRow) clickNativeSwitchInRow(btnRow);
+        };
+        linkSpan.addEventListener('click', triggerApagar);
+        linkSpan.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') triggerApagar(e);
+        });
+        const closeTxt = document.createTextNode(' )');
+
+        tagSpan.appendChild(openTxt);
+        tagSpan.appendChild(linkSpan);
+        tagSpan.appendChild(closeTxt);
+
+        if (anchorTextNode.parentNode) {
+          anchorTextNode.parentNode.insertBefore(tagSpan, anchorTextNode.nextSibling);
+        } else {
+          targetParent.appendChild(tagSpan);
+        }
+      }
+    }
+    const linkNow = row.querySelector('.bchope-apagar-link');
+    if (linkNow) {
+      const canClick = !isRemoteAccess && !!enabled;
+      linkNow._bchopeApagarEnabled = canClick;
+      linkNow.style.setProperty('color', restoreLinkColor, 'important');
+      linkNow.style.setProperty('opacity', canClick ? '1' : '0.45', 'important');
+      linkNow.style.setProperty('cursor', canClick ? 'pointer' : 'not-allowed', 'important');
+      linkNow.style.setProperty('pointer-events', canClick ? 'auto' : 'none', 'important');
+      if (canClick) {
+        linkNow.setAttribute('role', 'button');
+        linkNow.setAttribute('tabindex', '0');
+      } else {
+        linkNow.removeAttribute('role');
+        linkNow.removeAttribute('tabindex');
+        linkNow.style.removeProperty('text-decoration');
+      }
+    }
+  }
+
   function applyCalibrationUIInRoot(root) {
     if (!root) return;
     const rows = Array.from(root.querySelectorAll('tr, .entity-row'));
@@ -2271,6 +2404,8 @@
     let calFlags = null;
     let eolEstText = '';
     let calEstText = '';
+    let eolUltimaRow = null;
+    let calUltimaRow = null;
     let eolAutoCalRow = null;
     let calAutoCalRow = null;
     let eolFonteRow = null;
@@ -2281,14 +2416,28 @@
     let chkSemFluxoRow = null;
     let calStatusRow = null;
     let calFonteRow = null;
+    let cicloFonteRow = null;
+    let cicloEnxagueRow = null;
+    let cicloLavagemRow = null;
+    let cicloSecagemRow = null;
+    let cicloCompletoRow = null;
+    let utilEsvaziarTanqueRow = null;
+    let utilEsvaziarTudoRow = null;
+    let utilEncherTanqueRow = null;
+    let utilCircTanqueRow = null;
+    let utilCircDispenserRow = null;
+    let desligarTudoRow = null;
+    const paramControlRows = [];
 
     rows.forEach(row => {
       const raw = (row.textContent || '').replace(/\s+/g, ' ').trim();
+      const txt = cleanText(row);
       if (raw.startsWith('Cal UI Flags')) {
-        const m = raw.match(/M:(\d)\|F:(\d)\|S:(\d)\|I1:(\d)\|EF:(\d)\|R:(\d)\|ER:(\d)\|W:(\d)\|ST:(\d{19})/);
+        const m = raw.match(/M:(\d)\|F:(\d)\|S:(\d)\|I1:(\d)\|EF:(\d)\|R:(\d)\|ER:(\d)\|W:(\d)(?:\|CA:(\d+))?\|ST:(\d{19})/);
         if (m) {
           isTestMode = (m[1] === '1');
-          const stStr = m[9] || '0000000000000000000';
+          const caVal = (m[9] !== undefined) ? (parseInt(m[9], 10) || 0) : (m[6] === '1' ? 6 : (m[7] === '1' ? 7 : 0));
+          const stStr = m[10] || '0000000000000000000';
           calFlags = {
             torneira: (lastCalTorneira = (m[2] === '1')),
             serpentina: m[3] === '1',
@@ -2297,6 +2446,7 @@
             calRunning: m[6] === '1',
             eolRunning: m[7] === '1',
             waitType: parseInt(m[8], 10) || 0,
+            cicloAtivo: caVal,
             st: Array.from(stStr).map(ch => parseInt(ch, 10) || 0)
           };
         }
@@ -2312,6 +2462,12 @@
         row.style.setProperty('display', 'none', 'important');
       } else if (raw.startsWith('Cal Cancelar Etapa')) {
         window._bchopeCancelStepBtnRow = row;
+        row.style.setProperty('display', 'none', 'important');
+      } else if (raw.startsWith('EOL Apagar Calibracao')) {
+        window._bchopeEolApagarBtnRow = row;
+        row.style.setProperty('display', 'none', 'important');
+      } else if (raw.startsWith('Cal Apagar Calibracao')) {
+        window._bchopeCalApagarBtnRow = row;
         row.style.setProperty('display', 'none', 'important');
       } else if (raw.startsWith('EOL Ack Sem Fluxo')) {
         window._bchopeEolAck1Row = row;
@@ -2332,7 +2488,11 @@
         row.style.setProperty('display', 'none', 'important');
       } else if (raw.startsWith('Última Calibração [EOL]') || row.dataset.bchopeEolUltima === '1') {
         row.dataset.bchopeEolUltima = '1';
+        eolUltimaRow = row;
         stripTagFromRowText(row, '[EOL]');
+      } else if (raw.startsWith('Última Calibração')) {
+        row.dataset.bchopeCalUltima = '1';
+        calUltimaRow = row;
       } else if (raw.startsWith('Fonte Externa [EOL]') || row.dataset.bchopeEolFonte === '1') {
         row.dataset.bchopeEolFonte = '1';
         eolFonteRow = row;
@@ -2361,6 +2521,42 @@
         row.dataset.bchopeCalFonte = '1';
         calFonteRow = row;
         stripTagFromRowText(row, '[Cal]');
+      } else if (txt.startsWith('Fonte Externa [ Balde x Torneira ]')) {
+        cicloFonteRow = row;
+      } else if (txt === 'Enxágue | Lavagem' || txt.startsWith('Enxágue | Lavagem (')) {
+        cicloLavagemRow = row;
+      } else if (txt === 'Enxágue' || txt.startsWith('Enxágue (')) {
+        cicloEnxagueRow = row;
+      } else if (txt === 'Secagem' || txt.startsWith('Secagem (')) {
+        cicloSecagemRow = row;
+      } else if (txt === 'Completo' || txt.startsWith('Completo (')) {
+        cicloCompletoRow = row;
+      } else if (txt.startsWith('Esvaziar Tanque & Serpentina')) {
+        utilEsvaziarTudoRow = row;
+      } else if (txt.startsWith('Esvaziar Tanque')) {
+        utilEsvaziarTanqueRow = row;
+      } else if (txt.startsWith('Encher Tanque')) {
+        utilEncherTanqueRow = row;
+      } else if (txt.startsWith('Circulação de Água no Tanque')) {
+        utilCircTanqueRow = row;
+      } else if (txt.startsWith('Circulação de Água no Dispenser')) {
+        utilCircDispenserRow = row;
+      } else if (txt.startsWith('Desligar Tudo')) {
+        desligarTudoRow = row;
+      } else if (raw.includes('Restaurar TODOS os Parâmetros') || raw.includes('↳ Restaurar (')) {
+        paramControlRows.push(row);
+      } else if (!txt.startsWith('Desligar Tudo') && !ALL_GROUPS.includes(txt)) {
+        // Detecta linhas de edição numérica (Firmeware editáveis e Grupos 6..10), inclusive dentro de Shadow DOM
+        let hasNumInput = false;
+        const ctrls = collectInteractiveControls(row);
+        for (const c of ctrls) {
+          const t = (c.tagName || '').toLowerCase();
+          if (t === 'input' && c.type !== 'checkbox' && c.type !== 'radio' && !c.classList.contains('bchope-cal-chk')) {
+            hasNumInput = true;
+            break;
+          }
+        }
+        if (hasNumInput) paramControlRows.push(row);
       }
     });
 
@@ -2370,10 +2566,20 @@
 
     if (!calFlags) return;
 
+    const ca = calFlags.cicloAtivo || 0;
+    const opCoreRunning = (ca >= 2 && ca <= 7);      // Ciclos (2..5), Calibração (6), EOL (7)
+    const utilRunning = (ca >= 10 && ca <= 14);      // Utilidades (10..14)
+    const anyOpRunning = opCoreRunning || utilRunning;
+    isParamsLocked = opCoreRunning;
+
     const anyRunning = calFlags.calRunning || calFlags.eolRunning;
     const COLOR_UPDATED = '#81c784';   // Verde claro (sucesso)
     const COLOR_CANCELLED = '#ef9a9a'; // Vermelho claro (cancelado / timeout)
     const COLOR_IGNORED = '#647d96';   // Azul suave (ignorado)
+
+    // Links "Última Calibração ( Apagar )" em EOL e Calibração
+    attachApagarLinkToRow(eolUltimaRow, () => window._bchopeEolApagarBtnRow, !anyOpRunning);
+    attachApagarLinkToRow(calUltimaRow, () => window._bchopeCalApagarBtnRow, !anyOpRunning);
 
     // 1A. Aba EOL: legenda visual puramente informativa (sem botões/interação) alinhada às cores dos parâmetros
     const paintEolInfoRow = (row, active, color) => {
@@ -2395,7 +2601,7 @@
     // 1B. Aba Calibração (Camada 3 — Com Serpentina): 1 intervenção opcional com checkbox
     setupAssistedInterventionRow(
       calInfSemFluxoRow, chkSemFluxoRow, 'Informar: fluxo de água para descarte parou',
-      calFlags.i1, true, calFlags.calRunning, calFlags.waitType === 1, COLOR_CHK1
+      calFlags.i1, true, anyOpRunning, calFlags.calRunning && calFlags.waitType === 1, COLOR_CHK1
     );
 
     // 2. Destaque visual, texto clicável e links ( Reiniciar ) / ( Cancelar ) no item "Status"
@@ -2505,6 +2711,9 @@
         if (/^(Concluída|Calibração EOL concluída|Auto-Calibração concluída|Calibração terminada)/i.test(stText)) {
           valCell.style.setProperty('color', COLOR_UPDATED, 'important');
           valCell.style.setProperty('font-weight', '500', 'important');
+        } else if (/^Aguardando Calibração/i.test(stText)) {
+          valCell.style.setProperty('color', COLOR_CAL_AUTO, 'important');
+          valCell.style.setProperty('font-weight', '500', 'important');
         } else if (/cancelad|interrompida|timeout|falha/i.test(stText)) {
           valCell.style.setProperty('color', COLOR_CANCELLED, 'important');
           valCell.style.setProperty('font-weight', '500', 'important');
@@ -2518,13 +2727,30 @@
       }
     }
 
-    // 3. Bloqueia seletores durante a execução da rotina correspondente
-    if (eolFonteRow) {
-      setControlInteractiveState(eolFonteRow, !calFlags.eolRunning);
-    }
-    if (calFonteRow) {
-      setControlInteractiveState(calFonteRow, !calFlags.calRunning);
-    }
+    // 3. Exclusividade entre EOL (7), Calibração (6), Ciclos (2..5) e Utilidades (10..14)
+    //    + proibição de alteração de parâmetros durante operações de Calibração, EOL e Ciclos (2..7)
+    if (eolFonteRow) setControlInteractiveState(eolFonteRow, !anyOpRunning);
+    if (calFonteRow) setControlInteractiveState(calFonteRow, !anyOpRunning);
+    if (cicloFonteRow) setControlInteractiveState(cicloFonteRow, !anyOpRunning);
+
+    if (eolAutoCalRow) setControlInteractiveState(eolAutoCalRow, !anyOpRunning || ca === 7);
+    if (calAutoCalRow) setControlInteractiveState(calAutoCalRow, !anyOpRunning || ca === 6);
+
+    if (cicloEnxagueRow) setControlInteractiveState(cicloEnxagueRow, !anyOpRunning || ca === 2);
+    if (cicloLavagemRow) setControlInteractiveState(cicloLavagemRow, !anyOpRunning || ca === 3);
+    if (cicloSecagemRow) setControlInteractiveState(cicloSecagemRow, !anyOpRunning || ca === 4);
+    if (cicloCompletoRow) setControlInteractiveState(cicloCompletoRow, !anyOpRunning || ca === 5);
+
+    if (utilEsvaziarTanqueRow) setControlInteractiveState(utilEsvaziarTanqueRow, !anyOpRunning || ca === 10);
+    if (utilEsvaziarTudoRow) setControlInteractiveState(utilEsvaziarTudoRow, !anyOpRunning || ca === 11);
+    if (utilEncherTanqueRow) setControlInteractiveState(utilEncherTanqueRow, !anyOpRunning || ca === 12);
+    if (utilCircTanqueRow) setControlInteractiveState(utilCircTanqueRow, !anyOpRunning || ca === 13);
+    if (utilCircDispenserRow) setControlInteractiveState(utilCircDispenserRow, !anyOpRunning || ca === 14);
+    if (desligarTudoRow) setControlInteractiveState(desligarTudoRow, !anyOpRunning);
+
+    paramControlRows.forEach(r => {
+      setControlInteractiveState(r, !opCoreRunning);
+    });
 
     // 4. Coloração dos 22 parâmetros (13 em EOL + 9 em Calibração)
     const PARAM_DEFS = [
