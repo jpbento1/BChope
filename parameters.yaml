@@ -2,9 +2,9 @@
 # BChope@ - Parâmetros Primários
 # ==============================================================================
 
-tv_bomba_s: "7"      # Tempo Válvula Bomba (Padrão: 7 s)
-tv_retorno_s: "7"    # Tempo Válvula Retorno (Padrão: 7 s)
-tv_torneira_s: "12"  # Tempo Válvula Torneira (Padrão: 12 s)
+tv_bomba_s: "7"             # Tempo Válvula Bomba (Padrão: 7 s)
+tv_retorno_s: "7"           # Tempo Válvula Retorno (Padrão: 7 s)
+tv_torneira_s: "12"         # Tempo Válvula Torneira (Padrão: 12 s)
 tv_ar_s: "22"               # Tempo Válvula Ar (Padrão: 22 s)
 vt_l: "3.0"                 # Volume Total do Tanque (Padrão: 3.0 L)
 vt_u_l: "1.35"              # Volume Útil do Tanque (Padrão: 1.35 L)
