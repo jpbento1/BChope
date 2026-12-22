@@ -16,7 +16,7 @@ ltd_cm: "90.0"              # cm (comprimento total trecho Retorno-Descarte + co
 
 zn_l_min: "3.18"            # Vazão Real s/ Serpentina (Padrão: 3.18 L/min)
 zn_torneira_l_min: "3.18"   # Vazão Real Torneira (Padrão: 3.18 L/min)
-ls_m: "26.0"   # Comprimento da Serpentina (Padrão: 26.0 m)
+ls_m: "26.0"                 # Comprimento da Serpentina (Padrão: 26.0 m)
 ds_cm: "0.8"   # Diâmetro Interno Serpentina (Padrão: 0.8 cm)
 f_renovacao: "3"   # Fator de Renovação de Água (Padrão: 3)
 pa_atrito: "0.4"   # Redução de Vazão por Atrito (Padrão: 0.40)
