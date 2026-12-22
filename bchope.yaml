@@ -8,3 +8,4 @@ packages:
   params_ambiente:
     substitutions: !include parameters_producao.yaml
   core: !include bchope_core.yaml
+  
