@@ -2,6 +2,7 @@
 # BChope@ - Núcleo Unificado do Firmware ESPHome (bchope_core.yaml)
 # Hardware: YD-ESP32-S3 44P / ESP32-S3-N16R8 (16MB Flash, 8MB Octal PSRAM)
 # ==============================================================================
+
 globals:
   # A. PARÂMETROS PRIMÁRIOS PERSISTENTES NA FLASH
   - { id: g_tv_bomba_s, type: int, restore_value: true, initial_value: "${tv_bomba_s}" }
@@ -236,6 +237,7 @@ wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
   use_address: 192.168.31.86
+  power_save_mode: NONE
   ap:
     ssid: "BChope-Fallback"
     password: !secret ap_password
@@ -346,10 +348,10 @@ text_sensor:
   - { platform: template, id: fw_pa_atrito_torneira, name: "Redução de Vazão — Torneira ( Default )", web_server: { sorting_group_id: grp_firmware, sorting_weight: 55 } }
 
   # --- 3. MANUTENÇÃO > EOL (Camada 2 — Bypass / Sem Serpentina) ---
-  - { platform: template, id: eol_ultima_data, name: "Última Calibração [EOL]", web_server: { sorting_group_id: grp_eol, sorting_weight: 0 } }
-  - { platform: template, id: eol_configuracao, name: "Configuração:  Sem Serpentina ( By-Pass )", web_server: { sorting_group_id: grp_eol, sorting_weight: 1 } }
+  - { platform: template, id: eol_configuracao, name: "Configuração [EOL]", web_server: { sorting_group_id: grp_eol, sorting_weight: 0 } }
+  - { platform: template, id: eol_ultima_data, name: "Última Calibração [EOL]", web_server: { sorting_group_id: grp_eol, sorting_weight: 2 } }
   - { platform: template, id: eol_info_header, name: "Informar", web_server: { sorting_group_id: grp_eol, sorting_weight: 3 } }
-  - { platform: template, id: eol_info_sem_fluxo, name: "  ↳ sem fluxo de descarte", web_server: { sorting_group_id: grp_eol, sorting_weight: 4 } }
+  - { platform: template, id: eol_info_sem_fluxo, name: "  ↳ fluxo de água para descarte parou", web_server: { sorting_group_id: grp_eol, sorting_weight: 4 } }
   - { platform: template, id: eol_info_valvula, name: "  ↳ válvula parou", web_server: { sorting_group_id: grp_eol, sorting_weight: 5 } }
   - { platform: template, id: eol_info_misturador, name: "  ↳ misturador desacoplou", web_server: { sorting_group_id: grp_eol, sorting_weight: 6 } }
   - { platform: template, id: emp_tvb, name: "  ↳ Tempo Válvula Bomba  [ TvB ]", web_server: { sorting_group_id: grp_eol, sorting_weight: 10 } }
@@ -370,7 +372,7 @@ text_sensor:
 
   # --- 3. MANUTENÇÃO > CALIBRAÇÃO (Camada 3 — Com Serpentina) ---
   - { platform: template, id: cal_ultima_data, name: "Última Calibração", web_server: { sorting_group_id: grp_calibracao, sorting_weight: 0 } }
-  - { platform: template, id: cal_configuracao, name: "Configuração:  Com Serpentina", web_server: { sorting_group_id: grp_calibracao, sorting_weight: 1 } }
+  - { platform: template, id: cal_configuracao, name: "Configuração", web_server: { sorting_group_id: grp_calibracao, sorting_weight: 1 } }
   - { platform: template, id: emp_tc_bomba, name: "  ↳ Tempo de Carga — Bomba  [ Tc ]", web_server: { sorting_group_id: grp_calibracao, sorting_weight: 11 } }
   - { platform: template, id: emp_tc_torneira, name: "  ↳ Tempo de Carga — Torneira  [ Tc ]", web_server: { sorting_group_id: grp_calibracao, sorting_weight: 12 } }
   - { platform: template, id: emp_ze_bomba, name: "  ↳ Vazão Efetiva na Serpentina — Bomba  [ Ze ]", web_server: { sorting_group_id: grp_calibracao, sorting_weight: 13 } }
@@ -612,7 +614,7 @@ switch:
             id(script_reset_eol_status_flags).execute();
             id(script_recalcular_parametros).execute();
           }
-    web_server: { sorting_group_id: grp_eol, sorting_weight: 2 }
+    web_server: { sorting_group_id: grp_eol, sorting_weight: 1 }
 
   - platform: template
     id: cmd_eol_auto_calibrar
@@ -644,6 +646,7 @@ switch:
       - if:
           condition: { lambda: "return id(g_ciclo_ativo) == 7;" }
           then: [ script.execute: { id: script_encerrar_procedimento, msg: "Calibração EOL interrompida", parar_seguro: true } ]
+          else: [ switch.template.publish: { id: cmd_eol_auto_calibrar, state: OFF } ]
     web_server: { sorting_group_id: grp_eol, sorting_weight: 7 }
 
   # Controles ocultos de confirmação EOL (acionados ao clicar no Status piscante em 2. Estado)
@@ -717,7 +720,7 @@ switch:
 
   - platform: template
     id: cmd_informar_sem_fluxo
-    name: "Informar: sem fluxo de descarte"
+    name: "Informar: fluxo de água para descarte parou"
     optimistic: false
     restore_mode: ALWAYS_OFF
     turn_on_action:
@@ -763,6 +766,7 @@ switch:
       - if:
           condition: { lambda: "return id(g_ciclo_ativo) == 6;" }
           then: [ script.execute: { id: script_encerrar_procedimento, msg: "Calibração interrompida", parar_seguro: true } ]
+          else: [ switch.template.publish: { id: cmd_auto_calibrar, state: OFF } ]
     web_server: { sorting_group_id: grp_calibracao, sorting_weight: 4 }
 
   - platform: template
@@ -858,6 +862,7 @@ switch:
       - if:
           condition: { lambda: "return id(g_ciclo_ativo) == 2;" }
           then: [ script.execute: { id: script_encerrar_procedimento, msg: "Enxágue interrompido", parar_seguro: true } ]
+          else: [ switch.template.publish: { id: cmd_virtual_enxague, state: OFF } ]
     web_server: { sorting_group_id: grp_ciclos, sorting_weight: 11 }
 
   - platform: template
@@ -874,6 +879,7 @@ switch:
       - if:
           condition: { lambda: "return id(g_ciclo_ativo) == 3;" }
           then: [ script.execute: { id: script_encerrar_procedimento, msg: "Lavagem interrompida", parar_seguro: true } ]
+          else: [ switch.template.publish: { id: cmd_virtual_lavagem, state: OFF } ]
     web_server: { sorting_group_id: grp_ciclos, sorting_weight: 13 }
 
   - platform: template
@@ -890,6 +896,7 @@ switch:
       - if:
           condition: { lambda: "return id(g_ciclo_ativo) == 4;" }
           then: [ script.execute: { id: script_encerrar_procedimento, msg: "Secagem interrompida", parar_seguro: true } ]
+          else: [ switch.template.publish: { id: cmd_virtual_secagem, state: OFF } ]
     web_server: { sorting_group_id: grp_ciclos, sorting_weight: 15 }
 
   - platform: template
@@ -906,18 +913,19 @@ switch:
       - if:
           condition: { lambda: "return id(g_ciclo_ativo) == 5;" }
           then: [ script.execute: { id: script_encerrar_procedimento, msg: "Ciclo Completo interrompido", parar_seguro: true } ]
+          else: [ switch.template.publish: { id: cmd_virtual_completo, state: OFF } ]
     web_server: { sorting_group_id: grp_ciclos, sorting_weight: 17 }
 
-  # D. TESTES INDIVIDUAIS (Grupo Dev > Testes)
-  - { platform: template, id: teste_bomba, name: "Bomba", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ switch.turn_on: rele_bomba ], turn_off_action: [ switch.turn_off: rele_bomba ], web_server: { sorting_group_id: grp_testes, sorting_weight: 1 } }
-  - { platform: template, id: teste_resistencia, name: "Resistência", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ switch.turn_on: rele_resistencia ], turn_off_action: [ switch.turn_off: rele_resistencia ], web_server: { sorting_group_id: grp_testes, sorting_weight: 2 } }
-  - { platform: template, id: teste_compressor, name: "Compressor", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ switch.turn_on: rele_compressor ], turn_off_action: [ switch.turn_off: rele_compressor ], web_server: { sorting_group_id: grp_testes, sorting_weight: 3 } }
-  - { platform: template, id: teste_valvula_torneira, name: "Válvula Torneira", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ switch.turn_on: rele_valvula_torneira ], turn_off_action: [ switch.turn_off: rele_valvula_torneira ], web_server: { sorting_group_id: grp_testes, sorting_weight: 4 } }
-  - { platform: template, id: teste_valvula_bomba, name: "Válvula Bomba ( Balde x Tanque )", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ switch.turn_on: rele_valvula_bomba, lambda: "id(g_valvulas_hidr_init) = false;" ], turn_off_action: [ switch.turn_off: rele_valvula_bomba, lambda: "id(g_valvulas_hidr_init) = false;" ], web_server: { sorting_group_id: grp_testes, sorting_weight: 5 } }
-  - { platform: template, id: teste_valvula_retorno, name: "Válvula Retorno ( Descarte x Tanque )", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ switch.turn_on: rele_valvula_retorno, lambda: "id(g_valvulas_hidr_init) = false;" ], turn_off_action: [ switch.turn_off: rele_valvula_retorno, lambda: "id(g_valvulas_hidr_init) = false;" ], web_server: { sorting_group_id: grp_testes, sorting_weight: 6 } }
-  - { platform: template, id: teste_valvula_dispenser, name: "Válvula Dispenser", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ switch.turn_on: rele_valvula_dispenser ], turn_off_action: [ switch.turn_off: rele_valvula_dispenser ], web_server: { sorting_group_id: grp_testes, sorting_weight: 7 } }
-  - { platform: template, id: teste_valvula_ar, name: "Válvula Ar ( Torneira x Balde )", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ switch.turn_on: rele_valvula_ar, lambda: "id(g_valvula_ar_init) = false;" ], turn_off_action: [ switch.turn_off: rele_valvula_ar, lambda: "id(g_valvula_ar_init) = false;" ], web_server: { sorting_group_id: grp_testes, sorting_weight: 8 } }
-  - { platform: template, id: teste_misturador, name: "Misturador", optimistic: true, restore_mode: ALWAYS_OFF, turn_on_action: [ script.execute: script_misturador_ligar ], turn_off_action: [ script.execute: script_misturador_desligar ], web_server: { sorting_group_id: grp_testes, sorting_weight: 9 } }
+  # D. TESTES INDIVIDUAIS (Grupo Dev > Testes — espelhamento real do relé + republicação garantida no SSE)
+  - { platform: template, id: teste_bomba, name: "Bomba", optimistic: false, restore_mode: ALWAYS_OFF, turn_on_action: [ switch.turn_on: rele_bomba, switch.template.publish: { id: teste_bomba, state: ON } ], turn_off_action: [ switch.turn_off: rele_bomba, switch.template.publish: { id: teste_bomba, state: OFF } ], web_server: { sorting_group_id: grp_testes, sorting_weight: 1 } }
+  - { platform: template, id: teste_resistencia, name: "Resistência", optimistic: false, restore_mode: ALWAYS_OFF, turn_on_action: [ switch.turn_on: rele_resistencia, switch.template.publish: { id: teste_resistencia, state: ON } ], turn_off_action: [ switch.turn_off: rele_resistencia, switch.template.publish: { id: teste_resistencia, state: OFF } ], web_server: { sorting_group_id: grp_testes, sorting_weight: 2 } }
+  - { platform: template, id: teste_compressor, name: "Compressor", optimistic: false, restore_mode: ALWAYS_OFF, turn_on_action: [ switch.turn_on: rele_compressor, switch.template.publish: { id: teste_compressor, state: ON } ], turn_off_action: [ switch.turn_off: rele_compressor, switch.template.publish: { id: teste_compressor, state: OFF } ], web_server: { sorting_group_id: grp_testes, sorting_weight: 3 } }
+  - { platform: template, id: teste_valvula_torneira, name: "Válvula Torneira", optimistic: false, restore_mode: ALWAYS_OFF, turn_on_action: [ switch.turn_on: rele_valvula_torneira, switch.template.publish: { id: teste_valvula_torneira, state: ON } ], turn_off_action: [ switch.turn_off: rele_valvula_torneira, switch.template.publish: { id: teste_valvula_torneira, state: OFF } ], web_server: { sorting_group_id: grp_testes, sorting_weight: 4 } }
+  - { platform: template, id: teste_valvula_bomba, name: "Válvula Bomba ( Balde x Tanque )", optimistic: false, restore_mode: ALWAYS_OFF, turn_on_action: [ switch.turn_on: rele_valvula_bomba, lambda: "id(g_valvulas_hidr_init) = false;", switch.template.publish: { id: teste_valvula_bomba, state: ON } ], turn_off_action: [ switch.turn_off: rele_valvula_bomba, lambda: "id(g_valvulas_hidr_init) = false;", switch.template.publish: { id: teste_valvula_bomba, state: OFF } ], web_server: { sorting_group_id: grp_testes, sorting_weight: 5 } }
+  - { platform: template, id: teste_valvula_retorno, name: "Válvula Retorno ( Descarte x Tanque )", optimistic: false, restore_mode: ALWAYS_OFF, turn_on_action: [ switch.turn_on: rele_valvula_retorno, lambda: "id(g_valvulas_hidr_init) = false;", switch.template.publish: { id: teste_valvula_retorno, state: ON } ], turn_off_action: [ switch.turn_off: rele_valvula_retorno, lambda: "id(g_valvulas_hidr_init) = false;", switch.template.publish: { id: teste_valvula_retorno, state: OFF } ], web_server: { sorting_group_id: grp_testes, sorting_weight: 6 } }
+  - { platform: template, id: teste_valvula_dispenser, name: "Válvula Dispenser", optimistic: false, restore_mode: ALWAYS_OFF, turn_on_action: [ switch.turn_on: rele_valvula_dispenser, switch.template.publish: { id: teste_valvula_dispenser, state: ON } ], turn_off_action: [ switch.turn_off: rele_valvula_dispenser, switch.template.publish: { id: teste_valvula_dispenser, state: OFF } ], web_server: { sorting_group_id: grp_testes, sorting_weight: 7 } }
+  - { platform: template, id: teste_valvula_ar, name: "Válvula Ar ( Torneira x Balde )", optimistic: false, restore_mode: ALWAYS_OFF, turn_on_action: [ switch.turn_on: rele_valvula_ar, lambda: "id(g_valvula_ar_init) = false;", switch.template.publish: { id: teste_valvula_ar, state: ON } ], turn_off_action: [ switch.turn_off: rele_valvula_ar, lambda: "id(g_valvula_ar_init) = false;", switch.template.publish: { id: teste_valvula_ar, state: OFF } ], web_server: { sorting_group_id: grp_testes, sorting_weight: 8 } }
+  - { platform: template, id: teste_misturador, name: "Misturador", optimistic: false, restore_mode: ALWAYS_OFF, turn_on_action: [ script.execute: script_misturador_ligar, switch.template.publish: { id: teste_misturador, state: ON } ], turn_off_action: [ script.execute: script_misturador_desligar, switch.template.publish: { id: teste_misturador, state: OFF } ], web_server: { sorting_group_id: grp_testes, sorting_weight: 9 } }
 
   # E. UTILIDADES (Grupo Dev > Utilidades)
   - platform: template
@@ -934,6 +942,7 @@ switch:
       - if:
           condition: { lambda: "return id(g_ciclo_ativo) == 10;" }
           then: [ script.execute: { id: script_encerrar_procedimento, msg: "Esvaziar Tanque interrompido", parar_seguro: true } ]
+          else: [ switch.template.publish: { id: util_esvaziar_tanque, state: OFF } ]
     web_server: { sorting_group_id: grp_utilidades, sorting_weight: 1 }
 
   - platform: template
@@ -950,6 +959,7 @@ switch:
       - if:
           condition: { lambda: "return id(g_ciclo_ativo) == 11;" }
           then: [ script.execute: { id: script_encerrar_procedimento, msg: "Esvaziar tudo interrompido", parar_seguro: true } ]
+          else: [ switch.template.publish: { id: util_esvaziar_tudo, state: OFF } ]
     web_server: { sorting_group_id: grp_utilidades, sorting_weight: 2 }
 
   - platform: template
@@ -966,6 +976,7 @@ switch:
       - if:
           condition: { lambda: "return id(g_ciclo_ativo) == 12;" }
           then: [ script.execute: { id: script_encerrar_procedimento, msg: "Encher Tanque interrompido", parar_seguro: true } ]
+          else: [ switch.template.publish: { id: util_encher_tanque, state: OFF } ]
     web_server: { sorting_group_id: grp_utilidades, sorting_weight: 3 }
 
   - platform: template
@@ -982,6 +993,7 @@ switch:
       - if:
           condition: { lambda: "return id(g_ciclo_ativo) == 13;" }
           then: [ script.execute: { id: script_encerrar_procedimento, msg: "Circulação no Tanque encerrada", parar_seguro: true } ]
+          else: [ switch.template.publish: { id: util_circ_tanque, state: OFF } ]
     web_server: { sorting_group_id: grp_utilidades, sorting_weight: 4 }
 
   - platform: template
@@ -998,6 +1010,7 @@ switch:
       - if:
           condition: { lambda: "return id(g_ciclo_ativo) == 14;" }
           then: [ script.execute: { id: script_encerrar_procedimento, msg: "Circulação no Dispenser encerrada", parar_seguro: true } ]
+          else: [ switch.template.publish: { id: util_circ_dispenser, state: OFF } ]
     web_server: { sorting_group_id: grp_utilidades, sorting_weight: 5 }
 
 interval:
@@ -1548,7 +1561,7 @@ script:
             }
           }
           id(eol_ultima_data).publish_state(str_eol_data);
-          id(eol_configuracao).publish_state("");
+          id(eol_configuracao).publish_state("Sem Serpentina ( By-Pass )");
           id(eol_info_header).publish_state("");
           id(eol_info_sem_fluxo).publish_state("");
           id(eol_info_valvula).publish_state("");
@@ -1577,7 +1590,7 @@ script:
             }
           }
           id(cal_ultima_data).publish_state(str_data);
-          id(cal_configuracao).publish_state("");
+          id(cal_configuracao).publish_state("Com Serpentina");
 
           // Tempo estimado dinâmico da Calibração (Camada 3: Com Serpentina)
           int t_cal_est_s = tc_cal_s + td_s + tc_cal_s;
