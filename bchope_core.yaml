@@ -146,7 +146,6 @@ globals:
   - { id: g_cal_fonte_locked, type: bool, restore_value: false, initial_value: "false" }
   - { id: g_cal_purga_ativa, type: bool, restore_value: false, initial_value: "false" }
   - { id: g_cal_serp_vazia_clicado, type: bool, restore_value: false, initial_value: "false" }
-  - { id: g_cal_informar_locked, type: bool, restore_value: false, initial_value: "false" }
   - { id: g_cal_wait_type, type: int, restore_value: false, initial_value: "0" }
   - { id: g_cal_valv_clicado, type: bool, restore_value: false, initial_value: "false" }
   - { id: g_cal_mist_clicado, type: bool, restore_value: false, initial_value: "false" }
@@ -269,20 +268,20 @@ web_server:
     username: !secret web_server_username
     password: !secret web_server_password
   sorting_groups:
-    - { id: grp_sensores, name: "1. Sensores & Feedback", sorting_weight: 0 }
-    - { id: grp_estado, name: "2. Estado", sorting_weight: 1 }
-    - { id: grp_firmware, name: "Firmeware", sorting_weight: 2 }
-    - { id: grp_eol, name: "EOL", sorting_weight: 3 }
-    - { id: grp_testes, name: "Testes", sorting_weight: 4 }
-    - { id: grp_utilidades, name: "Utilidades", sorting_weight: 5 }
-    - { id: grp_calibracao, name: "Calibração", sorting_weight: 6 }
-    - { id: grp_ciclos, name: "4. Ciclos", sorting_weight: 30 }
-    - { id: grp_p_geral, name: "5. Params ( Flash )", sorting_weight: 40 }
-    - { id: grp_p_hidr, name: "6. Params ( Flash ): Válvulas e Hidráulica", sorting_weight: 50 }
-    - { id: grp_p_limp, name: "7. Params ( Flash ): Limpeza e Enxágue", sorting_weight: 60 }
-    - { id: grp_p_term, name: "8. Params ( Flash ): Térmicos", sorting_weight: 70 }
-    - { id: grp_p_pneu, name: "9. Params ( Flash ): Pneumáticos ( Secagem )", sorting_weight: 80 }
-    - { id: grp_p_seg, name: "10. Params ( Flash ): Segurança", sorting_weight: 90 }
+    - { id: grp_estado, name: "1. Estado", sorting_weight: 10 }
+    - { id: grp_sensores, name: "2. Sensores & Feedback", sorting_weight: 20 }
+    - { id: grp_firmware, name: "Firmeware", sorting_weight: 31 }
+    - { id: grp_eol, name: "EOL", sorting_weight: 32 }
+    - { id: grp_testes, name: "Testes", sorting_weight: 33 }
+    - { id: grp_utilidades, name: "Utilidades", sorting_weight: 34 }
+    - { id: grp_calibracao, name: "Calibração", sorting_weight: 35 }
+    - { id: grp_ciclos, name: "4. Ciclos", sorting_weight: 40 }
+    - { id: grp_p_geral, name: "5. Params ( Flash )", sorting_weight: 50 }
+    - { id: grp_p_hidr, name: "6. Params ( Flash ): Válvulas e Hidráulica", sorting_weight: 60 }
+    - { id: grp_p_limp, name: "7. Params ( Flash ): Limpeza e Enxágue", sorting_weight: 70 }
+    - { id: grp_p_term, name: "8. Params ( Flash ): Térmicos", sorting_weight: 80 }
+    - { id: grp_p_pneu, name: "9. Params ( Flash ): Pneumáticos ( Secagem )", sorting_weight: 90 }
+    - { id: grp_p_seg, name: "10. Params ( Flash ): Segurança", sorting_weight: 100 }
 
 one_wire:
   - platform: gpio
@@ -302,7 +301,7 @@ sensor:
           } else {
             id(g_temp_nan_count) = 0;
           }
-    web_server: { sorting_group_id: grp_sensores, sorting_weight: 0 }
+    web_server: { sorting_group_id: grp_sensores, sorting_weight: 10 }
 
 text:
   - platform: template
@@ -314,7 +313,7 @@ text:
     initial_value: !secret modo
 
 text_sensor:
-  # --- 2. ESTADO (Fixo no topo) ---
+  # --- 1. ESTADO (Fixo no topo) ---
   - { platform: template, id: ciclo_corrente, name: "Processo ou Ciclo", web_server: { sorting_group_id: grp_estado, sorting_weight: 1 } }
   - { platform: template, id: passo_corrente, name: "Operação", web_server: { sorting_group_id: grp_estado, sorting_weight: 2 } }
   - { platform: template, id: subpasso_corrente, name: "Passo", web_server: { sorting_group_id: grp_estado, sorting_weight: 3 } }
@@ -374,6 +373,8 @@ text_sensor:
   # --- 3. MANUTENÇÃO > CALIBRAÇÃO (Camada 3 — Com Serpentina) ---
   - { platform: template, id: cal_configuracao, name: "Configuração", web_server: { sorting_group_id: grp_calibracao, sorting_weight: 0 } }
   - { platform: template, id: cal_ultima_data, name: "Última Calibração", web_server: { sorting_group_id: grp_calibracao, sorting_weight: 2 } }
+  - { platform: template, id: cal_info_header, name: "Informar [Cal]", web_server: { sorting_group_id: grp_calibracao, sorting_weight: 3 } }
+  - { platform: template, id: cal_info_sem_fluxo, name: "  ↳ fluxo de água para descarte parou [Cal]", web_server: { sorting_group_id: grp_calibracao, sorting_weight: 4 } }
   - { platform: template, id: emp_tc_bomba, name: "  ↳ Tempo de Carga — Bomba  [ Tc ]", web_server: { sorting_group_id: grp_calibracao, sorting_weight: 11 } }
   - { platform: template, id: emp_tc_torneira, name: "  ↳ Tempo de Carga — Torneira  [ Tc ]", web_server: { sorting_group_id: grp_calibracao, sorting_weight: 12 } }
   - { platform: template, id: emp_ze_bomba, name: "  ↳ Vazão Efetiva na Serpentina — Bomba  [ Ze ]", web_server: { sorting_group_id: grp_calibracao, sorting_weight: 13 } }
@@ -385,7 +386,14 @@ text_sensor:
   - { platform: template, id: cal_tempo_estimado, name: "Cal Tempo Estimado", web_server: { sorting_group_id: grp_calibracao, sorting_weight: 98 } }
   - { platform: template, id: cal_ui_flags, name: "Cal UI Flags", web_server: { sorting_group_id: grp_calibracao, sorting_weight: 99 } }
 
-  # --- TELEMETRIA MOVIDA PARA OS GRUPOS DE PARÂMETROS (mesmo padrão dos demais itens) ---
+  # --- TELEMETRIA / PARÂMETROS CALIBRÁVEIS NOS GRUPOS DE PARÂMETROS (sempre visíveis a partir do Grupo 6) ---
+  - { platform: template, id: p_tc_bomba, name: "Tempo de Carga ( Bomba )", web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 21 } }
+  - { platform: template, id: p_tc_torneira, name: "Tempo de Carga ( Torneira )", web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 22 } }
+  - { platform: template, id: p_ze_bomba, name: "Vazão Efetiva na Serpentina ( Bomba )", web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 23 } }
+  - { platform: template, id: p_ze_torneira, name: "Vazão Efetiva na Serpentina ( Torneira )", web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 24 } }
+  - { platform: template, id: p_pa_bomba, name: "Redução de Vazão por Atrito ( Bomba )", web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 25 } }
+  - { platform: template, id: p_pa_torneira, name: "Redução de Vazão por Atrito ( Torneira )", web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 26 } }
+  - { platform: template, id: p_vs_l, name: "Volume da Serpentina", web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 27 } }
   - { platform: template, id: res_diluicao, name: "Pulsos de Diluição", web_server: { sorting_group_id: grp_p_limp, sorting_weight: 0 } }
   - { platform: template, id: tel_dt, name: "Variação Térmica Necessária", web_server: { sorting_group_id: grp_p_term, sorting_weight: 0 } }
 
@@ -487,14 +495,14 @@ button:
   - { platform: template, id: rst_misturador_pwm_max_pct, name: "  ↳ Restaurar ( ${misturador_pwm_max_pct} % ) [R28]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_misturador_pwm_max_pct) = ${misturador_pwm_max_pct}; id(num_misturador_pwm_max_pct).publish_state((float)id(g_misturador_pwm_max_pct)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_seg, sorting_weight: 12 } }
   - { platform: template, id: rst_misturador_pwm_step_ms, name: "  ↳ Restaurar ( ${misturador_pwm_step_ms} ms ) [R29]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_misturador_pwm_step_ms) = ${misturador_pwm_step_ms}; id(num_misturador_pwm_step_ms).publish_state((float)id(g_misturador_pwm_step_ms)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_seg, sorting_weight: 14 } }
 binary_sensor:
-  - { platform: gpio, id: boia_nivel_baixo, name: "Tanque Vazio ( Boia Nível BAIXO )", pin: { number: GPIO5, mode: INPUT_PULLUP, inverted: true }, filters: [ delayed_on_off: 150ms ], web_server: { sorting_group_id: grp_sensores, sorting_weight: 1 } }
-  - { platform: gpio, id: boia_nivel_alto, name: "Tanque Cheio ( Boia Nível ALTO )", pin: { number: GPIO6, mode: INPUT_PULLUP, inverted: true }, filters: [ delayed_on_off: 150ms ], web_server: { sorting_group_id: grp_sensores, sorting_weight: 2 } }
-  - { platform: gpio, id: pressostato_torneira, name: "Pressão na Torneira ( Pressostato )", pin: { number: GPIO7, mode: INPUT_PULLUP, inverted: true }, filters: [ delayed_on_off: 150ms ], web_server: { sorting_group_id: grp_sensores, sorting_weight: 3 } }
-  - { platform: gpio, id: fluxostato_bomba, name: "Fluxo na Bomba ( Fluxostato )", pin: { number: GPIO15, mode: INPUT_PULLUP, inverted: true }, filters: [ delayed_on_off: 150ms ], web_server: { sorting_group_id: grp_sensores, sorting_weight: 4 } }
-  - { platform: gpio, id: fb_bomba_ligada, name: "Bomba Ligada", pin: { number: GPIO16, mode: INPUT_PULLUP, inverted: true }, filters: [ delayed_on_off: 100ms ], web_server: { sorting_group_id: grp_sensores, sorting_weight: 5 } }
-  - { platform: gpio, id: fb_resistencia_ligada, name: "Resistência Ligada", pin: { number: GPIO17, mode: INPUT_PULLUP, inverted: true }, filters: [ delayed_on_off: 100ms ], web_server: { sorting_group_id: grp_sensores, sorting_weight: 6 } }
-  - { platform: gpio, id: fb_compressor_ligado, name: "Compressor Ligado", pin: { number: GPIO18, mode: INPUT_PULLUP, inverted: true }, filters: [ delayed_on_off: 100ms ], web_server: { sorting_group_id: grp_sensores, sorting_weight: 7 } }
-  - { platform: gpio, id: fb_torneira_ligada, name: "Válvula Torneira Aberta", pin: { number: GPIO8, mode: INPUT_PULLUP, inverted: true }, filters: [ delayed_on_off: 100ms ], web_server: { sorting_group_id: grp_sensores, sorting_weight: 8 } }
+  - { platform: gpio, id: boia_nivel_baixo, name: "Tanque Vazio ( Boia Nível BAIXO )", pin: { number: GPIO5, mode: INPUT_PULLUP, inverted: true }, filters: [ delayed_on_off: 150ms ], web_server: { sorting_group_id: grp_sensores, sorting_weight: 11 } }
+  - { platform: gpio, id: boia_nivel_alto, name: "Tanque Cheio ( Boia Nível ALTO )", pin: { number: GPIO6, mode: INPUT_PULLUP, inverted: true }, filters: [ delayed_on_off: 150ms ], web_server: { sorting_group_id: grp_sensores, sorting_weight: 12 } }
+  - { platform: gpio, id: pressostato_torneira, name: "Pressão na Torneira ( Pressostato )", pin: { number: GPIO7, mode: INPUT_PULLUP, inverted: true }, filters: [ delayed_on_off: 150ms ], web_server: { sorting_group_id: grp_sensores, sorting_weight: 13 } }
+  - { platform: gpio, id: fluxostato_bomba, name: "Fluxo na Bomba ( Fluxostato )", pin: { number: GPIO15, mode: INPUT_PULLUP, inverted: true }, filters: [ delayed_on_off: 150ms ], web_server: { sorting_group_id: grp_sensores, sorting_weight: 14 } }
+  - { platform: gpio, id: fb_bomba_ligada, name: "Bomba Ligada", pin: { number: GPIO16, mode: INPUT_PULLUP, inverted: true }, filters: [ delayed_on_off: 100ms ], web_server: { sorting_group_id: grp_sensores, sorting_weight: 15 } }
+  - { platform: gpio, id: fb_resistencia_ligada, name: "Resistência Ligada", pin: { number: GPIO17, mode: INPUT_PULLUP, inverted: true }, filters: [ delayed_on_off: 100ms ], web_server: { sorting_group_id: grp_sensores, sorting_weight: 16 } }
+  - { platform: gpio, id: fb_compressor_ligado, name: "Compressor Ligado", pin: { number: GPIO18, mode: INPUT_PULLUP, inverted: true }, filters: [ delayed_on_off: 100ms ], web_server: { sorting_group_id: grp_sensores, sorting_weight: 17 } }
+  - { platform: gpio, id: fb_torneira_ligada, name: "Válvula Torneira Aberta", pin: { number: GPIO8, mode: INPUT_PULLUP, inverted: true }, filters: [ delayed_on_off: 100ms ], web_server: { sorting_group_id: grp_sensores, sorting_weight: 18 } }
 
   # Botões físicos (internos — removidos do grupo "2. Sensores & Estados")
   - platform: gpio
@@ -665,7 +673,7 @@ switch:
           else: [ switch.template.publish: { id: cmd_eol_auto_calibrar, state: OFF } ]
     web_server: { sorting_group_id: grp_eol, sorting_weight: 7 }
 
-  # Controles ocultos de confirmação EOL (acionados ao clicar no Status piscante em 2. Estado)
+  # Controles ocultos de confirmação EOL (acionados ao clicar no Status piscante em 1. Estado)
   - platform: template
     id: cmd_eol_ack_sem_fluxo
     name: "EOL Ack Sem Fluxo"
@@ -733,24 +741,6 @@ switch:
     web_server: { sorting_group_id: grp_calibracao, sorting_weight: 1 }
 
   - platform: template
-    id: cmd_informar_sem_fluxo
-    name: "Informar: fluxo de água para descarte parou"
-    optimistic: false
-    restore_mode: ALWAYS_OFF
-    turn_on_action:
-      - lambda: |- #cpp
-          if (id(g_ciclo_ativo) == 6 && id(g_cal_wait_type) == 1 && id(cal_chk_sem_fluxo).state) {
-            id(g_cal_serp_vazia_clicado) = true;
-            id(cmd_informar_sem_fluxo).publish_state(true);
-            id(ultimo_alerta).publish_state("Fim de fluxo confirmado");
-          } else {
-            id(cmd_informar_sem_fluxo).publish_state(false);
-          }
-    turn_off_action:
-      - switch.template.publish: { id: cmd_informar_sem_fluxo, state: OFF }
-    web_server: { sorting_group_id: grp_calibracao, sorting_weight: 3 }
-
-  - platform: template
     id: cmd_auto_calibrar
     name: "Auto-Calibrar"
     optimistic: true
@@ -762,7 +752,6 @@ switch:
             - lambda: |- #cpp
                 id(g_ciclo_ativo) = 6;
                 id(g_cal_fonte_locked) = id(cal_fonte_torneira).state;
-                id(g_cal_informar_locked) = id(cal_chk_sem_fluxo).state;
                 id(g_cal_wait_type) = 0;
                 id(g_cal_purga_ativa) = false;
                 id(g_cal_serp_vazia_clicado) = false;
@@ -775,37 +764,26 @@ switch:
           else:
             - lambda: 'id(ultimo_alerta).publish_state("Ocupado");'
             - switch.template.publish: { id: cmd_auto_calibrar, state: OFF }
-      - switch.template.publish: { id: cmd_informar_sem_fluxo, state: OFF }
     turn_off_action:
       - if:
           condition: { lambda: "return id(g_ciclo_ativo) == 6;" }
           then: [ script.execute: { id: script_encerrar_procedimento, msg: "Calibração interrompida", parar_seguro: true } ]
           else: [ switch.template.publish: { id: cmd_auto_calibrar, state: OFF } ]
-    web_server: { sorting_group_id: grp_calibracao, sorting_weight: 4 }
+    web_server: { sorting_group_id: grp_calibracao, sorting_weight: 5 }
 
+  # Controle oculto de confirmação da Calibração (acionado ao clicar no Status piscante em 1. Estado)
   - platform: template
-    id: cal_chk_sem_fluxo
-    name: "Cal Chk Sem Fluxo"
+    id: cmd_cal_ack_sem_fluxo
+    name: "Cal Ack Sem Fluxo"
     optimistic: false
     restore_mode: ALWAYS_OFF
     turn_on_action:
       - lambda: |- #cpp
-          if (id(g_ciclo_ativo) != 0) {
-            id(cal_chk_sem_fluxo).publish_state(id(cal_chk_sem_fluxo).state);
-          } else {
-            id(cal_chk_sem_fluxo).publish_state(true);
-            id(script_reset_cal_status_flags).execute();
-            id(script_recalcular_parametros).execute();
+          if (id(g_ciclo_ativo) == 6 && id(g_cal_wait_type) == 1) {
+            id(g_cal_serp_vazia_clicado) = true;
+            id(ultimo_alerta).publish_state("Fim de fluxo confirmado");
           }
-    turn_off_action:
-      - lambda: |- #cpp
-          if (id(g_ciclo_ativo) != 0) {
-            id(cal_chk_sem_fluxo).publish_state(id(cal_chk_sem_fluxo).state);
-          } else {
-            id(cal_chk_sem_fluxo).publish_state(false);
-            id(script_reset_cal_status_flags).execute();
-            id(script_recalcular_parametros).execute();
-          }
+          id(cmd_cal_ack_sem_fluxo).publish_state(false);
     web_server: { sorting_group_id: grp_calibracao, sorting_weight: 95 }
 
   - platform: template
@@ -1344,16 +1322,20 @@ script:
           for (auto &c : m) c = (char)tolower((unsigned char)c);
           bool is_teste = (m == "teste");
           char buf[128];
-          snprintf(buf, sizeof(buf), "M:%d|F:%d|S:%d|I1:%d|EF:%d|R:%d|ER:%d|W:%d|CA:%d|ST:%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d",
+          bool eol_cal_ok = id(eol_fonte_torneira).state ? (id(g_eol_ts_torneira) > 0) : (id(g_eol_ts_balde) > 0);
+          bool cal_cal_ok = id(cal_fonte_torneira).state ? (id(g_cal_ts_torneira) > 0) : (id(g_cal_ts_balde) > 0);
+          snprintf(buf, sizeof(buf), "M:%d|F:%d|S:%d|I1:%d|EF:%d|R:%d|ER:%d|W:%d|CA:%d|EC:%d|CC:%d|ST:%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d",
             is_teste ? 1 : 0,
             id(cal_fonte_torneira).state ? 1 : 0,
             1,
-            id(cal_chk_sem_fluxo).state ? 1 : 0,
+            1,
             id(eol_fonte_torneira).state ? 1 : 0,
             (id(g_ciclo_ativo) == 6) ? 1 : 0,
             (id(g_ciclo_ativo) == 7) ? 1 : 0,
             id(g_cal_wait_type),
             id(g_ciclo_ativo),
+            eol_cal_ok ? 1 : 0,
+            cal_cal_ok ? 1 : 0,
             id(g_cal_st_tvb),
             id(g_cal_st_tvr),
             id(g_cal_st_tvt),
@@ -1675,18 +1657,18 @@ script:
 
           snprintf(b, sizeof(b), "%.2f L/min", zn_b); id(emp_zn_bomba).publish_state(b);
           snprintf(b, sizeof(b), "%.2f L/min", zn_t); id(emp_zn_torneira).publish_state(b);
-          snprintf(b, sizeof(b), "%d:%02d min", tc_b_s / 60, tc_b_s % 60); id(emp_tc_bomba).publish_state(b);
-          snprintf(b, sizeof(b), "%d:%02d min", tc_t_s / 60, tc_t_s % 60); id(emp_tc_torneira).publish_state(b);
+          snprintf(b, sizeof(b), "%d:%02d min", tc_b_s / 60, tc_b_s % 60); id(emp_tc_bomba).publish_state(b); id(p_tc_bomba).publish_state(b);
+          snprintf(b, sizeof(b), "%d:%02d min", tc_t_s / 60, tc_t_s % 60); id(emp_tc_torneira).publish_state(b); id(p_tc_torneira).publish_state(b);
           snprintf(b, sizeof(b), "%d:%02d min", td_s / 60, td_s % 60); id(emp_td).publish_state(b);
           snprintf(b, sizeof(b), "%d:%02d min", id(g_td_extra_pos_boia_s) / 60, id(g_td_extra_pos_boia_s) % 60); id(emp_td_extra).publish_state(b);
           snprintf(b, sizeof(b), "%d:%02d min ( Max %d:%02d min )", t_aquec_s / 60, t_aquec_s % 60, to_aquec_s / 60, to_aquec_s % 60); id(tel_aquec).publish_state(b);
           snprintf(b, sizeof(b), "%.1f s/°C", taxa_ef); id(emp_taxa_aquec).publish_state(b);
           snprintf(b, sizeof(b), "%.1f °C", id(g_temp_histerese_c)); id(emp_histerese).publish_state(b);
-          snprintf(b, sizeof(b), "%.2f L/min", ze_b); id(emp_ze_bomba).publish_state(b);
-          snprintf(b, sizeof(b), "%.2f L/min", ze_t); id(emp_ze_torneira).publish_state(b);
-          snprintf(b, sizeof(b), "%.0f%% ( %.2f )", id(g_pa_atrito) * 100.0f, id(g_pa_atrito)); id(emp_pa_bomba).publish_state(b);
-          snprintf(b, sizeof(b), "%.0f%% ( %.2f )", id(g_pa_atrito_torneira) * 100.0f, id(g_pa_atrito_torneira)); id(emp_pa_torneira).publish_state(b);
-          snprintf(b, sizeof(b), "%.2f L", vs_l); id(emp_vs).publish_state(b);
+          snprintf(b, sizeof(b), "%.2f L/min", ze_b); id(emp_ze_bomba).publish_state(b); id(p_ze_bomba).publish_state(b);
+          snprintf(b, sizeof(b), "%.2f L/min", ze_t); id(emp_ze_torneira).publish_state(b); id(p_ze_torneira).publish_state(b);
+          snprintf(b, sizeof(b), "%.0f%% ( %.2f )", id(g_pa_atrito) * 100.0f, id(g_pa_atrito)); id(emp_pa_bomba).publish_state(b); id(p_pa_bomba).publish_state(b);
+          snprintf(b, sizeof(b), "%.0f%% ( %.2f )", id(g_pa_atrito_torneira) * 100.0f, id(g_pa_atrito_torneira)); id(emp_pa_torneira).publish_state(b); id(p_pa_torneira).publish_state(b);
+          snprintf(b, sizeof(b), "%.2f L", vs_l); id(emp_vs).publish_state(b); id(p_vs_l).publish_state(b);
           snprintf(b, sizeof(b), "%.1f", id(g_div_qa)); id(emp_div_qa).publish_state(b);
           snprintf(b, sizeof(b), "%d:%02d min", id(g_teb_extra_s) / 60, id(g_teb_extra_s) % 60); id(emp_teb).publish_state(b);
 
@@ -1735,12 +1717,11 @@ script:
           }
           id(cal_ultima_data).publish_state(str_data);
           id(cal_configuracao).publish_state("Com Serpentina");
+          id(cal_info_header).publish_state("");
+          id(cal_info_sem_fluxo).publish_state("");
 
-          // Tempo estimado dinâmico da Calibração (Camada 3: Com Serpentina)
-          int t_cal_est_s = tc_cal_s + td_s + tc_cal_s;
-          if (id(cal_chk_sem_fluxo).state) {
-            t_cal_est_s += (int)(id(g_tft_sec_torneira_ms) / 1000);
-          }
+          // Tempo estimado dinâmico da Calibração (Camada 3: Com Serpentina — purga assistida obrigatória)
+          int t_cal_est_s = tc_cal_s + td_s + tc_cal_s + (int)(id(g_tft_sec_torneira_ms) / 1000);
           snprintf(b, sizeof(b), "( %d:%02d min )", t_cal_est_s / 60, t_cal_est_s % 60);
           id(cal_tempo_estimado).publish_state(b);
 
@@ -1824,7 +1805,6 @@ script:
       - switch.template.publish: { id: teste_misturador, state: OFF }
       - switch.template.publish: { id: cmd_eol_auto_calibrar, state: OFF }
       - switch.template.publish: { id: cmd_auto_calibrar, state: OFF }
-      - switch.template.publish: { id: cmd_informar_sem_fluxo, state: OFF }
       - switch.template.publish: { id: cmd_virtual_enxague, state: OFF }
       - switch.template.publish: { id: cmd_virtual_lavagem, state: OFF }
       - switch.template.publish: { id: cmd_virtual_secagem, state: OFF }
@@ -3446,7 +3426,6 @@ script:
           id(g_cal_div_qa) = 0.0f;
           id(g_cal_purga_ts_ini) = 0;
           id(g_cal_purga_s) = 0.0f;
-      - switch.template.publish: { id: cmd_informar_sem_fluxo, state: OFF }
       - script.execute: script_reset_cal_status_flags
       - script.execute: script_publicar_cal_ui_flags
       - text_sensor.template.publish:
@@ -3456,9 +3435,9 @@ script:
             return "Auto-Calibração (" + fonte + ", c/ Serpentina)";
 
       # ------------------------------------------------------------------
-      # PASSO 1/4: Esvaziamento inicial + Purga assistida da Serpentina (opcional)
+      # PASSO 1/4: Esvaziamento inicial + Purga assistida da Serpentina (obrigatória, igual à EOL)
       # ------------------------------------------------------------------
-      - text_sensor.template.publish: { id: passo_corrente, state: "Passo 1/4: Preparação inicial" }
+      - text_sensor.template.publish: { id: passo_corrente, state: "Passo 1/4: Preparação e Purga" }
       - text_sensor.template.publish: { id: ultimo_alerta, state: "Passo 1: Esvaziando tanque inicial..." }
       - if:
           condition: { binary_sensor.is_off: boia_nivel_baixo }
@@ -3466,88 +3445,83 @@ script:
             - script.execute: { id: script_fluxo_descarga, com_extra: false, salvar_emp: false }
             - script.wait: script_fluxo_descarga
 
-      - if:
-          condition: { switch.is_on: cal_chk_sem_fluxo }
+      - lambda: "id(g_cal_reiniciar_req) = true; id(g_cal_cancelar_etapa_req) = false;"
+      - while:
+          condition: { lambda: "return id(g_cal_reiniciar_req) && !id(g_cal_cancelar_etapa_req);" }
           then:
-            - lambda: "id(g_cal_reiniciar_req) = true; id(g_cal_cancelar_etapa_req) = false;"
-            - while:
-                condition: { lambda: "return id(g_cal_reiniciar_req) && !id(g_cal_cancelar_etapa_req);" }
+            - lambda: "id(g_cal_reiniciar_req) = false;"
+            - script.execute: script_cal_reenche_purga
+            - script.wait: script_cal_reenche_purga
+            - if:
+                condition: { lambda: "return !id(g_cal_cancelar_etapa_req);" }
                 then:
-                  - lambda: "id(g_cal_reiniciar_req) = false;"
-                  - script.execute: script_cal_reenche_purga
-                  - script.wait: script_cal_reenche_purga
+                  - text_sensor.template.publish: { id: subpasso_corrente, state: "Válvulas p/ purga" }
                   - if:
-                      condition: { lambda: "return !id(g_cal_cancelar_etapa_req);" }
+                      condition: { switch.is_on: cal_fonte_torneira }
                       then:
-                        - text_sensor.template.publish: { id: subpasso_corrente, state: "Válvulas p/ purga" }
-                        - if:
-                            condition: { switch.is_on: cal_fonte_torneira }
-                            then:
-                              - script.execute: { id: script_prepara_valvulas, v_bomba: false, v_retorno: false, v_ar_alterar: true, v_ar: false, v_torneira: false }
-                            else:
-                              - script.execute: { id: script_prepara_valvulas, v_bomba: false, v_retorno: false, v_ar_alterar: true, v_ar: true, v_torneira: false }
-                        - script.wait: script_prepara_valvulas
-                        - lambda: "id(g_cal_wait_type) = 5; id(g_cal_cnt_s) = 3;"
-                        - script.execute: script_publicar_cal_ui_flags
-                        - while:
-                            condition: { lambda: "return id(g_cal_cnt_s) > 0 && !id(g_cal_cancelar_etapa_req);" }
-                            then:
-                              - text_sensor.template.publish:
-                                  id: ultimo_alerta
-                                  state: !lambda |-
-                                    char buf[64];
-                                    snprintf(buf, sizeof(buf), "Olhe descarte: purga em %02ds", id(g_cal_cnt_s));
-                                    return std::string(buf);
-                              - wait_until: { condition: { lambda: "return id(g_cal_cancelar_etapa_req);" }, timeout: 1s }
-                              - lambda: "id(g_cal_cnt_s) -= 1;"
-                  - if:
-                      condition: { lambda: "return !id(g_cal_cancelar_etapa_req);" }
+                        - script.execute: { id: script_prepara_valvulas, v_bomba: false, v_retorno: false, v_ar_alterar: true, v_ar: false, v_torneira: false }
+                      else:
+                        - script.execute: { id: script_prepara_valvulas, v_bomba: false, v_retorno: false, v_ar_alterar: true, v_ar: true, v_torneira: false }
+                  - script.wait: script_prepara_valvulas
+                  - lambda: "id(g_cal_wait_type) = 5; id(g_cal_cnt_s) = 3;"
+                  - script.execute: script_publicar_cal_ui_flags
+                  - while:
+                      condition: { lambda: "return id(g_cal_cnt_s) > 0 && !id(g_cal_cancelar_etapa_req);" }
                       then:
-                        - lambda: |- #cpp
-                            id(g_cal_purga_ativa) = true;
-                            id(g_cal_wait_type) = 1;
-                            id(g_cal_serp_vazia_clicado) = false;
-                            int t_s = (int)((id(g_tft_sec_torneira_ms) * 2) / 1000);
-                            if (t_s < 45) t_s = 45;
-                            if (t_s > 90) t_s = 90;
-                            id(g_cal_cnt_s) = t_s;
-                            id(g_cal_purga_ts_ini) = millis();
-                        - switch.template.publish: { id: cmd_informar_sem_fluxo, state: OFF }
-                        - script.execute: script_publicar_cal_ui_flags
-                        - text_sensor.template.publish: { id: subpasso_corrente, state: "Compressor ON: aguarde fluxo" }
-                        - switch.turn_on: rele_compressor
-                        - while:
-                            condition: { lambda: "return id(g_cal_cnt_s) > 0 && !id(g_cal_serp_vazia_clicado) && !id(g_cal_reiniciar_req) && !id(g_cal_cancelar_etapa_req);" }
-                            then:
-                              - text_sensor.template.publish:
-                                  id: ultimo_alerta
-                                  state: !lambda |-
-                                    char buf[64];
-                                    snprintf(buf, sizeof(buf), "Clique qdo parar água ( %02ds )", id(g_cal_cnt_s));
-                                    return std::string(buf);
-                              - wait_until: { condition: { lambda: "return id(g_cal_serp_vazia_clicado) || id(g_cal_reiniciar_req) || id(g_cal_cancelar_etapa_req);" }, timeout: 1s }
-                              - lambda: "id(g_cal_cnt_s) -= 1;"
-                        - switch.turn_off: rele_compressor
-                        - switch.template.publish: { id: cmd_informar_sem_fluxo, state: OFF }
-                        - lambda: "id(g_cal_purga_ativa) = false; id(g_cal_wait_type) = 0;"
-                        - script.execute: script_publicar_cal_ui_flags
-            - lambda: |- #cpp
-                id(g_cal_purga_ativa) = false;
-                id(g_cal_wait_type) = 0;
-                if (id(g_cal_serp_vazia_clicado) && !id(g_cal_cancelar_etapa_req)) {
-                  float p_s = (id(g_cal_purga_ts_ini) > 0) ? (millis() - id(g_cal_purga_ts_ini)) / 1000.0f : 0.0f;
-                  id(g_cal_purga_s) = p_s;
-                  id(g_cal_vs_habilitado) = true;
-                  id(ultimo_alerta).publish_state("Fluxo OK → Carga 1");
-                } else {
-                  id(g_cal_vs_habilitado) = false;
-                  id(g_cal_st_vs) = 2;
-                  id(g_cal_st_div_qa) = 2;
-                  id(ultimo_alerta).publish_state(id(g_cal_cancelar_etapa_req) ? "Purga cancelada (Vs/Qa)" : "Timeout: Vs/Qa cancelados");
-                }
-                id(g_cal_cancelar_etapa_req) = false;
-                id(g_cal_reiniciar_req) = false;
-            - script.execute: script_publicar_cal_ui_flags
+                        - text_sensor.template.publish:
+                            id: ultimo_alerta
+                            state: !lambda |-
+                              char buf[64];
+                              snprintf(buf, sizeof(buf), "Olhe descarte: purga em %02ds", id(g_cal_cnt_s));
+                              return std::string(buf);
+                        - wait_until: { condition: { lambda: "return id(g_cal_cancelar_etapa_req);" }, timeout: 1s }
+                        - lambda: "id(g_cal_cnt_s) -= 1;"
+            - if:
+                condition: { lambda: "return !id(g_cal_cancelar_etapa_req);" }
+                then:
+                  - lambda: |- #cpp
+                      id(g_cal_purga_ativa) = true;
+                      id(g_cal_wait_type) = 1;
+                      id(g_cal_serp_vazia_clicado) = false;
+                      int t_s = (int)((id(g_tft_sec_torneira_ms) * 2) / 1000);
+                      if (t_s < 45) t_s = 45;
+                      if (t_s > 90) t_s = 90;
+                      id(g_cal_cnt_s) = t_s;
+                      id(g_cal_purga_ts_ini) = millis();
+                  - script.execute: script_publicar_cal_ui_flags
+                  - text_sensor.template.publish: { id: subpasso_corrente, state: "Compressor ON: aguarde fluxo" }
+                  - switch.turn_on: rele_compressor
+                  - while:
+                      condition: { lambda: "return id(g_cal_cnt_s) > 0 && !id(g_cal_serp_vazia_clicado) && !id(g_cal_reiniciar_req) && !id(g_cal_cancelar_etapa_req);" }
+                      then:
+                        - text_sensor.template.publish:
+                            id: ultimo_alerta
+                            state: !lambda |-
+                              char buf[64];
+                              snprintf(buf, sizeof(buf), "Clique qdo parar água ( %02ds )", id(g_cal_cnt_s));
+                              return std::string(buf);
+                        - wait_until: { condition: { lambda: "return id(g_cal_serp_vazia_clicado) || id(g_cal_reiniciar_req) || id(g_cal_cancelar_etapa_req);" }, timeout: 1s }
+                        - lambda: "id(g_cal_cnt_s) -= 1;"
+                  - switch.turn_off: rele_compressor
+                  - lambda: "id(g_cal_purga_ativa) = false; id(g_cal_wait_type) = 0;"
+                  - script.execute: script_publicar_cal_ui_flags
+      - lambda: |- #cpp
+          id(g_cal_purga_ativa) = false;
+          id(g_cal_wait_type) = 0;
+          if (id(g_cal_serp_vazia_clicado) && !id(g_cal_cancelar_etapa_req)) {
+            float p_s = (id(g_cal_purga_ts_ini) > 0) ? (millis() - id(g_cal_purga_ts_ini)) / 1000.0f : 0.0f;
+            id(g_cal_purga_s) = p_s;
+            id(g_cal_vs_habilitado) = true;
+            id(ultimo_alerta).publish_state("Fluxo OK → Carga 1");
+          } else {
+            id(g_cal_vs_habilitado) = false;
+            id(g_cal_st_vs) = 2;
+            id(g_cal_st_div_qa) = 2;
+            id(ultimo_alerta).publish_state(id(g_cal_cancelar_etapa_req) ? "Purga cancelada (Vs/Qa)" : "Timeout: Vs/Qa cancelados");
+          }
+          id(g_cal_cancelar_etapa_req) = false;
+          id(g_cal_reiniciar_req) = false;
+      - script.execute: script_publicar_cal_ui_flags
 
       # ------------------------------------------------------------------
       # PASSO 2/4: Carga 1 ( T1 — enchendo serpentina e tanque )
@@ -3717,7 +3691,6 @@ script:
           id(g_cal_purga_ativa) = false;
           id(g_cal_serp_vazia_clicado) = false;
       - switch.template.publish: { id: cmd_auto_calibrar, state: OFF }
-      - switch.template.publish: { id: cmd_informar_sem_fluxo, state: OFF }
       - script.execute: script_publicar_parametros_ui
       - script.execute: script_recalcular_parametros
       - lambda: |- #cpp
@@ -3779,4 +3752,3 @@ script:
           else:
             - text_sensor.template.publish: { id: subpasso_corrente, state: "Circulando pela Serpentina..." }
       - switch.turn_on: rele_bomba
-
