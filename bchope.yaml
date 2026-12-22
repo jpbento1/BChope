@@ -2,12 +2,6 @@
 # BChope@ - Entrada de PRODUÇÃO (bchope.yaml)
 # ==============================================================================
 
-substitutions: !include parameters.yaml
-
-packages:
-  core: !include bchope_core.yaml
-
-
 packages:
   params_comum:
     substitutions: !include parameters_comum.yaml
