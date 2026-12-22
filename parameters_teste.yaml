@@ -2,7 +2,7 @@
 # BChope@ - Parâmetros Primários (TESTE)
 # ==============================================================================
 
-tv_bomba_s: "7"   # Tempo Válvula Bomba (Teste: 7 s)
+tv_bomba_s: "7"                       # Tempo Válvula Bomba (Teste: 7 s)
 tv_retorno_s: "7"                     # Tempo Válvula Retorno (Teste: 7 s)
 tv_torneira_s: "12"                   # Tempo Válvula Torneira (Teste: 12 s)
 tv_ar_s: "22"                          # Tempo Válvula Ar (Teste: 22 s)
