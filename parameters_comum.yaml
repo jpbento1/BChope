@@ -29,7 +29,7 @@ substitutions:
   div_qt: "2.0"                        # Divisor Qt Tanque Ar (Padrão: 2.0)
   delay_bomba_hw_s: "30"               # Ref. DelayBomba HW (Padrão: 30 s)
   delay_compressor_hw_s: "600"         # Ref. DelayCompressor HW (Padrão: 600 s)
-  timeout_bomba_seco_s: "20"           # Timeout Bomba Seco SW (Padrão: 20 s)
+  timeout_bomba_seco_s: "28"           # Timeout Bomba Seco SW = DelayBomba HW - 2s (Padrão: 28 s)
   timeout_bomba_continuo_s: "240"      # Timeout Bomba Contínuo SW (Padrão: 240 s)
   timeout_compressor_s: "540"          # Timeout Compressor SW (Padrão: 540 s)
   timeout_misturador_continuo_s: "180" # Timeout Misturador SW (Padrão: 180 s)
