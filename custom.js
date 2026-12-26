@@ -1,9 +1,25 @@
-// BChope@ v54 - Botão "Desligar Tudo" restrito exclusivamente aos 9 dispositivos da guia Testes + Emergência "Desligar Tudo" (amarelo) no topo de Testes + Calibração reordenada sem 1º separador + Status "Aguardando Calibração..." em âmbar + Link "Última Calibração ( Apagar )" em EOL e Calibração + Exclusividade Utilidades/Ciclos/EOL/Calibração + Bloqueio de edição de parâmetros durante operações + Blindagem anti-travamento de comandos (retry POST + Digest 401 + watchdog SSE /events c/ preservação de abas/grupos + cache de compactação anti-reflow) + "fluxo de água para descarte parou" + Configuração estilo Última Calibração (valor à direita amarelo) + EOL ordem (Configuração, Fonte Externa, Última Calibração, separador) + "fluxo de descarte parou" + Fix scroll centralizado na área livre abaixo dos grupos 1 e 2 + pulso de destaque + Fix links calibrável Grupo 6/Firmeware (normalização de espaços) + Nova ordem abas 3. Manutenção (Firmeware, EOL, Testes, Utilidades, Calibração) + Visibilidade/Bloqueio Local vs Remoto (modo=teste vs demais modos) + Taxa de Aquecimento (s/°C) substituindo Pr+Et+c_agua + Diâmetro Interno das Mangueiras (mm) e Comprimentos dos 3 trechos (cm) com volumes derivados informativos + Aba Calibração com rótulo fixo "Configuração: Com Serpentina" em amarelo (igual à EOL) + EOL Config em amarelo após Última Calibração + Zn Bomba & Torneira juntos na EOL + Fix separador Firmeware + Tips apenas por clique + Defaults (calibrável) com links + Fix estabilidade das tips (ignora auto-scroll de logs/cliques sintéticos; tip permanece aberto com mouse parado) + Aba Firmeware (10 físicas editáveis + 24 informativas) + Fix ordem abas Dev + Tips detalhadas e disparo por clique + Sem cabeçalho ESPHome + Estado fixo no topo + Calibração por Fonte/Serpentina + (opaco + separador) + Grupo Dev com abas horizontais + largura dos títulos sincronizada com o corpo + grupos recolhíveis empilhados + bloqueio remoto (ESPHome Web Server v3)
+// BChope@ v60 - Cálculo dinâmico exato de largura nas 2 colunas de 2. Sensores & Feedback (zero corte nos labels, folga mínima de 2ch até valores/checklists, 1ª coluna alinhada aos demais grupos, 2ª coluna com indentação de 3ch aproveitando espaço extra) + Layout responsivo em 2 colunas por categoria no grupo 2. Sensores & Feedback (Sensores à esquerda, Feedback à direita quando largura >= 640px) + Correção definitiva da ordem numérica 1..10 (suporte a ShadowRoot, cards por grupo, siblings planos, tabela rows e hosts Shadow DOM + CSS order + dedup wrapper) + Fix ordem estrita dos grupos (1. Estado sempre no topo + ordem numérica 1..10 imune à ordem de chegada SSE) + Troca posição/numeração dos grupos 1. Estado (topo) e 2. Sensores & Feedback (abaixo, recolhível/expansível iniciando expandido) + Push-button condicional "Apagar" (somente quando há calibração EC/CC=1, feedback Apagando.../Apagado ✓) + Calibração "Informar" meramente informativo idêntico à EOL + Todos os 8 itens de Calibração vinculados bidirecionalmente aos Grupos 6 e 9 + Fix links Firmeware + Delegação global em fase de captura imune a reciclagem Lit/tempo + Botão "Desligar Tudo" restrito exclusivamente aos 9 dispositivos da guia Testes + Emergência "Desligar Tudo" (amarelo) no topo de Testes + Calibração reordenada sem 1º separador + Status "Aguardando Calibração..." em âmbar + Link "Última Calibração ( Apagar )" em EOL e Calibração + Exclusividade Utilidades/Ciclos/EOL/Calibração + Bloqueio de edição de parâmetros durante operações + Blindagem anti-travamento de comandos (retry POST + Digest 401 + watchdog SSE /events c/ preservação de abas/grupos + cache de compactação anti-reflow) + "fluxo de água para descarte parou" + Configuração estilo Última Calibração (valor à direita amarelo) + EOL ordem (Configuração, Fonte Externa, Última Calibração, separador) + "fluxo de descarte parou" + Fix scroll centralizado na área livre abaixo dos grupos 1 e 2 + pulso de destaque + Fix links calibrável Grupo 6/Firmeware (normalização de espaços) + Nova ordem abas 3. Manutenção (Firmeware, EOL, Testes, Utilidades, Calibração) + Visibilidade/Bloqueio Local vs Remoto (modo=teste vs demais modos) + Taxa de Aquecimento (s/°C) substituindo Pr+Et+c_agua + Diâmetro Interno das Mangueiras (mm) e Comprimentos dos 3 trechos (cm) com volumes derivados informativos + Aba Calibração com rótulo fixo "Configuração: Com Serpentina" em amarelo (igual à EOL) + EOL Config em amarelo após Última Calibração + Zn Bomba & Torneira juntos na EOL + Fix separador Firmeware + Tips apenas por clique + Defaults (calibrável) com links + Fix estabilidade das tips (ignora auto-scroll de logs/cliques sintéticos; tip permanece aberto com mouse parado) + Aba Firmeware (10 físicas editáveis + 24 informativas) + Fix ordem abas Dev + Tips detalhadas e disparo por clique + Sem cabeçalho ESPHome + Estado fixo no topo + Calibração por Fonte/Serpentina + (opaco + separador) + Grupo Dev com abas horizontais + largura dos títulos sincronizada com o corpo + grupos recolhíveis empilhados + bloqueio remoto (ESPHome Web Server v3)
 (function() {
   const LOCAL_HOSTS = new Set(['192.168.31.86', 'localhost', '127.0.0.1', 'bchope.local']);
   const isRemoteAccess = !LOCAL_HOSTS.has((window.location.hostname || '').toLowerCase());
 
-  const FIXED_GROUPS = ['1. Sensores & Feedback', '2. Estado'];
+  const FIXED_GROUPS = ['1. Estado', '2. Sensores & Feedback'];
+  const COLLAPSIBLE_FIXED_GROUPS = new Set(['2. Sensores & Feedback']);
+  const SENSORS_GROUP_NAME = '2. Sensores & Feedback';
+  const SENSORS_TWO_COL_HYSTERESIS_PX = 10;
+  const SENSORS_COL_LEFT = [
+    'Temperatura Tanque',
+    'Tanque Vazio ( Boia Nível BAIXO )',
+    'Tanque Cheio ( Boia Nível ALTO )',
+    'Pressão na Torneira ( Pressostato )',
+    'Fluxo na Bomba ( Fluxostato )'
+  ];
+  const SENSORS_COL_RIGHT = [
+    'Bomba Ligada',
+    'Resistência Ligada',
+    'Compressor Ligado',
+    'Válvula Torneira Aberta'
+  ];
   const DEV_TABS = ['Firmeware', 'EOL', 'Testes', 'Utilidades', 'Calibração'];
 
   const COLLAPSIBLE_GROUPS = [
@@ -34,7 +50,7 @@
   let devExpanded = false;
   let devActiveTab = isRemoteAccess ? 'Calibração' : 'Firmeware';
   const groupOpen = {};
-  COLLAPSIBLE_GROUPS.forEach(g => {
+  [...COLLAPSIBLE_FIXED_GROUPS, ...COLLAPSIBLE_GROUPS].forEach(g => {
     groupOpen[g] = true;
   });
 
@@ -48,8 +64,18 @@
         devActiveTab = st.devActiveTab;
       }
       if (st.groupOpen && typeof st.groupOpen === 'object') {
+        const lastReload = parseInt(sessionStorage.getItem(SSE_RELOAD_GUARD_KEY) || '0', 10);
+        const isSseRecoveryReload = lastReload > 0 && (Date.now() - lastReload) < 15000;
         COLLAPSIBLE_GROUPS.forEach(g => {
           if (typeof st.groupOpen[g] === 'boolean') groupOpen[g] = st.groupOpen[g];
+        });
+        COLLAPSIBLE_FIXED_GROUPS.forEach(g => {
+          // Sempre inicia expandido ao carregar a página; só preserva estado se for recuperação automática do SSE
+          if (isSseRecoveryReload && typeof st.groupOpen[g] === 'boolean') {
+            groupOpen[g] = st.groupOpen[g];
+          } else {
+            groupOpen[g] = true;
+          }
         });
       }
     } catch (e) {}
@@ -217,7 +243,7 @@
   const COLOR_CHK3 = '#ea80fc';      // Magenta / orquídea claro (Misturador desacoplou)
   const COLOR_CAL_AUTO = '#ffd54f';  // Âmbar / dourado claro (Calibrável automático, sem checkbox)
 
-  // Cor fixa da palavra "calibrável" em Firmeware e nos grupos 6 a 10 (cor do checkbox pai ou COLOR_CAL_AUTO)
+  // Cor fixa da palavra "calibrável" em Firmeware e nos grupos 6 a 10 (cor do evento assistido ou COLOR_CAL_AUTO)
   const CALIBRATABLE_PARAM_COLORS = {
     'Tempo Válvula Bomba': COLOR_CHK2,
     'Tempo Válvula Retorno': COLOR_CHK2,
@@ -225,6 +251,13 @@
     'Tempo Válvula Ar': COLOR_CHK2,
     'Vazão Real sem Serpentina ( Bomba )': COLOR_CAL_AUTO,
     'Vazão Real sem Serpentina ( Torneira )': COLOR_CAL_AUTO,
+    'Tempo de Carga ( Bomba )': COLOR_CAL_AUTO,
+    'Tempo de Carga ( Torneira )': COLOR_CAL_AUTO,
+    'Vazão Efetiva na Serpentina ( Bomba )': COLOR_CAL_AUTO,
+    'Vazão Efetiva na Serpentina ( Torneira )': COLOR_CAL_AUTO,
+    'Redução de Vazão por Atrito ( Bomba )': COLOR_CAL_AUTO,
+    'Redução de Vazão por Atrito ( Torneira )': COLOR_CAL_AUTO,
+    'Volume da Serpentina': COLOR_CHK1,
     'Comprimento da Serpentina ( Default )': COLOR_CHK1,
     'Diâmetro Interno da Serpentina ( Default )': COLOR_CHK1,
     'Redução de Vazão — Bomba ( Default )': COLOR_CAL_AUTO,
@@ -246,6 +279,13 @@
     'Tempo Válvula Ar': { tab: 'EOL', key: '↳ Tempo Válvula Ar  [ TvA ]' },
     'Vazão Real sem Serpentina ( Bomba )': { tab: 'EOL', key: '↳ Vazão Real sem Serpentina — Bomba  [ Zn ]' },
     'Vazão Real sem Serpentina ( Torneira )': { tab: 'EOL', key: '↳ Vazão Real sem Serpentina — Torneira  [ Zn ]' },
+    'Tempo de Carga ( Bomba )': { tab: 'Calibração', key: '↳ Tempo de Carga — Bomba  [ Tc ]' },
+    'Tempo de Carga ( Torneira )': { tab: 'Calibração', key: '↳ Tempo de Carga — Torneira  [ Tc ]' },
+    'Vazão Efetiva na Serpentina ( Bomba )': { tab: 'Calibração', key: '↳ Vazão Efetiva na Serpentina — Bomba  [ Ze ]' },
+    'Vazão Efetiva na Serpentina ( Torneira )': { tab: 'Calibração', key: '↳ Vazão Efetiva na Serpentina — Torneira  [ Ze ]' },
+    'Redução de Vazão por Atrito ( Bomba )': { tab: 'Calibração', key: '↳ Redução de Vazão por Atrito — Bomba  [ Pa ]' },
+    'Redução de Vazão por Atrito ( Torneira )': { tab: 'Calibração', key: '↳ Redução de Vazão por Atrito — Torneira  [ Pa ]' },
+    'Volume da Serpentina': { tab: 'Calibração', key: '↳ Volume da Serpentina  [ Vs ]' },
     'Comprimento da Serpentina ( Default )': { tab: 'Calibração', key: '↳ Volume da Serpentina  [ Vs ]' },
     'Diâmetro Interno da Serpentina ( Default )': { tab: 'Calibração', key: '↳ Volume da Serpentina  [ Vs ]' },
     'Redução de Vazão — Bomba ( Default )': { tab: 'Calibração', key: '↳ Redução de Vazão por Atrito — Bomba  [ Pa ]' },
@@ -259,7 +299,9 @@
     'Degrau Rampa PWM Misturador': { tab: 'EOL', key: '↳ Degrau Rampa PWM Misturador' }
   };
 
+  // Todos os itens de EOL (12) e Calibração (8) apontam para seus parâmetros sempre visíveis nos Grupos 6 a 10
   const CAL_TO_PARAM_TARGET = [
+    // --- EOL (12 links) ---
     { calKey: 'Tempo Válvula Bomba  [ TvB ]', group: '6. Params ( Flash ): Válvulas e Hidráulica', param: 'Tempo Válvula Bomba' },
     { calKey: 'Tempo Válvula Retorno  [ TvR ]', group: '6. Params ( Flash ): Válvulas e Hidráulica', param: 'Tempo Válvula Retorno' },
     { calKey: 'Tempo Válvula Torneira  [ TvT ]', group: '6. Params ( Flash ): Válvulas e Hidráulica', param: 'Tempo Válvula Torneira' },
@@ -271,21 +313,44 @@
     { calKey: 'Espera Pós-Boia na Descarga', group: '7. Params ( Flash ): Limpeza e Enxágue', param: 'Espera Pós-Boia na Descarga' },
     { calKey: 'Taxa de Aquecimento', group: '8. Params ( Flash ): Térmicos', param: 'Taxa de Aquecimento' },
     { calKey: 'Histerese Térmica SW', group: '8. Params ( Flash ): Térmicos', param: 'Histerese Térmica SW' },
-    { calKey: 'Redução de Vazão por Atrito — Bomba  [ Pa ]', tab: 'Firmeware', param: 'Redução de Vazão — Bomba ( Default )' },
-    { calKey: 'Redução de Vazão por Atrito — Torneira  [ Pa ]', tab: 'Firmeware', param: 'Redução de Vazão — Torneira ( Default )' },
-    { calKey: 'Volume da Serpentina  [ Vs ]', tab: 'Firmeware', param: 'Comprimento da Serpentina ( Default )' },
-    { calKey: 'Divisor Qa Serpentina Água', group: '9. Params ( Flash ): Pneumáticos ( Secagem )', param: 'Divisor Qa Serpentina Água' },
-    { calKey: 'Tempo Extra Expulsão Balde', group: '9. Params ( Flash ): Pneumáticos ( Secagem )', param: 'Tempo Extra Expulsão Balde' }
+    { calKey: 'Tempo Extra Expulsão Balde', group: '9. Params ( Flash ): Pneumáticos ( Secagem )', param: 'Tempo Extra Expulsão Balde' },
+    // --- Calibração (todos os 8 itens -> Grupos 6 e 9) ---
+    { calKey: 'Tempo de Carga — Bomba  [ Tc ]', group: '6. Params ( Flash ): Válvulas e Hidráulica', param: 'Tempo de Carga ( Bomba )' },
+    { calKey: 'Tempo de Carga — Torneira  [ Tc ]', group: '6. Params ( Flash ): Válvulas e Hidráulica', param: 'Tempo de Carga ( Torneira )' },
+    { calKey: 'Vazão Efetiva na Serpentina — Bomba  [ Ze ]', group: '6. Params ( Flash ): Válvulas e Hidráulica', param: 'Vazão Efetiva na Serpentina ( Bomba )' },
+    { calKey: 'Vazão Efetiva na Serpentina — Torneira  [ Ze ]', group: '6. Params ( Flash ): Válvulas e Hidráulica', param: 'Vazão Efetiva na Serpentina ( Torneira )' },
+    { calKey: 'Redução de Vazão por Atrito — Bomba  [ Pa ]', group: '6. Params ( Flash ): Válvulas e Hidráulica', param: 'Redução de Vazão por Atrito ( Bomba )' },
+    { calKey: 'Redução de Vazão por Atrito — Torneira  [ Pa ]', group: '6. Params ( Flash ): Válvulas e Hidráulica', param: 'Redução de Vazão por Atrito ( Torneira )' },
+    { calKey: 'Volume da Serpentina  [ Vs ]', group: '6. Params ( Flash ): Válvulas e Hidráulica', param: 'Volume da Serpentina' },
+    { calKey: 'Divisor Qa Serpentina Água', group: '9. Params ( Flash ): Pneumáticos ( Secagem )', param: 'Divisor Qa Serpentina Água' }
   ];
+
+  function normalizeSpaces(str) {
+    return (str || '').replace(/\s+/g, ' ').trim();
+  }
+
+  // Índices normalizados para casamento imune a variações de espaços em branco
+  const CALIBRATABLE_BY_NORM = {};
+  Object.keys(CALIBRATABLE_PARAM_COLORS).forEach(k => {
+    CALIBRATABLE_BY_NORM[normalizeSpaces(k)] = { name: k, color: CALIBRATABLE_PARAM_COLORS[k] };
+  });
+  const PARAM_TO_CAL_BY_NORM = {};
+  Object.keys(PARAM_TO_CAL_TARGET).forEach(k => {
+    PARAM_TO_CAL_BY_NORM[normalizeSpaces(k)] = PARAM_TO_CAL_TARGET[k];
+  });
+  const CAL_TO_PARAM_BY_NORM = {};
+  CAL_TO_PARAM_TARGET.forEach(def => {
+    CAL_TO_PARAM_BY_NORM[normalizeSpaces(def.calKey)] = def;
+  });
 
   let lastCalTorneira = false;
   let isParamsLocked = false;
   let opTimerStartMs = null;
   let opLastLabel = '';
-
-  function normalizeSpaces(str) {
-    return (str || '').replace(/\s+/g, ' ').trim();
-  }
+  const apagarBtnState = {
+    eol: { phase: 'idle', ts: 0, row: null },
+    cal: { phase: 'idle', ts: 0, row: null }
+  };
 
   function ensureBlinkStyle(targetEl) {
     const rootNode = (targetEl && typeof targetEl.getRootNode === 'function') ? targetEl.getRootNode() : document;
@@ -305,6 +370,36 @@
       '} ' +
       '.bchope-row-flash, .bchope-row-flash > td, .bchope-row-flash > th { ' +
         'animation: bchope-row-pulse 2.6s ease-in-out 1 !important; ' +
+      '} ' +
+      '.bchope-apagar-btn { ' +
+        'display: inline-flex !important; align-items: center !important; justify-content: center !important; ' +
+        'margin-left: 8px !important; padding: 0 8px !important; height: 19px !important; min-height: 19px !important; max-height: 19px !important; ' +
+        'line-height: 17px !important; font-size: 0.80em !important; font-weight: 500 !important; ' +
+        'border-radius: 4px !important; border: 1px solid rgba(239, 154, 154, 0.78) !important; ' +
+        'background: rgba(239, 154, 154, 0.14) !important; color: #ef9a9a !important; ' +
+        'cursor: pointer !important; user-select: none !important; text-transform: none !important; ' +
+        'box-sizing: border-box !important; vertical-align: middle !important; ' +
+        'transition: background-color 0.15s ease, transform 0.08s ease, opacity 0.15s ease !important; ' +
+      '} ' +
+      '.bchope-apagar-btn:hover:not(:disabled) { ' +
+        'background: rgba(239, 154, 154, 0.30) !important; border-color: #ef9a9a !important; ' +
+      '} ' +
+      '.bchope-apagar-btn:active:not(:disabled) { ' +
+        'transform: scale(0.94) !important; background: rgba(239, 154, 154, 0.42) !important; ' +
+      '} ' +
+      '.bchope-apagar-btn[data-phase="pending"] { ' +
+        'color: #ffd54f !important; border-color: rgba(255, 213, 79, 0.75) !important; ' +
+        'background: rgba(255, 213, 79, 0.14) !important; cursor: wait !important; opacity: 0.85 !important; ' +
+      '} ' +
+      '.bchope-apagar-btn[data-phase="done"] { ' +
+        'color: #81c784 !important; border-color: rgba(129, 199, 132, 0.85) !important; ' +
+        'background: rgba(129, 199, 132, 0.16) !important; cursor: default !important; opacity: 1 !important; ' +
+      '} ' +
+      '.bchope-apagar-btn:disabled:not([data-phase="pending"]):not([data-phase="done"]) { ' +
+        'opacity: 0.4 !important; cursor: not-allowed !important; ' +
+      '} ' +
+      '.bchope-calibravel-word[data-can-nav="1"]:hover, [data-bchope-cal-nav-key][data-can-nav="1"]:hover { ' +
+        'text-decoration: underline !important; ' +
       '}';
     container.appendChild(st);
   }
@@ -437,26 +532,62 @@
     return getVisibleDevTabs().includes(tabName);
   }
 
+  let navScrollToken = 0;
+
   function scheduleFindAndScroll(predicate) {
-    const run = () => {
+    const myToken = ++navScrollToken;
+    const delays = [50, 140, 260, 420, 650];
+    let done = false;
+
+    const tryFind = (idx) => {
+      if (done || myToken !== navScrollToken) return;
       const targetRow = findRowAcrossRoots(document, (r) => {
         const rect = r.getBoundingClientRect();
         if (!rect || rect.height <= 0) return false;
         return predicate(r);
-      }) || findRowAcrossRoots(document, predicate);
-      if (targetRow) scrollToRowWithOffset(targetRow);
+      });
+      if (targetRow) {
+        done = true;
+        scrollToRowWithOffset(targetRow);
+        return;
+      }
+      if (idx + 1 < delays.length) {
+        setTimeout(() => {
+          if (typeof requestAnimationFrame === 'function') {
+            requestAnimationFrame(() => tryFind(idx + 1));
+          } else {
+            tryFind(idx + 1);
+          }
+        }, delays[idx + 1] - delays[idx]);
+      } else {
+        const fallback = findRowAcrossRoots(document, predicate);
+        if (fallback) {
+          done = true;
+          scrollToRowWithOffset(fallback);
+        }
+      }
     };
+
     setTimeout(() => {
       if (typeof requestAnimationFrame === 'function') {
-        requestAnimationFrame(() => requestAnimationFrame(run));
+        requestAnimationFrame(() => requestAnimationFrame(() => tryFind(0)));
       } else {
-        run();
+        tryFind(0);
       }
-    }, 60);
+    }, delays[0]);
+  }
+
+  function getRowLabelOnlyText(row) {
+    if (!row) return '';
+    const cells = Array.from(row.children || []);
+    const labelCell = cells.length >= 3 ? cells[1] : (cells[0] || row);
+    const clone = labelCell.cloneNode(true);
+    clone.querySelectorAll('.bchope-calibravel-tag, .bchope-cal-date, .bchope-apagar-btn, .bchope-apagar-tag').forEach(el => el.remove());
+    return normalizeSpaces(clone.textContent);
   }
 
   function navigateToCalibrationItem(paramName) {
-    const target = PARAM_TO_CAL_TARGET[paramName];
+    const target = PARAM_TO_CAL_BY_NORM[normalizeSpaces(paramName)];
     if (!target || !isTabVisible(target.tab)) return;
     const normTargetKey = normalizeSpaces(target.key);
     devExpanded = true;
@@ -483,12 +614,82 @@
     scheduleFindAndScroll((r) => {
       const raw = normalizeSpaces(r.textContent);
       if (raw.includes('↳')) return false;
-      return raw.startsWith(normParam);
+      const lbl = getRowLabelOnlyText(r);
+      if (lbl === normParam) return true;
+      return raw.startsWith(normParam) || (lbl && lbl.includes(normParam));
     });
   }
 
+  function triggerApagarCalibration(kind, btnEl) {
+    if (isRemoteAccess) return;
+    const st = apagarBtnState[kind];
+    if (!st || st.phase !== 'idle') return;
+    st.phase = 'pending';
+    st.ts = Date.now();
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.dataset.phase = 'pending';
+      btnEl.textContent = 'Apagando...';
+    }
+    const btnRow = (kind === 'eol') ? window._bchopeEolApagarBtnRow : window._bchopeCalApagarBtnRow;
+    const clicked = btnRow ? clickNativeSwitchInRow(btnRow) : false;
+    if (!clicked) {
+      const slug = (kind === 'eol') ? 'eol_apagar_calibracao' : 'cal_apagar_calibracao';
+      window.fetch(`/button/${slug}/press`, { method: 'POST', credentials: 'same-origin' }).catch(() => {});
+    }
+    setTimeout(() => {
+      if (st.phase === 'pending' && (Date.now() - st.ts) >= 4800) {
+        st.phase = 'idle';
+        applyAll();
+      }
+    }, 5000);
+  }
+
+  // Delegação global em fase de captura: imune à reciclagem de nós DOM pelo Lit e à degradação com o tempo
+  function handleDelegatedNavAction(e) {
+    const path = (typeof e.composedPath === 'function') ? e.composedPath() : [];
+    for (const node of path) {
+      if (!node || node.nodeType !== 1) continue;
+      if (node.classList && node.classList.contains('bchope-apagar-btn')) {
+        if (node.disabled || isRemoteAccess) return;
+        const kind = node.dataset.bchopeApagarKind;
+        if (kind === 'eol' || kind === 'cal') {
+          e.preventDefault();
+          e.stopPropagation();
+          hideTooltip();
+          triggerApagarCalibration(kind, node);
+          return;
+        }
+      }
+      if (node.classList && node.classList.contains('bchope-calibravel-word') && node.dataset && node.dataset.bchopeNavParam) {
+        if (node.dataset.canNav !== '1') return;
+        e.preventDefault();
+        e.stopPropagation();
+        hideTooltip();
+        navigateToCalibrationItem(node.dataset.bchopeNavParam);
+        return;
+      }
+      if (node.dataset && node.dataset.bchopeCalNavKey) {
+        if (node.dataset.canNav !== '1') return;
+        const calDef = CAL_TO_PARAM_BY_NORM[normalizeSpaces(node.dataset.bchopeCalNavKey)];
+        if (calDef) {
+          e.preventDefault();
+          e.stopPropagation();
+          hideTooltip();
+          navigateToParamItem(calDef);
+          return;
+        }
+      }
+    }
+  }
+
+  document.addEventListener('click', handleDelegatedNavAction, true);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') handleDelegatedNavAction(e);
+  }, true);
+
   const TOOLTIP_RULES = [
-    // 1. Sensores & Feedback
+    // 2. Sensores & Feedback
     { match: 'Temperatura Tanque', tip: 'Temperatura atual da água medida pelo sensor DS18B20 no tanque.' },
     { match: 'Tanque Vazio ( Boia Nível BAIXO )', tip: 'Indica nível mínimo no tanque; bloqueia a resistência para evitar aquecimento a seco.' },
     { match: 'Tanque Cheio ( Boia Nível ALTO )', tip: 'Indica tanque cheio no volume útil; encerra a carga e evita transbordamento.' },
@@ -499,15 +700,14 @@
     { match: 'Compressor Ligado', tip: 'Feedback físico de que o compressor de ar está efetivamente energizado.' },
     { match: 'Válvula Torneira Aberta', tip: 'Feedback físico de que a válvula da entrada da torneira está efetivamente acionada.' },
 
-    // 2. Estado
+    // 1. Estado
     { match: 'Processo ou Ciclo', tip: 'Mostra qual ciclo, rotina ou utilidade está em execução no momento (ou se a máquina está pronta).' },
     { match: 'Operação', tip: 'Etapa macro atual dentro do processo em andamento, acompanhada do tempo decorrido ( mm:ss ).' },
     { match: 'Passo', tip: 'Ação detalhada sendo executada na operação corrente.' },
 
     // 3. Manutenção > EOL & Calibração
     { match: 'Última Calibração', tip: 'Data e hora da última calibração doméstica concluída para a fonte selecionada (Balde ou Torneira).' },
-    { match: 'Informar: fluxo de água para descarte parou', tip: 'Marque para calibrar volume (Vs) e divisor Qa com ajuda visual; durante a purga, clique no botão quando parar de sair água no ralo.' },
-    { match: '↳ fluxo de água para descarte parou', tip: 'Na purga pneumática EOL (modo Balde), clique no aviso piscante em Status assim que cessar a água no descarte.' },
+    { match: '↳ fluxo de água para descarte parou', tip: 'Na purga pneumática (EOL modo Balde ou Calibração com serpentina), clique no aviso piscante em Status assim que cessar a água no descarte.' },
     { match: '↳ válvula parou', tip: 'No teste EOL das 4 válvulas motorizadas, clique no aviso piscante em Status assim que o motor de cada válvula parar.' },
     { match: '↳ misturador desacoplou', tip: 'Na rampa PWM EOL do misturador magnético, clique no aviso piscante em Status caso o peixinho perca o acoplamento.' },
     { match: 'Auto-Calibrar', tip: 'Inicia a rotina de medição empírica dos parâmetros com serpentina acoplada, com tempo estimado ao lado.' },
@@ -607,6 +807,13 @@
     { match: 'Volume Útil do Tanque', tip: 'Volume de água entre a boia baixa e a boia alta; régua mestra para vazões, aquecimento e diluição.\nMedição: obtido na bancada medindo em jarra graduada a água descarregada entre a boia alta e a boia baixa.' },
     { match: 'Vazão Real sem Serpentina ( Bomba )', tip: 'Vazão de referência da bomba (modo Balde) sem a serpentina acoplada.\nCálculo (EOL): Zn = (VtU / t_carga) × 60 (L/min), onde VtU = volume útil do tanque (L) e t_carga = tempo de carga em bypass (s), descontando a escorva.' },
     { match: 'Vazão Real sem Serpentina ( Torneira )', tip: 'Vazão de referência da rede hidráulica (modo Torneira) sem a serpentina acoplada.\nCálculo: Zn = (VtU / t_carga) × 60 (L/min), onde VtU = volume útil do tanque (L) e t_carga = tempo de enchimento em bypass (s).' },
+    { match: 'Tempo de Carga ( Bomba )', tip: 'Tempo real para encher o tanque via bomba com serpentina acoplada (atualizado pela Calibração e Lavagem).\nCálculo: medido na Carga 2; sem calibração, estimado por Tc = ⌈(VtU / Zn) × 60⌉ s.' },
+    { match: 'Tempo de Carga ( Torneira )', tip: 'Tempo real para encher o tanque pela pressão da torneira com serpentina acoplada (atualizado pela Calibração e Lavagem).\nCálculo: medido na Carga 2; sem calibração, estimado por Tc = ⌈(VtU / Zn) × 60⌉ s.' },
+    { match: 'Vazão Efetiva na Serpentina ( Bomba )', tip: 'Vazão real da bomba com a serpentina acoplada.\nCálculo: Ze = (VtU / Tc) × 60 na calibração; sem calibração, estimado por Ze = Zn × (1 − Pa).' },
+    { match: 'Vazão Efetiva na Serpentina ( Torneira )', tip: 'Vazão real da torneira com a serpentina acoplada.\nCálculo: Ze = (VtU / Tc) × 60 na calibração; sem calibração, estimado por Ze = Zn × (1 − Pa).' },
+    { match: 'Redução de Vazão por Atrito ( Bomba )', tip: 'Perda percentual de vazão causada pelo atrito da serpentina no modo Bomba.\nCálculo: Pa = 1 − (Ze / Zn), onde Ze = vazão efetiva com serpentina e Zn = vazão livre em bypass.' },
+    { match: 'Redução de Vazão por Atrito ( Torneira )', tip: 'Perda percentual de vazão causada pelo atrito da serpentina no modo Torneira.\nCálculo: Pa = 1 − (Ze / Zn), onde Ze = vazão efetiva com serpentina e Zn = vazão livre em bypass.' },
+    { match: 'Volume da Serpentina', tip: 'Volume interno da serpentina usado nos cálculos de enxágue e secagem.\nCálculo: Vs = (Ze / 60) × (T1 − T2) na calibração; fallback teórico: Vs = π × (Ds/2)² × (Ls × 100) / 1000.' },
     { match: 'Espera Pós-Boia na Descarga', tip: 'Tempo que a bomba continua ligada após a boia baixa atuar para esgotar o fundo do tanque.\nCálculo (EOL): cronometrado automaticamente da boia baixa até o fluxostato cair para OFF (estimativa inicial: 10 s).' },
     { match: 'Pulsos de Diluição', tip: 'Telemetria calculada: quantidade (N) e duração (Tp) de cada pulso da bomba para diluir o percarbonato.\nCálculo: N = ⌈(VtU × f_ren) / Vd⌉ e Tp = ⌈(Vd / Zn) × 60⌉ s, onde VtU = volume útil, f_ren = renovação de água, Vd = volume do dispenser e Zn = vazão livre da bomba.' },
     { match: 'Taxa de Aquecimento', tip: 'Tempo real necessário para aquecer o tanque em 1 °C (em s/°C), calibrável na EOL e auto-atualizado durante a Lavagem.\nCálculo: taxa = dt / ΔT (s/°C), onde dt = tempo de aquecimento (s) e ΔT = elevação de temperatura (°C); tempo previsto = taxa × (T_alvo − Ta).' },
@@ -714,8 +921,8 @@
     if (row.dataset.bchopeCalCfg === '1' || (txt.startsWith('Configuração') && txt.includes('Com Serpentina'))) {
       return 'Montagem obrigatória da Calibração: mantenha a serpentina da chopeira conectada à máquina.';
     }
-    if (txt === 'Informar') {
-      return 'Eventos assistidos obrigatórios durante a EOL: confirme cada etapa clicando no aviso em destaque na barra Status.';
+    if (txt === 'Informar' || normRaw.includes('Informar [Cal]')) {
+      return 'Eventos assistidos obrigatórios durante a rotina: confirme cada etapa clicando no aviso piscante em destaque na barra Status.';
     }
     if (row.dataset.bchopeEolAutoCal === '1' || normRaw.includes('Auto-Calibrar [EOL]')) {
       return 'Inicia a calibração completa de fábrica (EOL) em modo bypass para todos os parâmetros da Camada 2 (com tempo estimado ao lado).';
@@ -786,6 +993,7 @@
         node.classList.contains('bchope-cal-chk') ||
         node.classList.contains('bchope-calibravel-word') ||
         node.classList.contains('bchope-apagar-link') ||
+        node.classList.contains('bchope-apagar-btn') ||
         node.classList.contains('bchope-restart-link') ||
         node.classList.contains('bchope-cancel-link') ||
         node.classList.contains('bchope-dev-tab') ||
@@ -973,12 +1181,19 @@
     }
   }
 
+  function isNavLinkElement(el) {
+    if (!el || el.nodeType !== 1) return false;
+    if (el.dataset && (el.dataset.bchopeGroupBound || el.dataset.bchopeNavParam || el.dataset.bchopeCalNavKey)) return true;
+    if (el.classList && (el.classList.contains('bchope-calibravel-word') || el.classList.contains('bchope-calibravel-tag'))) return true;
+    return false;
+  }
+
   function applyRemoteLockInRoot(root) {
     if (!isRemoteAccess || !root) return;
 
     const controls = root.querySelectorAll('button, input, select, textarea, [role="switch"], [role="button"], [class*="switch"], [class*="button"], [class*="toggle"]');
     controls.forEach(el => {
-      if (el.dataset.bchopeGroupBound || el.closest('.bchope-dev-bar')) return;
+      if (isNavLinkElement(el) || el.closest('.bchope-dev-bar')) return;
       freezeElement(el, false);
     });
 
@@ -986,12 +1201,19 @@
     rows.forEach(row => {
       const txt = cleanText(row);
       if (ALL_GROUPS.includes(txt) || row.closest('.bchope-dev-bar')) return;
-      const hasControl = row.querySelector('button, input, select, textarea, [role="switch"], [role="button"], [class*="switch"], [class*="button"], [class*="toggle"]');
-      if (hasControl) {
-        freezeElement(row, true);
-        row.querySelectorAll('*').forEach(child => {
-          if (!child.dataset.bchopeGroupBound) freezeElement(child, false);
-        });
+      const hasNav = !!row.querySelector('.bchope-calibravel-word, [data-bchope-cal-nav-key]');
+      const rowCtrls = Array.from(row.querySelectorAll('button, input, select, textarea, [role="switch"], [role="button"], [class*="switch"], [class*="button"], [class*="toggle"]'))
+        .filter(c => !isNavLinkElement(c));
+      if (rowCtrls.length > 0) {
+        if (!hasNav) {
+          freezeElement(row, true);
+          row.querySelectorAll('*').forEach(child => {
+            if (!isNavLinkElement(child)) freezeElement(child, false);
+          });
+        } else {
+          // Mantém o link de navegação clicável congelando apenas os controles de escrita/acionamento
+          rowCtrls.forEach(c => freezeElement(c, false));
+        }
       }
     });
   }
@@ -1003,17 +1225,142 @@
       header = header.parentElement;
     }
 
-    let sib = header.nextElementSibling;
-    if (sib && !ALL_GROUPS.includes(cleanText(sib)) && !sib.classList.contains('bchope-dev-bar')) {
-      return { type: 'container', header, body: sib };
-    }
-
-    const tr = header.closest('tr');
+    // Se o cabeçalho ficou dentro de uma <tr> (e não subiu para <thead>), trata como tabela em linhas (rows)
+    const tr = (header.tagName === 'TR') ? header : header.closest('tr');
     if (tr) {
       return { type: 'rows', header: tr, body: null };
     }
 
+    let sib = header.nextElementSibling;
+    if (
+      sib &&
+      !ALL_GROUPS.includes(cleanText(sib)) &&
+      !sib.classList.contains('bchope-dev-bar') &&
+      !sib.classList.contains('bchope-top-sticky')
+    ) {
+      return { type: 'container', header, body: sib };
+    }
+
     return { type: 'none', header, body: null };
+  }
+
+  function getDirectChildren(parent) {
+    return parent ? Array.from(parent.children || []) : [];
+  }
+
+  function getParentSkippingSticky(node) {
+    let p = node ? node.parentNode : null;
+    if (p && p.nodeType === 1 && p.classList && p.classList.contains('bchope-top-sticky')) {
+      p = p.parentNode;
+    }
+    return p;
+  }
+
+  function getAncestorsChain(node) {
+    const out = [];
+    let cur = node;
+    while (cur) {
+      out.push(cur);
+      cur = cur.parentNode;
+    }
+    return out;
+  }
+
+  // Encontra o ancestral comum mais próximo de todos os grupos (Element ou ShadowRoot), ignorando .bchope-top-sticky
+  function findCommonGroupParent(groups) {
+    const valid = (groups || []).filter(g => g && g.info && g.info.header);
+    if (!valid.length) return null;
+    if (valid.length === 1) {
+      return getParentSkippingSticky(valid[0].info.header);
+    }
+    let common = getAncestorsChain(getParentSkippingSticky(valid[0].info.header));
+    for (let i = 1; i < valid.length; i++) {
+      const ancSet = new Set(getAncestorsChain(getParentSkippingSticky(valid[i].info.header)));
+      common = common.filter(n => ancSet.has(n));
+    }
+    for (const n of common) {
+      if (n && n.nodeType === 1 && n.classList && n.classList.contains('bchope-top-sticky')) continue;
+      return n;
+    }
+    return common[0] || null;
+  }
+
+  // Retorna os nós de topo do grupo sob commonParent (ou wrapper):
+  // - Layout plano (header + body filhos diretos): [header, body]
+  // - Layout com card envolvendo header + body: [card]
+  function getGroupTopNodes(info, commonParent, wrapper) {
+    if (!info || !info.header || !commonParent) return [];
+    const hp = info.header.parentNode;
+    if (hp === commonParent || (wrapper && hp === wrapper)) {
+      const nodes = [info.header];
+      if (info.body && (info.body.parentNode === commonParent || (wrapper && info.body.parentNode === wrapper))) {
+        nodes.push(info.body);
+      }
+      return nodes;
+    }
+    let cur = info.header;
+    while (cur && cur.parentNode && cur.parentNode !== commonParent && cur.parentNode !== wrapper) {
+      cur = cur.parentNode;
+    }
+    if (cur && (cur.parentNode === commonParent || (wrapper && cur.parentNode === wrapper))) {
+      return [cur];
+    }
+    return [info.header, ...(info.body ? [info.body] : [])];
+  }
+
+  // Reordena nós filhos em sequência exata (sem bug de anchor e sem reflow se já estiverem na ordem)
+  function reorderChildrenSequence(parent, desiredNodes, pinToTop) {
+    if (!parent || !desiredNodes || !desiredNodes.length) return;
+    const seen = new Set();
+    const valid = [];
+    desiredNodes.forEach(n => {
+      if (n && !seen.has(n)) {
+        seen.add(n);
+        valid.push(n);
+      }
+    });
+    if (!valid.length) return;
+
+    const curChildren = getDirectChildren(parent);
+    let inOrder = true;
+    if (pinToTop) {
+      if (curChildren.length < valid.length) {
+        inOrder = false;
+      } else {
+        for (let i = 0; i < valid.length; i++) {
+          if (curChildren[i] !== valid[i]) {
+            inOrder = false;
+            break;
+          }
+        }
+      }
+    } else {
+      const present = curChildren.filter(ch => seen.has(ch));
+      if (present.length !== valid.length) {
+        inOrder = false;
+      } else {
+        for (let i = 0; i < valid.length; i++) {
+          if (present[i] !== valid[i]) {
+            inOrder = false;
+            break;
+          }
+        }
+      }
+    }
+
+    if (!inOrder) {
+      let prev = null;
+      valid.forEach(node => {
+        if (!prev) {
+          if (parent.firstElementChild !== node) {
+            parent.insertBefore(node, parent.firstChild);
+          }
+        } else if (node.parentNode !== parent || prev.nextElementSibling !== node) {
+          parent.insertBefore(node, prev.nextSibling);
+        }
+        prev = node;
+      });
+    }
   }
 
   function measureBodyMetrics(bodyEl) {
@@ -1093,7 +1440,13 @@
           info.body.style.setProperty('display', 'none', 'important');
         }
       } else {
-        info.body.style.removeProperty('display');
+        if (info.body.dataset && info.body.dataset.bchopeSensors2Col === '1') {
+          if (info.body.style.display === 'none') {
+            info.body.style.setProperty('display', 'grid', 'important');
+          }
+        } else {
+          info.body.style.removeProperty('display');
+        }
         info.body.style.removeProperty('width');
         info.body.style.removeProperty('flex');
         info.body.style.removeProperty('grid-column');
@@ -1224,7 +1577,7 @@
     row.style.setProperty('align-items', 'center', 'important');
 
     row.querySelectorAll('td, th, div, span, label, input, button').forEach(el => {
-      if (el.classList && (el.classList.contains('bchope-cal-date') || el.classList.contains('bchope-caret') || el.classList.contains('bchope-calibravel-tag') || el.classList.contains('bchope-calibravel-word') || el.classList.contains('bchope-informar-u') || el.classList.contains('bchope-restart-link') || el.classList.contains('bchope-cancel-link') || el.classList.contains('bchope-op-timer') || el.classList.contains('bchope-eol-cfg-hi') || el.classList.contains('bchope-apagar-tag') || el.classList.contains('bchope-apagar-link'))) return;
+      if (el.classList && (el.classList.contains('bchope-cal-date') || el.classList.contains('bchope-caret') || el.classList.contains('bchope-calibravel-tag') || el.classList.contains('bchope-calibravel-word') || el.classList.contains('bchope-informar-u') || el.classList.contains('bchope-restart-link') || el.classList.contains('bchope-cancel-link') || el.classList.contains('bchope-op-timer') || el.classList.contains('bchope-eol-cfg-hi') || el.classList.contains('bchope-apagar-tag') || el.classList.contains('bchope-apagar-link') || el.classList.contains('bchope-apagar-btn'))) return;
       compactInnerControl(el);
     });
     // Também compacta custom elements filhos que possuam shadowRoot (ex: esp-switch, esp-number, esp-button)
@@ -1249,53 +1602,576 @@
     });
   }
 
-  function applyFixedTopGroups(fixedList, refMetrics) {
+  let _bchopeMeasureCtx = null;
+  function measureTextPx(text, refEl) {
+    if (!text) return 0;
+    try {
+      if (!_bchopeMeasureCtx) {
+        const c = document.createElement('canvas');
+        _bchopeMeasureCtx = c.getContext('2d');
+      }
+      if (_bchopeMeasureCtx) {
+        const cs = refEl ? getComputedStyle(refEl) : null;
+        const fontStr = (cs && cs.font && cs.font.trim())
+          ? cs.font
+          : `${(cs && cs.fontWeight) || '400'} ${(cs && cs.fontSize) || '14px'} ${(cs && cs.fontFamily) || 'sans-serif'}`;
+        _bchopeMeasureCtx.font = fontStr;
+        return _bchopeMeasureCtx.measureText(text).width;
+      }
+    } catch (e) {}
+    return text.length * 7.8;
+  }
+
+  function measureValueCellPx(valCell, isTempRow) {
+    if (!valCell) return isTempRow ? 62 : 34;
+    const rawTxt = normalizeSpaces(valCell.textContent || '');
+    const txtW = rawTxt ? measureTextPx(rawTxt, valCell) : 0;
+    let floorW = isTempRow
+      ? measureTextPx('100.0 °C', valCell)
+      : Math.max(measureTextPx('OFF', valCell), 28);
+
+    let visualW = 0;
+    const scanVisual = (node) => {
+      if (!node || !node.querySelectorAll) return;
+      node.querySelectorAll('svg, img, input, button, [role="switch"], [class*="switch"], [class*="badge"], [class*="icon"], [class*="check"]').forEach(el => {
+        const r = el.getBoundingClientRect();
+        if (r && r.width > 0 && r.width <= 110 && r.width > visualW) {
+          visualW = r.width;
+        }
+      });
+      node.querySelectorAll('*').forEach(el => {
+        if (el.shadowRoot) scanVisual(el.shadowRoot);
+      });
+    };
+    scanVisual(valCell);
+    return Math.ceil(Math.max(txtW, floorW, visualW) + 6);
+  }
+
+  function hasVisibleIconContent(cell) {
+    if (!cell) return false;
+    if (cell.querySelector('svg, img, canvas')) return true;
+    const txt = cleanText(cell);
+    return txt.length > 0;
+  }
+
+  function captureNativeRowMetrics(row, refEstadoIndentPx) {
+    if (!row || row.dataset.bchopeSensorsMetricsCaptured === '1') return;
+    const cells = Array.from(row.children || []);
+    if (cells.length < 2) return;
+    const rowRect = row.getBoundingClientRect();
+    if (!rowRect || rowRect.width <= 50) return;
+
+    const labelCell = cells.length >= 3 ? cells[1] : cells[0];
+    const lblRect = labelCell.getBoundingClientRect();
+    const csRow = getComputedStyle(row);
+    const padL = parseFloat(csRow.paddingLeft) || 0;
+    const padR = parseFloat(csRow.paddingRight) || 0;
+    let totalIndent = (lblRect && lblRect.left >= rowRect.left)
+      ? Math.round(lblRect.left - rowRect.left)
+      : 0;
+    if (totalIndent <= 0 && refEstadoIndentPx > 0) {
+      totalIndent = refEstadoIndentPx;
+    }
+    const iconTrack = (cells.length >= 3)
+      ? Math.max(0, Math.round(totalIndent - padL))
+      : 0;
+
+    row.dataset.bchopeOrigPadLeft = String(Math.round(padL));
+    row.dataset.bchopeOrigPadRight = String(Math.round(padR));
+    row.dataset.bchopeOrigTotalIndent = String(totalIndent);
+    row.dataset.bchopeOrigIconTrack = String(iconTrack);
+    row.dataset.bchopeSensorsMetricsCaptured = '1';
+  }
+
+  function clearSensorsRowStyles(row) {
+    if (!row) return;
+    delete row.dataset.bchopeSensorsCol;
+    row.style.removeProperty('grid-column');
+    row.style.removeProperty('grid-row');
+    row.style.removeProperty('min-width');
+    row.style.removeProperty('width');
+    row.style.removeProperty('border-left');
+    row.style.removeProperty('padding-left');
+    row.style.removeProperty('padding-right');
+    row.style.removeProperty('margin-left');
+    row.style.removeProperty('column-gap');
+    row.style.removeProperty('gap');
+    row.style.removeProperty('grid-template-columns');
+    if (row.dataset.bchopeSensorsFlex === '1') {
+      delete row.dataset.bchopeSensorsFlex;
+      row.style.removeProperty('display');
+      row.style.removeProperty('align-items');
+      row.style.removeProperty('justify-content');
+      row.style.removeProperty('flex-wrap');
+    }
+    Array.from(row.children || []).forEach(cell => {
+      if (cell.dataset && cell.dataset.bchopeSensorsHiddenIcon === '1') {
+        delete cell.dataset.bchopeSensorsHiddenIcon;
+        cell.style.removeProperty('display');
+      }
+      cell.style.removeProperty('flex');
+      cell.style.removeProperty('width');
+      cell.style.removeProperty('min-width');
+      cell.style.removeProperty('max-width');
+      cell.style.removeProperty('overflow');
+      cell.style.removeProperty('text-overflow');
+      cell.style.removeProperty('white-space');
+      cell.style.removeProperty('padding-left');
+      cell.style.removeProperty('padding-right');
+      cell.style.removeProperty('margin-left');
+      cell.style.removeProperty('margin-right');
+      cell.style.removeProperty('justify-self');
+      cell.style.removeProperty('text-align');
+      Array.from(cell.children || []).forEach(ch => {
+        if (ch.dataset && ch.dataset.bchopeSensorsLabelInner === '1') {
+          delete ch.dataset.bchopeSensorsLabelInner;
+          ch.style.removeProperty('overflow');
+          ch.style.removeProperty('text-overflow');
+          ch.style.removeProperty('max-width');
+          ch.style.removeProperty('white-space');
+        }
+      });
+    });
+  }
+
+  function applySingleColUnclippedRow(row, col1IconTrackPx) {
+    const cells = Array.from(row.children || []);
+    if (cells.length < 2) return;
+    const hasIconSlot = cells.length >= 3;
+    const iconCell = hasIconSlot ? cells[0] : null;
+    const labelCell = hasIconSlot ? cells[1] : cells[0];
+    const valCell = cells[cells.length - 1];
+
+    row.dataset.bchopeSensorsFlex = '1';
+    row.style.setProperty('display', 'flex', 'important');
+    row.style.setProperty('align-items', 'center', 'important');
+    row.style.setProperty('justify-content', 'space-between', 'important');
+    row.style.setProperty('flex-wrap', 'nowrap', 'important');
+    row.style.setProperty('column-gap', '0', 'important');
+    row.style.setProperty('gap', '0', 'important');
+    row.style.setProperty('width', '100%', 'important');
+    row.style.setProperty('min-width', '0', 'important');
+    row.style.setProperty('box-sizing', 'border-box', 'important');
+
+    if (iconCell) {
+      if (iconCell.dataset && iconCell.dataset.bchopeSensorsHiddenIcon === '1') {
+        delete iconCell.dataset.bchopeSensorsHiddenIcon;
+        iconCell.style.removeProperty('display');
+      }
+      if (col1IconTrackPx > 0) {
+        iconCell.style.setProperty('flex', `0 0 ${col1IconTrackPx}px`, 'important');
+        iconCell.style.setProperty('width', `${col1IconTrackPx}px`, 'important');
+        iconCell.style.setProperty('min-width', `${col1IconTrackPx}px`, 'important');
+      } else {
+        iconCell.style.setProperty('flex', '0 0 auto', 'important');
+      }
+    }
+
+    labelCell.style.setProperty('flex', '1 1 auto', 'important');
+    labelCell.style.setProperty('min-width', '0', 'important');
+    labelCell.style.setProperty('max-width', 'none', 'important');
+    labelCell.style.setProperty('width', 'auto', 'important');
+    labelCell.style.setProperty('overflow', 'visible', 'important');
+    labelCell.style.setProperty('text-overflow', 'clip', 'important');
+    labelCell.style.setProperty('white-space', 'nowrap', 'important');
+    labelCell.style.setProperty('text-align', 'left', 'important');
+    Array.from(labelCell.children || []).forEach(ch => {
+      if (ch.nodeType === 1) {
+        ch.dataset.bchopeSensorsLabelInner = '1';
+        ch.style.setProperty('overflow', 'visible', 'important');
+        ch.style.setProperty('text-overflow', 'clip', 'important');
+        ch.style.setProperty('max-width', 'none', 'important');
+        ch.style.setProperty('white-space', 'nowrap', 'important');
+      }
+    });
+
+    valCell.style.setProperty('flex', '0 0 auto', 'important');
+    valCell.style.setProperty('width', 'auto', 'important');
+    valCell.style.setProperty('min-width', '0', 'important');
+    valCell.style.setProperty('max-width', 'none', 'important');
+    valCell.style.setProperty('margin-left', 'auto', 'important');
+    valCell.style.setProperty('padding-left', '2ch', 'important');
+    valCell.style.setProperty('padding-right', '0', 'important');
+    valCell.style.setProperty('white-space', 'nowrap', 'important');
+    valCell.style.setProperty('text-align', 'right', 'important');
+    valCell.style.setProperty('overflow', 'visible', 'important');
+  }
+
+  function applySensorsTwoColumnLayout(info, ownMetrics, refEstadoInfo) {
+    if (!info || !info.body) return;
+    const allRows = Array.from(info.body.querySelectorAll('tr, .entity-row'));
+    if (!allRows.length) return;
+
+    const rowContainer = allRows[0].parentElement;
+    if (!rowContainer) return;
+    const directRows = allRows.filter(r => r.parentElement === rowContainer);
+    if (!directRows.length) return;
+
+    const parentTable = (rowContainer.tagName === 'TBODY' || rowContainer.tagName === 'THEAD')
+      ? rowContainer.closest('table')
+      : null;
+
+    // Mede o alinhamento esquerdo de referência em "1. Estado" para garantir que a 1ª coluna permaneça 100% alinhada
+    let refEstadoIndentPx = 0;
+    if (refEstadoInfo && refEstadoInfo.body) {
+      const estRow = refEstadoInfo.body.querySelector('tr, .entity-row');
+      if (estRow) {
+        const estCells = Array.from(estRow.children || []);
+        if (estCells.length >= 2) {
+          const estLbl = estCells.length >= 3 ? estCells[1] : estCells[0];
+          const er = estRow.getBoundingClientRect();
+          const lr = estLbl.getBoundingClientRect();
+          if (er && lr && er.width > 50 && lr.left >= er.left) {
+            refEstadoIndentPx = Math.round(lr.left - er.left);
+          }
+        }
+      }
+    }
+
+    // Captura métricas nativas antes de qualquer override
+    directRows.forEach(r => captureNativeRowMetrics(r, refEstadoIndentPx));
+
+    // Classifica por categoria: Coluna 1 = Sensores, Coluna 2 = Feedback
+    const leftItems = [];
+    const rightItems = [];
+    const extraItems = [];
+
+    directRows.forEach((row, domIdx) => {
+      const lbl = getRowLabelOnlyText(row);
+      const raw = normalizeSpaces(cleanText(row));
+      const lIdx = SENSORS_COL_LEFT.findIndex(k => lbl === normalizeSpaces(k) || raw.startsWith(normalizeSpaces(k)));
+      if (lIdx !== -1) {
+        leftItems.push({ row, order: lIdx, lbl });
+        return;
+      }
+      const rIdx = SENSORS_COL_RIGHT.findIndex(k => lbl === normalizeSpaces(k) || raw.startsWith(normalizeSpaces(k)));
+      if (rIdx !== -1) {
+        rightItems.push({ row, order: rIdx, lbl });
+        return;
+      }
+      extraItems.push({ row, order: 100 + domIdx, lbl });
+    });
+
+    leftItems.sort((a, b) => a.order - b.order);
+    rightItems.sort((a, b) => a.order - b.order);
+    extraItems.forEach(item => {
+      if (rightItems.length < leftItems.length) rightItems.push(item);
+      else leftItems.push(item);
+    });
+
+    // Calcula largura exata necessária (em px reais) para zero cortes + >= 2ch entre label e valor
+    const sampleRow = directRows[0];
+    const sampleCells = Array.from(sampleRow.children || []);
+    const sampleLblCell = sampleCells.length >= 3 ? sampleCells[1] : (sampleCells[0] || sampleRow);
+    const chPx = Math.max(7, measureTextPx('0', sampleLblCell));
+    const gap2ChPx = Math.ceil(2 * chPx);
+    const indent3ChPx = Math.ceil(3 * chPx);
+    const col1RightPadPx = 12;
+
+    const origPadL = parseFloat(sampleRow.dataset.bchopeOrigPadLeft || '0') || 0;
+    const origPadR = parseFloat(sampleRow.dataset.bchopeOrigPadRight || '8') || 8;
+    const origTotalIndent = parseFloat(sampleRow.dataset.bchopeOrigTotalIndent || '0') || refEstadoIndentPx || 0;
+    const origIconTrack = parseFloat(sampleRow.dataset.bchopeOrigIconTrack || '0') || Math.max(0, origTotalIndent - origPadL);
+
+    let col1MinW = 0;
+    leftItems.forEach(({ row, lbl }) => {
+      const cells = Array.from(row.children || []);
+      const lblCell = cells.length >= 3 ? cells[1] : (cells[0] || row);
+      const valCell = cells.length >= 2 ? cells[cells.length - 1] : null;
+      const isTemp = lbl.toLowerCase().includes('temperatura');
+      const lblW = Math.ceil(measureTextPx(lbl, lblCell)) + 4;
+      const valW = measureValueCellPx(valCell, isTemp);
+      const needW = Math.ceil(origTotalIndent + lblW + gap2ChPx + valW + col1RightPadPx);
+      if (needW > col1MinW) col1MinW = needW;
+    });
+
+    let col2MinW = 0;
+    rightItems.forEach(({ row, lbl }) => {
+      const cells = Array.from(row.children || []);
+      const iconCell = cells.length >= 3 ? cells[0] : null;
+      const lblCell = cells.length >= 3 ? cells[1] : (cells[0] || row);
+      const valCell = cells.length >= 2 ? cells[cells.length - 1] : null;
+      const hasIcon = hasVisibleIconContent(iconCell);
+      let iconExtra = 0;
+      if (hasIcon && iconCell) {
+        const ir = iconCell.getBoundingClientRect();
+        iconExtra = Math.ceil((ir && ir.width > 0 && ir.width <= 32 ? ir.width : 18) + 4);
+      }
+      const lblW = Math.ceil(measureTextPx(lbl, lblCell)) + 4;
+      const valW = measureValueCellPx(valCell, false);
+      const needW = Math.ceil(indent3ChPx + iconExtra + lblW + gap2ChPx + valW + origPadR + 2);
+      if (needW > col2MinW) col2MinW = needW;
+    });
+
+    const minTotalTwoColW = col1MinW + col2MinW + 2;
+
+    const bodyRect = info.body.getBoundingClientRect();
+    const contRect = rowContainer.getBoundingClientRect();
+    const availW = Math.max(
+      (bodyRect && bodyRect.width > 50) ? bodyRect.width : 0,
+      (contRect && contRect.width > 50) ? contRect.width : 0,
+      (ownMetrics && ownMetrics.width > 50) ? ownMetrics.width : 0
+    );
+
+    const wasTwoCol = (rowContainer.dataset.bchopeSensors2Col === '1');
+    const threshold = wasTwoCol ? (minTotalTwoColW - SENSORS_TWO_COL_HYSTERESIS_PX) : minTotalTwoColW;
+    const useTwoCols = (availW >= threshold) && (leftItems.length >= 1) && (rightItems.length >= 1);
+
+    if (!useTwoCols) {
+      if (wasTwoCol) {
+        delete rowContainer.dataset.bchopeSensors2Col;
+        rowContainer.style.removeProperty('display');
+        rowContainer.style.removeProperty('grid-template-columns');
+        rowContainer.style.removeProperty('column-gap');
+        rowContainer.style.removeProperty('row-gap');
+        if (rowContainer !== info.body) {
+          rowContainer.style.removeProperty('width');
+          rowContainer.style.removeProperty('box-sizing');
+        }
+        if (parentTable && parentTable.dataset.bchopeSensorsTable === '1') {
+          delete parentTable.dataset.bchopeSensorsTable;
+          parentTable.style.removeProperty('display');
+          parentTable.style.removeProperty('width');
+        }
+        directRows.forEach(clearSensorsRowStyles);
+      }
+      // Mesmo em 1 coluna (telas estreitas), maximiza o label e mantém folga mínima de 2ch até o valor
+      directRows.forEach(row => applySingleColUnclippedRow(row, origIconTrack));
+      return;
+    }
+
+    if (parentTable) {
+      parentTable.dataset.bchopeSensorsTable = '1';
+      parentTable.style.setProperty('display', 'block', 'important');
+      parentTable.style.setProperty('width', '100%', 'important');
+    }
+
+    // Distribui o espaço excedente: garante 100% do mínimo sem corte em ambas e amplia o espaço da coluna direita
+    // (aproveitando a vantagem da indentação reduzida de 3ch na 2ª coluna)
+    const extraW = Math.max(0, Math.floor(availW - minTotalTwoColW));
+    const col1FinalW = col1MinW + Math.floor(extraW * 0.42);
+
+    rowContainer.dataset.bchopeSensors2Col = '1';
+    rowContainer.style.setProperty('display', 'grid', 'important');
+    rowContainer.style.setProperty('grid-template-columns', `${col1FinalW}px minmax(${col2MinW}px, 1fr)`, 'important');
+    rowContainer.style.setProperty('column-gap', '0', 'important');
+    rowContainer.style.setProperty('row-gap', '0', 'important');
+    rowContainer.style.setProperty('width', '100%', 'important');
+    rowContainer.style.setProperty('box-sizing', 'border-box', 'important');
+
+    const placeRow = (row, colNum, rowNum) => {
+      const cells = Array.from(row.children || []);
+      const hasIconSlot = cells.length >= 3;
+      const iconCell = hasIconSlot ? cells[0] : null;
+      const labelCell = hasIconSlot ? cells[1] : (cells[0] || row);
+      const valCell = cells.length >= 2 ? cells[cells.length - 1] : null;
+
+      row.dataset.bchopeSensorsCol = String(colNum);
+      row.dataset.bchopeSensorsFlex = '1';
+      row.style.setProperty('grid-column', String(colNum), 'important');
+      row.style.setProperty('grid-row', String(rowNum), 'important');
+      row.style.setProperty('display', 'flex', 'important');
+      row.style.setProperty('align-items', 'center', 'important');
+      row.style.setProperty('justify-content', 'space-between', 'important');
+      row.style.setProperty('flex-wrap', 'nowrap', 'important');
+      row.style.setProperty('column-gap', '0', 'important');
+      row.style.setProperty('gap', '0', 'important');
+      row.style.setProperty('min-width', '0', 'important');
+      row.style.setProperty('width', '100%', 'important');
+      row.style.setProperty('box-sizing', 'border-box', 'important');
+
+      if (colNum === 1) {
+        // 1ª coluna: preserva exatamente o alinhamento esquerdo dos outros grupos
+        row.style.removeProperty('border-left');
+        row.style.removeProperty('padding-left');
+        row.style.removeProperty('margin-left');
+        row.style.setProperty('padding-right', `${col1RightPadPx}px`, 'important');
+
+        if (iconCell) {
+          if (iconCell.dataset && iconCell.dataset.bchopeSensorsHiddenIcon === '1') {
+            delete iconCell.dataset.bchopeSensorsHiddenIcon;
+            iconCell.style.removeProperty('display');
+          }
+          if (origIconTrack > 0) {
+            iconCell.style.setProperty('flex', `0 0 ${origIconTrack}px`, 'important');
+            iconCell.style.setProperty('width', `${origIconTrack}px`, 'important');
+            iconCell.style.setProperty('min-width', `${origIconTrack}px`, 'important');
+            iconCell.style.setProperty('padding-left', '0', 'important');
+            iconCell.style.setProperty('padding-right', '0', 'important');
+            iconCell.style.setProperty('margin-left', '0', 'important');
+            iconCell.style.setProperty('margin-right', '0', 'important');
+          } else {
+            iconCell.style.setProperty('flex', '0 0 auto', 'important');
+          }
+        }
+        labelCell.style.removeProperty('padding-left');
+        labelCell.style.removeProperty('margin-left');
+      } else {
+        // 2ª coluna: indentação de exatamente 3 caracteres a partir do limite esquerdo da coluna
+        row.style.setProperty('border-left', '1px solid rgba(255, 255, 255, 0.14)', 'important');
+        row.style.setProperty('padding-left', '3ch', 'important');
+        row.style.setProperty('margin-left', '0', 'important');
+        row.style.removeProperty('padding-right');
+
+        if (iconCell) {
+          if (!hasVisibleIconContent(iconCell)) {
+            iconCell.dataset.bchopeSensorsHiddenIcon = '1';
+            iconCell.style.setProperty('display', 'none', 'important');
+          } else {
+            if (iconCell.dataset && iconCell.dataset.bchopeSensorsHiddenIcon === '1') {
+              delete iconCell.dataset.bchopeSensorsHiddenIcon;
+              iconCell.style.removeProperty('display');
+            }
+            iconCell.style.setProperty('flex', '0 0 auto', 'important');
+            iconCell.style.setProperty('width', 'auto', 'important');
+            iconCell.style.setProperty('min-width', '0', 'important');
+            iconCell.style.setProperty('padding-left', '0', 'important');
+            iconCell.style.setProperty('padding-right', '4px', 'important');
+            iconCell.style.setProperty('margin-left', '0', 'important');
+            iconCell.style.setProperty('margin-right', '0', 'important');
+          }
+        }
+        labelCell.style.setProperty('padding-left', '0', 'important');
+        labelCell.style.setProperty('margin-left', '0', 'important');
+      }
+
+      // Dá o maior espaço possível para o label sem nenhum corte
+      labelCell.style.setProperty('flex', '1 1 auto', 'important');
+      labelCell.style.setProperty('min-width', '0', 'important');
+      labelCell.style.setProperty('max-width', 'none', 'important');
+      labelCell.style.setProperty('width', 'auto', 'important');
+      labelCell.style.setProperty('overflow', 'visible', 'important');
+      labelCell.style.setProperty('text-overflow', 'clip', 'important');
+      labelCell.style.setProperty('white-space', 'nowrap', 'important');
+      labelCell.style.setProperty('text-align', 'left', 'important');
+      Array.from(labelCell.children || []).forEach(ch => {
+        if (ch.nodeType === 1) {
+          ch.dataset.bchopeSensorsLabelInner = '1';
+          ch.style.setProperty('overflow', 'visible', 'important');
+          ch.style.setProperty('text-overflow', 'clip', 'important');
+          ch.style.setProperty('max-width', 'none', 'important');
+          ch.style.setProperty('white-space', 'nowrap', 'important');
+        }
+      });
+
+      // Valor (temperatura / checklist) colado à direita com distância mínima de 2 caracteres do label
+      if (valCell && valCell !== labelCell) {
+        valCell.style.setProperty('flex', '0 0 auto', 'important');
+        valCell.style.setProperty('width', 'auto', 'important');
+        valCell.style.setProperty('min-width', '0', 'important');
+        valCell.style.setProperty('max-width', 'none', 'important');
+        valCell.style.setProperty('margin-left', 'auto', 'important');
+        valCell.style.setProperty('padding-left', '2ch', 'important');
+        valCell.style.setProperty('padding-right', '0', 'important');
+        valCell.style.setProperty('white-space', 'nowrap', 'important');
+        valCell.style.setProperty('text-align', 'right', 'important');
+        valCell.style.setProperty('overflow', 'visible', 'important');
+      }
+    };
+
+    leftItems.forEach((item, idx) => placeRow(item.row, 1, idx + 1));
+    rightItems.forEach((item, idx) => placeRow(item.row, 2, idx + 1));
+  }
+
+  function applyFixedTopGroups(fixedList, allFoundGroups, refMetrics) {
     if (!fixedList || !fixedList.length) return;
 
-    // Ordena na ordem exata de FIXED_GROUPS ("Estado" seguido de "2. Sensores & Estados")
+    // Ordena na ordem exata de FIXED_GROUPS ("1. Estado" seguido de "2. Sensores & Feedback")
     fixedList.sort((a, b) => FIXED_GROUPS.indexOf(a.name) - FIXED_GROUPS.indexOf(b.name));
 
     const first = fixedList[0];
-    const parent = first.info.header.parentElement;
-    if (!parent) return;
+    const commonParent = findCommonGroupParent(allFoundGroups && allFoundGroups.length ? allFoundGroups : fixedList);
+    if (!commonParent) return;
 
     const GAP_PX = '24px';
-    const pageBg = getOpaquePageBg(parent.parentElement || parent);
+    const bgRefEl = (commonParent.nodeType === 1) ? (commonParent.parentElement || commonParent) : (commonParent.host || document.body);
+    const pageBg = getOpaquePageBg(bgRefEl);
     const dividerLine = 'rgba(128, 128, 128, 0.35)';
 
     if (first.info.type === 'container') {
-      let wrapper = parent.classList.contains('bchope-top-sticky')
-        ? parent
-        : parent.querySelector(':scope > .bchope-top-sticky');
-
+      // Localiza ou cria um único wrapper .bchope-top-sticky diretamente sob commonParent (suporta Element e ShadowRoot)
+      let existingWrappers = getDirectChildren(commonParent).filter(c => c.classList && c.classList.contains('bchope-top-sticky'));
+      let wrapper = existingWrappers[0] || null;
+      // Remove eventuais wrappers duplicados criados anteriormente em cards internos
+      if (commonParent.querySelectorAll) {
+        Array.from(commonParent.querySelectorAll('.bchope-top-sticky')).forEach(w => {
+          if (w !== wrapper) {
+            while (w.firstChild) {
+              if (w.parentNode) w.parentNode.insertBefore(w.firstChild, w);
+              else break;
+            }
+            w.remove();
+          }
+        });
+      }
       if (!wrapper) {
         wrapper = document.createElement('div');
         wrapper.className = 'bchope-top-sticky';
-        parent.insertBefore(wrapper, first.info.header);
       }
 
-      fixedList.forEach(({ el, info }) => {
-        info.header.style.setProperty('cursor', 'default', 'important');
-        setGroupVisibility(info, true, false);
+      // Garante que o bloco fixo (1. Estado + 2. Sensores & Feedback) esteja SEMPRE no topo absoluto do container
+      if (wrapper.parentNode !== commonParent || commonParent.firstElementChild !== wrapper) {
+        commonParent.insertBefore(wrapper, commonParent.firstChild);
+      }
 
-        if (info.header.parentElement !== wrapper) wrapper.appendChild(info.header);
-        if (info.body && info.body.parentElement !== wrapper) wrapper.appendChild(info.body);
+      // Monta a sequência exata de nós na ordem numérica (1. Estado primeiro, 2. Sensores & Feedback abaixo)
+      const desiredNodes = [];
+      fixedList.forEach(({ info }) => {
+        const nodes = getGroupTopNodes(info, commonParent, wrapper);
+        nodes.forEach(n => desiredNodes.push(n));
+      });
 
-        const ownMetrics = measureBodyMetrics(info.body) || refMetrics;
+      reorderChildrenSequence(wrapper, desiredNodes, true);
+
+      // Reforça ordem visual via CSS flex column + order (imune a qualquer grid/flex externo)
+      wrapper.style.setProperty('display', 'flex', 'important');
+      wrapper.style.setProperty('flex-direction', 'column', 'important');
+      wrapper.style.setProperty('order', '-1000', 'important');
+      desiredNodes.forEach((n, idx) => {
+        if (n && n.style) {
+          n.style.setProperty('order', String(idx + 1), 'important');
+          n.style.setProperty('width', '100%', 'important');
+          n.style.setProperty('box-sizing', 'border-box', 'important');
+        }
+      });
+
+      fixedList.forEach(({ name, el, info }, grpIdx) => {
+        const isCollapsibleFixed = COLLAPSIBLE_FIXED_GROUPS.has(name);
+        const isOpen = isCollapsibleFixed ? (groupOpen[name] !== false) : true;
+
+        if (isCollapsibleFixed) {
+          updateCaret(el, isOpen);
+          bindClick(info.header, name);
+          if (info.header !== el) bindClick(el, name);
+        } else {
+          info.header.style.setProperty('cursor', 'default', 'important');
+        }
+        setGroupVisibility(info, isOpen, false);
+
+        const ownMetrics = (isOpen ? measureBodyMetrics(info.body) : null) || refMetrics;
         if (ownMetrics) lastKnownBodyMetrics = ownMetrics;
 
         info.header.style.setProperty('display', 'block', 'important');
         info.header.style.setProperty('background-color', pageBg, 'important');
         compactFixedHeader(info.header, el);
+        if (grpIdx > 0) {
+          info.header.style.setProperty('margin-top', '4px', 'important');
+        } else {
+          info.header.style.setProperty('margin-top', '0', 'important');
+        }
         syncBarWidthToBody(info.header, el, ownMetrics);
 
-        if (info.body) {
+        if (info.body && isOpen) {
           info.body.style.setProperty('background-color', pageBg, 'important');
           info.body.style.setProperty('padding-top', '0', 'important');
           info.body.style.setProperty('padding-bottom', '2px', 'important');
           info.body.style.setProperty('margin-top', '0', 'important');
           info.body.style.setProperty('margin-bottom', '2px', 'important');
           info.body.querySelectorAll('tr, .entity-row').forEach(compactFixedRow);
+          if (name === SENSORS_GROUP_NAME) {
+            const estEntry = fixedList.find(g => g.name === '1. Estado');
+            applySensorsTwoColumnLayout(info, ownMetrics, estEntry ? estEntry.info : null);
+          }
         }
       });
 
@@ -1315,21 +2191,44 @@
 
       ensureStickyAncestors(wrapper);
     } else if (first.info.type === 'rows') {
+      const tableParent = first.info.header.parentNode;
+      const allOrderedGroupRows = [];
       const allFixedRows = [];
-      fixedList.forEach(({ el, info }) => {
-        info.header.style.setProperty('cursor', 'default', 'important');
-        setGroupVisibility(info, true, false);
+
+      fixedList.forEach(({ name, el, info }) => {
+        const isCollapsibleFixed = COLLAPSIBLE_FIXED_GROUPS.has(name);
+        const isOpen = isCollapsibleFixed ? (groupOpen[name] !== false) : true;
+
+        if (isCollapsibleFixed) {
+          updateCaret(el, isOpen);
+          bindClick(info.header, name);
+          if (info.header !== el) bindClick(el, name);
+        } else {
+          info.header.style.setProperty('cursor', 'default', 'important');
+        }
+        setGroupVisibility(info, isOpen, false);
         syncTableHeaderRow(info.header);
         compactFixedHeader(info.header, el);
+        allOrderedGroupRows.push(info.header);
         allFixedRows.push(info.header);
 
         let next = info.header.nextElementSibling;
         while (next && !ALL_GROUPS.includes(cleanText(next)) && !next.classList.contains('bchope-dev-bar')) {
-          compactFixedRow(next);
-          allFixedRows.push(next);
+          allOrderedGroupRows.push(next);
+          if (isOpen) {
+            compactFixedRow(next);
+            allFixedRows.push(next);
+          } else {
+            next.classList.remove('bchope-top-sticky-row');
+          }
           next = next.nextElementSibling;
         }
       });
+
+      // Garante que as linhas dos grupos fixos estejam no topo absoluto da tabela na ordem exata (1. Estado -> 2. Sensores)
+      if (tableParent && allOrderedGroupRows.length) {
+        reorderChildrenSequence(tableParent, allOrderedGroupRows, true);
+      }
 
       let offsetTop = 0;
       allFixedRows.forEach((row, idx) => {
@@ -1351,6 +2250,7 @@
             cell.style.setProperty('box-shadow', `inset 0 -1px 0 ${dividerLine}`, 'important');
             cell.style.setProperty('border-bottom', `${GAP_PX} solid ${pageBg}`, 'important');
           } else {
+            cell.style.removeProperty('padding-bottom');
             cell.style.removeProperty('box-shadow');
             cell.style.removeProperty('border-bottom');
           }
@@ -1369,10 +2269,105 @@
     }
   }
 
-  function ensureDevBar(root, firstDevInfo, refMetrics, refHeaderStyle) {
-    if (!firstDevInfo || !firstDevInfo.header || !firstDevInfo.header.parentElement) return;
-    const parent = firstDevInfo.header.parentElement;
-    let bar = parent.querySelector(':scope > .bchope-dev-bar');
+  // Garante que TODOS os grupos na página sigam rigorosamente a numeração 1 -> 2 -> 3. Manutenção -> 4..10
+  function enforceAllGroupsNumericalOrder(foundGroups) {
+    if (!foundGroups || !foundGroups.length) return;
+
+    const containerGroups = foundGroups.filter(g => g.info && g.info.type === 'container');
+    if (containerGroups.length) {
+      const commonParent = findCommonGroupParent(containerGroups);
+      if (!commonParent) return;
+
+      const directChildren = getDirectChildren(commonParent);
+      const wrapper = directChildren.find(c => c.classList && c.classList.contains('bchope-top-sticky')) || null;
+      const devBar = directChildren.find(c => c.classList && c.classList.contains('bchope-dev-bar')) || null;
+
+      const desiredSeq = [];
+      if (wrapper) desiredSeq.push(wrapper);
+
+      if (devBar) desiredSeq.push(devBar);
+
+      const devGroups = containerGroups
+        .filter(g => DEV_TABS.includes(g.name))
+        .sort((a, b) => DEV_TABS.indexOf(a.name) - DEV_TABS.indexOf(b.name));
+      const visibleTabs = getVisibleDevTabs();
+      devGroups.forEach(g => {
+        const nodes = getGroupTopNodes(g.info, commonParent, wrapper);
+        const showThisTab = visibleTabs.includes(g.name) && devExpanded && (devActiveTab === g.name);
+        nodes.forEach(n => {
+          if (n !== wrapper) {
+            // Em layout de card por grupo, oculta o card inteiro da aba inativa para evitar espaço vazio
+            if (n !== g.info.header && n !== g.info.body) {
+              if (!showThisTab) n.style.setProperty('display', 'none', 'important');
+              else n.style.removeProperty('display');
+            }
+            desiredSeq.push(n);
+          }
+        });
+      });
+
+      const otherGroups = containerGroups
+        .filter(g => COLLAPSIBLE_GROUPS.includes(g.name))
+        .sort((a, b) => COLLAPSIBLE_GROUPS.indexOf(a.name) - COLLAPSIBLE_GROUPS.indexOf(b.name));
+      otherGroups.forEach(g => {
+        const nodes = getGroupTopNodes(g.info, commonParent, wrapper);
+        nodes.forEach(n => {
+          if (n !== wrapper) desiredSeq.push(n);
+        });
+      });
+
+      if (desiredSeq.length >= 2) {
+        reorderChildrenSequence(commonParent, desiredSeq, true);
+        desiredSeq.forEach((node, idx) => {
+          if (node && node.style) {
+            node.style.setProperty('order', String(idx === 0 && node === wrapper ? -1000 : (idx + 1)), 'important');
+          }
+        });
+      }
+      return;
+    }
+
+    // Modo tabela (rows): reordena todas as linhas de todos os grupos (1 -> 2 -> 3 -> 4..10)
+    const rowGroups = foundGroups.filter(g => g.info && g.info.type === 'rows');
+    if (rowGroups.length >= 2) {
+      const tableParent = rowGroups[0].info.header.parentNode;
+      if (!tableParent) return;
+      const devBar = getDirectChildren(tableParent).find(c => c.classList && c.classList.contains('bchope-dev-bar')) || null;
+      const collectRows = (g) => {
+        const rows = [g.info.header];
+        let next = g.info.header.nextElementSibling;
+        while (next && !ALL_GROUPS.includes(cleanText(next)) && !next.classList.contains('bchope-dev-bar')) {
+          rows.push(next);
+          next = next.nextElementSibling;
+        }
+        return rows;
+      };
+      const seq = [];
+      const fixedG = rowGroups.filter(g => FIXED_GROUPS.includes(g.name)).sort((a, b) => FIXED_GROUPS.indexOf(a.name) - FIXED_GROUPS.indexOf(b.name));
+      fixedG.forEach(g => seq.push(...collectRows(g)));
+      if (devBar) seq.push(devBar);
+      const devG = rowGroups.filter(g => DEV_TABS.includes(g.name)).sort((a, b) => DEV_TABS.indexOf(a.name) - DEV_TABS.indexOf(b.name));
+      devG.forEach(g => seq.push(...collectRows(g)));
+      const otherG = rowGroups.filter(g => COLLAPSIBLE_GROUPS.includes(g.name)).sort((a, b) => COLLAPSIBLE_GROUPS.indexOf(a.name) - COLLAPSIBLE_GROUPS.indexOf(b.name));
+      otherG.forEach(g => seq.push(...collectRows(g)));
+      if (seq.length) {
+        reorderChildrenSequence(tableParent, seq, true);
+      }
+    }
+  }
+
+  function ensureDevBar(root, firstDevInfo, allFoundGroups, refMetrics, refHeaderStyle) {
+    if (!firstDevInfo || !firstDevInfo.header) return;
+    const commonParent = (firstDevInfo.type === 'container')
+      ? (findCommonGroupParent(allFoundGroups) || firstDevInfo.header.parentNode)
+      : firstDevInfo.header.parentNode;
+    if (!commonParent) return;
+
+    const wrapper = getDirectChildren(commonParent).find(c => c.classList && c.classList.contains('bchope-top-sticky')) || null;
+    const anchorNode = (firstDevInfo.type === 'container')
+      ? (getGroupTopNodes(firstDevInfo, commonParent, wrapper)[0] || firstDevInfo.header)
+      : firstDevInfo.header;
+    let bar = getDirectChildren(commonParent).find(c => c.classList && c.classList.contains('bchope-dev-bar')) || null;
 
     if (!bar) {
       bar = document.createElement(firstDevInfo.type === 'rows' ? 'tr' : 'div');
@@ -1441,9 +2436,9 @@
         container.appendChild(btn);
       });
 
-      parent.insertBefore(bar, firstDevInfo.header);
-    } else if (bar.parentElement !== parent || !(bar.compareDocumentPosition(firstDevInfo.header) & Node.DOCUMENT_POSITION_FOLLOWING)) {
-      parent.insertBefore(bar, firstDevInfo.header);
+      commonParent.insertBefore(bar, anchorNode && anchorNode.parentNode === commonParent ? anchorNode : null);
+    } else if (bar.parentNode !== commonParent || (anchorNode && anchorNode.parentNode === commonParent && !(bar.compareDocumentPosition(anchorNode) & Node.DOCUMENT_POSITION_FOLLOWING))) {
+      commonParent.insertBefore(bar, anchorNode && anchorNode.parentNode === commonParent ? anchorNode : null);
     }
 
     const barBg = (refHeaderStyle && refHeaderStyle.backgroundColor) ? refHeaderStyle.backgroundColor : 'rgba(30, 34, 40, 0.92)';
@@ -1580,20 +2575,32 @@
         row.dataset.bchopeCalCfg = '1';
       }
       const isConfigInfoRow = isEolConfigRow || isCalConfigRow;
-      const isEolInfoHeader = (txt === 'Informar');
+      if (isEolInfoSub && rawText.includes('[Cal]')) {
+        row.dataset.bchopeCalInfoSub = '1';
+        stripTagFromRowText(row, '[Cal]');
+      }
+      const isEolInfoHeader = (txt === 'Informar' || rawText.includes('Informar [Cal]') || row.dataset.bchopeCalInfoHdr === '1');
+      if (rawText.includes('Informar [Cal]') || row.dataset.bchopeCalInfoHdr === '1') {
+        row.dataset.bchopeCalInfoHdr = '1';
+        stripTagFromRowText(row, '[Cal]');
+      }
       const isStatusSub = rawText.includes('↳ ') && !isReset && !isTempo && !isEolInfoSub;
       const isDesligarTudo = txt.startsWith('Desligar Tudo');
       const isAutoCalCmd = txt.startsWith('Auto-Calibrar');
       const prevRow = row.previousElementSibling;
       const prevRowTxt = prevRow ? cleanText(prevRow) : '';
-      const isAfterEolUltima = !!(prevRow && (prevRow.dataset.bchopeEolUltima === '1' || prevRowTxt.includes('Última Calibração [EOL]')));
+      const isAfterUltimaCal = !!(prevRow && (
+        prevRow.dataset.bchopeEolUltima === '1' ||
+        prevRow.dataset.bchopeCalUltima === '1' ||
+        prevRowTxt.startsWith('Última Calibração')
+      ));
       const isAfterDesligarTudo = prevRowTxt.startsWith('Desligar Tudo');
       const isFwReadonlyStart = txt.startsWith('Volume Trecho Torneira');
 
       // Aplica a mesma altura uniforme dos grupos 1 e 2 em todos os grupos,
-      // com separação visual idêntica abaixo de "Desligar Tudo" (Testes), abaixo de "Última Calibração" (somente EOL),
+      // com separação visual idêntica abaixo de "Desligar Tudo" (Testes), abaixo de "Última Calibração" (EOL e Calibração),
       // acima de "Auto-Calibrar" (EOL e Calibração) e entre físicas editáveis e teóricas informativas em Firmeware
-      if (isAutoCalCmd || isAfterEolUltima || isAfterDesligarTudo || isFwReadonlyStart) {
+      if (isAutoCalCmd || isAfterUltimaCal || isAfterDesligarTudo || isFwReadonlyStart) {
         applyUniformRowHeight(row, 8);
         row.style.setProperty('margin-top', '10px', 'important');
         row.style.setProperty('border-top', '1px solid rgba(255,255,255,0.12)', 'important');
@@ -1884,12 +2891,15 @@
           }
         }
       } else if (isStatusSub) {
+        ensureBlinkStyle(row);
         row.style.setProperty('display', 'flex', 'important');
         row.style.setProperty('justify-content', 'space-between', 'important');
         row.style.setProperty('align-items', 'center', 'important');
         row.style.setProperty('padding-left', '16px', 'important');
         row.style.setProperty('padding-right', '8px', 'important');
         const cells = Array.from(row.children);
+        const normRawRow = normalizeSpaces(rawText);
+        const calDef = CAL_TO_PARAM_TARGET.find(d => normRawRow.includes(normalizeSpaces(d.calKey)));
         cells.forEach((cell, idx) => {
           cell.style.setProperty('width', 'auto', 'important');
           cell.style.setProperty('padding-left', '0', 'important');
@@ -1901,63 +2911,52 @@
           } else {
             cell.style.setProperty('text-align', 'left', 'important');
             cell.style.setProperty('overflow', 'visible', 'important');
-            const normRawRow = normalizeSpaces(rawText);
-            const calDef = CAL_TO_PARAM_TARGET.find(d => normRawRow.includes(normalizeSpaces(d.calKey)));
             if (calDef && (cell.textContent || '').includes('↳')) {
               const canNav = !calDef.tab || isTabVisible(calDef.tab);
-              cell._bchopeCanNav = canNav;
               cell.dataset.bchopeGroupBound = 'cal-to-param';
+              cell.dataset.bchopeCalNavKey = calDef.calKey;
+              cell.dataset.canNav = canNav ? '1' : '0';
               cell.style.setProperty('cursor', canNav ? 'pointer' : 'default', 'important');
               cell.style.setProperty('user-select', 'none', 'important');
+              cell.style.setProperty('pointer-events', canNav ? 'auto' : 'none', 'important');
               if (canNav) {
                 cell.setAttribute('role', 'button');
                 cell.setAttribute('tabindex', '0');
               } else {
                 cell.removeAttribute('role');
                 cell.removeAttribute('tabindex');
-                cell.style.removeProperty('text-decoration');
               }
-              if (!cell.dataset.bchopeCalNavBound) {
-                cell.dataset.bchopeCalNavBound = '1';
-                const go = (e) => {
-                  if (!cell._bchopeCanNav) return;
-                  e.preventDefault();
-                  e.stopPropagation();
-                  navigateToParamItem(calDef);
-                };
-                cell.addEventListener('click', go);
-                cell.addEventListener('keydown', (e) => {
-                  if (cell._bchopeCanNav && (e.key === 'Enter' || e.key === ' ')) go(e);
-                });
-                cell.addEventListener('mouseenter', () => {
-                  if (cell._bchopeCanNav) cell.style.setProperty('text-decoration', 'underline', 'important');
-                });
-                cell.addEventListener('mouseleave', () => {
-                  cell.style.removeProperty('text-decoration');
-                });
-              }
+            } else if (cell.dataset.bchopeCalNavKey) {
+              delete cell.dataset.bchopeCalNavKey;
+              delete cell.dataset.canNav;
+              cell.removeAttribute('role');
+              cell.removeAttribute('tabindex');
+              cell.style.removeProperty('cursor');
             }
           }
         });
       } else if (!rawText.includes('↳') && !isCycleRow) {
-        // Nos grupos 6 a 10, adiciona "  ( calibrável )" com a cor fixa do checkbox associado (ou cor de Restaurar)
+        // Em Firmeware e nos grupos 6 a 10, adiciona "  ( calibrável )" com delegação global imune ao Lit
         let anchorTextNode = null;
         let targetParent = null;
-        let matchedParamName = null;
+        let matchedEntry = null;
         const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
         let tn;
         while ((tn = walker.nextNode())) {
           if (tn.parentElement && (tn.parentElement.classList.contains('bchope-calibravel-tag') || tn.parentElement.classList.contains('bchope-calibravel-word'))) continue;
-          const trimmed = (tn.nodeValue || '').trim();
-          if (Object.prototype.hasOwnProperty.call(CALIBRATABLE_PARAM_COLORS, trimmed)) {
+          const normNode = normalizeSpaces(tn.nodeValue);
+          if (Object.prototype.hasOwnProperty.call(CALIBRATABLE_BY_NORM, normNode)) {
             anchorTextNode = tn;
             targetParent = tn.parentElement;
-            matchedParamName = trimmed;
+            matchedEntry = CALIBRATABLE_BY_NORM[normNode];
             break;
           }
         }
-        if (anchorTextNode && targetParent && matchedParamName) {
-          const wordColor = CALIBRATABLE_PARAM_COLORS[matchedParamName] || restoreLinkColor;
+        const existingTag = row.querySelector('.bchope-calibravel-tag');
+        if (anchorTextNode && targetParent && matchedEntry) {
+          ensureBlinkStyle(row);
+          const matchedParamName = matchedEntry.name;
+          const wordColor = matchedEntry.color || restoreLinkColor;
           let anc = targetParent;
           while (anc && anc !== row) {
             anc.style.setProperty('overflow', 'visible', 'important');
@@ -1966,7 +2965,11 @@
             anc.style.setProperty('white-space', 'nowrap', 'important');
             anc = anc.parentElement;
           }
-          let tagSpan = row.querySelector('.bchope-calibravel-tag');
+          let tagSpan = existingTag;
+          if (tagSpan && tagSpan.parentNode !== anchorTextNode.parentNode) {
+            tagSpan.remove();
+            tagSpan = null;
+          }
           if (!tagSpan) {
             tagSpan = document.createElement('span');
             tagSpan.className = 'bchope-calibravel-tag';
@@ -1980,27 +2983,7 @@
             wordSpan.className = 'bchope-calibravel-word';
             wordSpan.textContent = 'calibrável';
             wordSpan.dataset.bchopeGroupBound = 'cal-nav';
-            wordSpan.style.setProperty('color', wordColor, 'important');
             wordSpan.style.setProperty('user-select', 'none', 'important');
-            wordSpan.addEventListener('mouseenter', () => {
-              if (wordSpan._bchopeCanNav) wordSpan.style.setProperty('text-decoration', 'underline', 'important');
-            });
-            wordSpan.addEventListener('mouseleave', () => {
-              wordSpan.style.removeProperty('text-decoration');
-            });
-            wordSpan.addEventListener('click', (e) => {
-              if (!wordSpan._bchopeCanNav) return;
-              e.preventDefault();
-              e.stopPropagation();
-              navigateToCalibrationItem(matchedParamName);
-            });
-            wordSpan.addEventListener('keydown', (e) => {
-              if (wordSpan._bchopeCanNav && (e.key === 'Enter' || e.key === ' ')) {
-                e.preventDefault();
-                e.stopPropagation();
-                navigateToCalibrationItem(matchedParamName);
-              }
-            });
             const closeTxt = document.createTextNode(' )');
 
             tagSpan.appendChild(openTxt);
@@ -2015,9 +2998,10 @@
           }
           const wordSpanNow = tagSpan.querySelector('.bchope-calibravel-word');
           if (wordSpanNow) {
-            const targetDef = PARAM_TO_CAL_TARGET[matchedParamName];
+            const targetDef = PARAM_TO_CAL_BY_NORM[normalizeSpaces(matchedParamName)];
             const canNav = !!(targetDef && isTabVisible(targetDef.tab));
-            wordSpanNow._bchopeCanNav = canNav;
+            wordSpanNow.dataset.bchopeNavParam = matchedParamName;
+            wordSpanNow.dataset.canNav = canNav ? '1' : '0';
             wordSpanNow.style.setProperty('color', wordColor, 'important');
             wordSpanNow.style.setProperty('cursor', canNav ? 'pointer' : 'default', 'important');
             wordSpanNow.style.setProperty('pointer-events', canNav ? 'auto' : 'none', 'important');
@@ -2027,9 +3011,11 @@
             } else {
               wordSpanNow.removeAttribute('role');
               wordSpanNow.removeAttribute('tabindex');
-              wordSpanNow.style.removeProperty('text-decoration');
             }
           }
+        } else if (existingTag) {
+          // Linha reciclada pelo Lit para outro item que não é calibrável: limpa tag órfã
+          existingTag.remove();
         }
       }
 
@@ -2074,17 +3060,23 @@
     return out;
   }
 
-  function setControlInteractiveState(row, enabled) {
+  function setControlInteractiveState(row, enabled, controlsOnly) {
     if (!row || isRemoteAccess) return;
     const controls = collectInteractiveControls(row);
     if (!enabled) {
-      row.style.setProperty('opacity', '0.45', 'important');
-      row.style.setProperty('pointer-events', 'none', 'important');
+      if (!controlsOnly) {
+        row.style.setProperty('opacity', '0.45', 'important');
+        row.style.setProperty('pointer-events', 'none', 'important');
+      } else {
+        row.style.removeProperty('opacity');
+        row.style.removeProperty('pointer-events');
+      }
       controls.forEach(el => {
         if ('disabled' in el) el.disabled = true;
         el.setAttribute('aria-disabled', 'true');
         el.style.setProperty('pointer-events', 'none', 'important');
         el.style.setProperty('cursor', 'not-allowed', 'important');
+        if (controlsOnly) el.style.setProperty('opacity', '0.45', 'important');
       });
     } else {
       row.style.removeProperty('opacity');
@@ -2094,6 +3086,7 @@
         el.removeAttribute('aria-disabled');
         el.style.removeProperty('pointer-events');
         el.style.removeProperty('cursor');
+        el.style.removeProperty('opacity');
       });
     }
   }
@@ -2123,128 +3116,21 @@
   }
 
   function clickNativeSwitchInRow(row) {
-    if (!row) return;
-    const target = row.querySelector('input[type="checkbox"], [role="switch"], button, [class*="switch"], [class*="toggle"]');
-    if (target) {
-      target.click();
-      return;
-    }
-    // Procura também dentro de Shadow DOM de custom elements filhos (ex: esp-switch)
-    const all = Array.from(row.querySelectorAll('*'));
-    for (const el of all) {
-      if (el.shadowRoot) {
-        const inner = el.shadowRoot.querySelector('input[type="checkbox"], [role="switch"], button, label, .switch');
-        if (inner) {
-          inner.click();
-          return;
-        }
+    if (!row) return false;
+    function findAndClick(node) {
+      if (!node || !node.querySelector) return false;
+      const target = node.querySelector('button, input[type="checkbox"], [role="switch"], [role="button"], [class*="switch"], [class*="toggle"]');
+      if (target) {
+        target.click();
+        return true;
       }
-    }
-  }
-
-  function setupAssistedInterventionRow(row, chkRow, labelText, isChecked, hasDependentActive, isRunning, isWaitingThis, accentColor) {
-    if (!row) return;
-    row._bchopeChkState = { isChecked, hasDependentActive, isRunning, chkRow };
-
-    let anchorTextNode = null;
-    let targetParent = null;
-    const existingU = row.querySelector('.bchope-informar-u');
-    if (existingU) {
-      targetParent = existingU.parentElement;
-    } else {
-      const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
-      let tn;
-      while ((tn = walker.nextNode())) {
-        if (tn.nodeValue && tn.nodeValue.includes(labelText)) {
-          anchorTextNode = tn;
-          targetParent = tn.parentElement;
-          break;
-        }
+      const all = Array.from(node.querySelectorAll('*'));
+      for (const el of all) {
+        if (el.shadowRoot && findAndClick(el.shadowRoot)) return true;
       }
-      if (anchorTextNode && anchorTextNode.parentNode) {
-        const val = anchorTextNode.nodeValue;
-        const pos = val.indexOf('Informar');
-        if (pos !== -1) {
-          const before = val.slice(0, pos);
-          const after = val.slice(pos + 'Informar'.length);
-          const frag = document.createDocumentFragment();
-          if (before) frag.appendChild(document.createTextNode(before));
-          const uSpan = document.createElement('span');
-          uSpan.className = 'bchope-informar-u';
-          uSpan.textContent = 'Informar';
-          uSpan.style.setProperty('text-decoration', 'underline', 'important');
-          uSpan.style.setProperty('text-underline-offset', '2px', 'important');
-          frag.appendChild(uSpan);
-          if (after) frag.appendChild(document.createTextNode(after));
-          anchorTextNode.parentNode.replaceChild(frag, anchorTextNode);
-          anchorTextNode = uSpan;
-        }
-      }
+      return false;
     }
-
-    let chk = row.querySelector('.bchope-cal-chk');
-    if (!chk && targetParent) {
-      chk = document.createElement('input');
-      chk.type = 'checkbox';
-      chk.className = 'bchope-cal-chk';
-      chk.style.setProperty('margin', '0 2ch 0 0', 'important');
-      chk.style.setProperty('width', '15px', 'important');
-      chk.style.setProperty('height', '15px', 'important');
-      chk.style.setProperty('vertical-align', 'middle', 'important');
-      chk.style.setProperty('accent-color', accentColor, 'important');
-      chk.style.setProperty('cursor', 'pointer', 'important');
-      chk.addEventListener('click', (e) => {
-        e.stopPropagation();
-      });
-      chk.addEventListener('change', (e) => {
-        e.stopPropagation();
-        const st = row._bchopeChkState;
-        if (!st || isRemoteAccess || !st.hasDependentActive || st.isRunning) {
-          chk.checked = st ? !!st.isChecked : false;
-          return;
-        }
-        if (st.chkRow) clickNativeSwitchInRow(st.chkRow);
-      });
-      const insertRef = anchorTextNode || row.querySelector('.bchope-informar-u');
-      if (insertRef && insertRef.parentNode) {
-        insertRef.parentNode.insertBefore(chk, insertRef);
-      } else {
-        targetParent.insertBefore(chk, targetParent.firstChild);
-      }
-    }
-
-    const chkEnabled = !isRemoteAccess && hasDependentActive && !isRunning;
-    if (chk) {
-      if (chk.checked !== isChecked) chk.checked = isChecked;
-      chk.disabled = !chkEnabled;
-      chk.style.setProperty('pointer-events', chkEnabled ? 'auto' : 'none', 'important');
-      chk.style.setProperty('opacity', chkEnabled ? '1' : '0.45', 'important');
-      chk.style.setProperty('cursor', chkEnabled ? 'pointer' : 'not-allowed', 'important');
-      chk.style.setProperty('accent-color', accentColor, 'important');
-    }
-
-    // Habilita o toggle direito SOMENTE quando o checkbox está marcado e estamos na janela desta intervenção
-    const toggleEnabled = !isRemoteAccess && isRunning && hasDependentActive && isChecked && isWaitingThis;
-    const cells = Array.from(row.children);
-    const toggleCell = cells.length > 1 ? cells[cells.length - 1] : null;
-    if (toggleCell) {
-      setElementInteractiveState(toggleCell, toggleEnabled);
-    }
-
-    // Cor rosa/magenta quente no texto quando o checkbox está marcado (e há parâmetro ativo dependente)
-    const labelCell = targetParent ? (targetParent.closest('td, div') || targetParent) : cells[0];
-    if (labelCell && labelCell !== toggleCell) {
-      if (!hasDependentActive) {
-        labelCell.style.setProperty('opacity', '0.5', 'important');
-        labelCell.style.removeProperty('color');
-      } else if (isChecked) {
-        labelCell.style.setProperty('opacity', '1', 'important');
-        labelCell.style.setProperty('color', accentColor, 'important');
-      } else {
-        labelCell.style.removeProperty('opacity');
-        labelCell.style.removeProperty('color');
-      }
-    }
+    return findAndClick(row);
   }
 
   function stripTagFromRowText(row, tag) {
@@ -2309,16 +3195,49 @@
     }
   }
 
-  function attachApagarLinkToRow(row, getBtnRow, enabled) {
+  function updateApagarButtonInRow(row, kind, hasCal, canInteract) {
     if (!row) return;
-    let anchorTextNode = null;
-    let targetParent = null;
-    const existingTag = row.querySelector('.bchope-apagar-tag');
-    if (!existingTag) {
+    const st = apagarBtnState[kind];
+    if (!st) return;
+    st.row = row;
+
+    // Remove eventual span legado caso exista de versão anterior
+    const legacy = row.querySelector('.bchope-apagar-tag');
+    if (legacy) legacy.remove();
+
+    // Transição de estado: quando firmware confirmar apagamento (hasCal=false), mostra "Apagado ✓" por 1.8s
+    const now = Date.now();
+    if (st.phase === 'pending') {
+      if (!hasCal) {
+        st.phase = 'done';
+        st.ts = now;
+        flashRowHighlight(row);
+      } else if (now - st.ts > 5000) {
+        st.phase = 'idle';
+      }
+    } else if (st.phase === 'done') {
+      if (now - st.ts > 1800) {
+        st.phase = 'idle';
+      }
+    }
+
+    const shouldShow = hasCal || st.phase === 'pending' || st.phase === 'done';
+    let btn = row.querySelector('.bchope-apagar-btn');
+
+    if (!shouldShow) {
+      if (btn) btn.style.setProperty('display', 'none', 'important');
+      return;
+    }
+
+    ensureBlinkStyle(row);
+
+    if (!btn) {
+      let anchorTextNode = null;
+      let targetParent = null;
       const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
       let tn;
       while ((tn = walker.nextNode())) {
-        if (tn.parentElement && (tn.parentElement.classList.contains('bchope-apagar-tag') || tn.parentElement.classList.contains('bchope-apagar-link'))) continue;
+        if (tn.parentElement && tn.parentElement.classList.contains('bchope-apagar-btn')) continue;
         if (tn.nodeValue && tn.nodeValue.includes('Última Calibração')) {
           anchorTextNode = tn;
           targetParent = tn.parentElement;
@@ -2334,65 +3253,34 @@
           anc.style.setProperty('white-space', 'nowrap', 'important');
           anc = anc.parentElement;
         }
-        const tagSpan = document.createElement('span');
-        tagSpan.className = 'bchope-apagar-tag';
-        tagSpan.style.setProperty('display', 'inline', 'important');
-        tagSpan.style.setProperty('white-space', 'pre', 'important');
-        tagSpan.style.setProperty('color', 'inherit', 'important');
-        tagSpan.style.setProperty('font-weight', '400', 'important');
-
-        const openTxt = document.createTextNode(' ( ');
-        const linkSpan = document.createElement('span');
-        linkSpan.className = 'bchope-apagar-link';
-        linkSpan.textContent = 'Apagar';
-        linkSpan.dataset.bchopeGroupBound = 'apagar-cal';
-        linkSpan.style.setProperty('user-select', 'none', 'important');
-        linkSpan.addEventListener('mouseenter', () => {
-          if (linkSpan._bchopeApagarEnabled) linkSpan.style.setProperty('text-decoration', 'underline', 'important');
-        });
-        linkSpan.addEventListener('mouseleave', () => {
-          linkSpan.style.removeProperty('text-decoration');
-        });
-        const triggerApagar = (e) => {
-          if (!linkSpan._bchopeApagarEnabled) return;
-          e.preventDefault();
-          e.stopPropagation();
-          const btnRow = getBtnRow();
-          if (btnRow) clickNativeSwitchInRow(btnRow);
-        };
-        linkSpan.addEventListener('click', triggerApagar);
-        linkSpan.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') triggerApagar(e);
-        });
-        const closeTxt = document.createTextNode(' )');
-
-        tagSpan.appendChild(openTxt);
-        tagSpan.appendChild(linkSpan);
-        tagSpan.appendChild(closeTxt);
-
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bchope-apagar-btn';
+        btn.dataset.bchopeGroupBound = 'apagar-cal';
+        btn.dataset.bchopeApagarKind = kind;
+        btn.title = 'Apagar calibração desta fonte e restaurar os parâmetros envolvidos para o padrão';
         if (anchorTextNode.parentNode) {
-          anchorTextNode.parentNode.insertBefore(tagSpan, anchorTextNode.nextSibling);
+          anchorTextNode.parentNode.insertBefore(btn, anchorTextNode.nextSibling);
         } else {
-          targetParent.appendChild(tagSpan);
+          targetParent.appendChild(btn);
         }
       }
     }
-    const linkNow = row.querySelector('.bchope-apagar-link');
-    if (linkNow) {
-      const canClick = !isRemoteAccess && !!enabled;
-      linkNow._bchopeApagarEnabled = canClick;
-      linkNow.style.setProperty('color', restoreLinkColor, 'important');
-      linkNow.style.setProperty('opacity', canClick ? '1' : '0.45', 'important');
-      linkNow.style.setProperty('cursor', canClick ? 'pointer' : 'not-allowed', 'important');
-      linkNow.style.setProperty('pointer-events', canClick ? 'auto' : 'none', 'important');
-      if (canClick) {
-        linkNow.setAttribute('role', 'button');
-        linkNow.setAttribute('tabindex', '0');
-      } else {
-        linkNow.removeAttribute('role');
-        linkNow.removeAttribute('tabindex');
-        linkNow.style.removeProperty('text-decoration');
-      }
+
+    if (!btn) return;
+    btn.style.removeProperty('display');
+    btn.dataset.bchopeApagarKind = kind;
+    btn.dataset.phase = st.phase;
+
+    if (st.phase === 'pending') {
+      btn.textContent = 'Apagando...';
+      btn.disabled = true;
+    } else if (st.phase === 'done') {
+      btn.textContent = 'Apagado ✓';
+      btn.disabled = true;
+    } else {
+      btn.textContent = 'Apagar';
+      btn.disabled = isRemoteAccess || !canInteract;
     }
   }
 
@@ -2412,8 +3300,7 @@
     let eolInfo1Row = null;
     let eolInfo2Row = null;
     let eolInfo3Row = null;
-    let calInfSemFluxoRow = null;
-    let chkSemFluxoRow = null;
+    let calInfo1Row = null;
     let calStatusRow = null;
     let calFonteRow = null;
     let cicloFonteRow = null;
@@ -2433,11 +3320,11 @@
       const raw = (row.textContent || '').replace(/\s+/g, ' ').trim();
       const txt = cleanText(row);
       if (raw.startsWith('Cal UI Flags')) {
-        const m = raw.match(/M:(\d)\|F:(\d)\|S:(\d)\|I1:(\d)\|EF:(\d)\|R:(\d)\|ER:(\d)\|W:(\d)(?:\|CA:(\d+))?\|ST:(\d{19})/);
+        const m = raw.match(/M:(\d)\|F:(\d)\|S:(\d)\|I1:(\d)\|EF:(\d)\|R:(\d)\|ER:(\d)\|W:(\d)(?:\|CA:(\d+))?(?:\|EC:(\d)\|CC:(\d))?\|ST:(\d{19})/);
         if (m) {
           isTestMode = (m[1] === '1');
           const caVal = (m[9] !== undefined) ? (parseInt(m[9], 10) || 0) : (m[6] === '1' ? 6 : (m[7] === '1' ? 7 : 0));
-          const stStr = m[10] || '0000000000000000000';
+          const stStr = m[12] || '0000000000000000000';
           calFlags = {
             torneira: (lastCalTorneira = (m[2] === '1')),
             serpentina: m[3] === '1',
@@ -2447,12 +3334,14 @@
             eolRunning: m[7] === '1',
             waitType: parseInt(m[8], 10) || 0,
             cicloAtivo: caVal,
+            eolHasCal: m[10] === '1',
+            calHasCal: m[11] === '1',
             st: Array.from(stStr).map(ch => parseInt(ch, 10) || 0)
           };
         }
         row.style.setProperty('display', 'none', 'important');
-      } else if (raw.startsWith('Cal Chk Sem Fluxo')) {
-        chkSemFluxoRow = row;
+      } else if (raw.startsWith('Cal Ack Sem Fluxo')) {
+        window._bchopeCalAck1Row = row;
         row.style.setProperty('display', 'none', 'important');
       } else if (raw.startsWith('Cal Reiniciar Teste')) {
         window._bchopeRestartBtnRow = row;
@@ -2507,14 +3396,17 @@
         row.dataset.bchopeEolCfg = '1';
         stripTagFromRowText(row, '[EOL]');
       } else if (raw.includes('↳ fluxo de água para descarte parou')) {
-        eolInfo1Row = row;
+        if (row.dataset.bchopeCalInfoSub === '1' || raw.includes('[Cal]')) {
+          row.dataset.bchopeCalInfoSub = '1';
+          calInfo1Row = row;
+          stripTagFromRowText(row, '[Cal]');
+        } else {
+          eolInfo1Row = row;
+        }
       } else if (raw.includes('↳ válvula parou')) {
         eolInfo2Row = row;
       } else if (raw.includes('↳ misturador desacoplou')) {
         eolInfo3Row = row;
-      } else if (raw.includes('Informar: fluxo de água para descarte parou')) {
-        calInfSemFluxoRow = row;
-        window._bchopeCalInf1Row = row;
       } else if (raw.startsWith('Status') && !raw.startsWith('Status &')) {
         calStatusRow = row;
       } else if (raw.startsWith('Fonte Externa [Cal]') || row.dataset.bchopeCalFonte === '1') {
@@ -2577,12 +3469,12 @@
     const COLOR_CANCELLED = '#ef9a9a'; // Vermelho claro (cancelado / timeout)
     const COLOR_IGNORED = '#647d96';   // Azul suave (ignorado)
 
-    // Links "Última Calibração ( Apagar )" em EOL e Calibração
-    attachApagarLinkToRow(eolUltimaRow, () => window._bchopeEolApagarBtnRow, !anyOpRunning);
-    attachApagarLinkToRow(calUltimaRow, () => window._bchopeCalApagarBtnRow, !anyOpRunning);
+    // Push-button condicional "Apagar" em EOL e Calibração (visível somente quando há calibração gravada)
+    updateApagarButtonInRow(eolUltimaRow, 'eol', !!calFlags.eolHasCal, !anyOpRunning);
+    updateApagarButtonInRow(calUltimaRow, 'cal', !!calFlags.calHasCal, !anyOpRunning);
 
-    // 1A. Aba EOL: legenda visual puramente informativa (sem botões/interação) alinhada às cores dos parâmetros
-    const paintEolInfoRow = (row, active, color) => {
+    // 1. Abas EOL e Calibração: legenda visual puramente informativa (sem botões/checkboxes) alinhada às cores dos parâmetros
+    const paintInfoRow = (row, active, color) => {
       if (!row) return;
       if (!active) {
         row.style.setProperty('opacity', '0.5', 'important');
@@ -2594,15 +3486,10 @@
         row.querySelectorAll('*').forEach(ch => ch.style.setProperty('color', color, 'important'));
       }
     };
-    paintEolInfoRow(eolInfo1Row, !calFlags.eolTorneira, COLOR_CHK1);
-    paintEolInfoRow(eolInfo2Row, true, COLOR_CHK2);
-    paintEolInfoRow(eolInfo3Row, true, COLOR_CHK3);
-
-    // 1B. Aba Calibração (Camada 3 — Com Serpentina): 1 intervenção opcional com checkbox
-    setupAssistedInterventionRow(
-      calInfSemFluxoRow, chkSemFluxoRow, 'Informar: fluxo de água para descarte parou',
-      calFlags.i1, true, anyOpRunning, calFlags.calRunning && calFlags.waitType === 1, COLOR_CHK1
-    );
+    paintInfoRow(eolInfo1Row, !calFlags.eolTorneira, COLOR_CHK1);
+    paintInfoRow(eolInfo2Row, true, COLOR_CHK2);
+    paintInfoRow(eolInfo3Row, true, COLOR_CHK3);
+    paintInfoRow(calInfo1Row, true, COLOR_CHK1);
 
     // 2. Destaque visual, texto clicável e links ( Reiniciar ) / ( Cancelar ) no item "Status"
     window._bchopeCurWaitType = calFlags.waitType;
@@ -2627,7 +3514,7 @@
           const wt = window._bchopeCurWaitType || 0;
           const isEol = !!window._bchopeIsEolRunning;
           if (wt === 1) {
-            const targetRow = isEol ? window._bchopeEolAck1Row : window._bchopeCalInf1Row;
+            const targetRow = isEol ? window._bchopeEolAck1Row : window._bchopeCalAck1Row;
             if (targetRow) { e.preventDefault(); e.stopPropagation(); clickNativeSwitchInRow(targetRow); }
           } else if (wt === 2 && window._bchopeEolAck2Row) {
             e.preventDefault(); e.stopPropagation();
@@ -2749,7 +3636,7 @@
     if (desligarTudoRow) setControlInteractiveState(desligarTudoRow, !anyOpRunning);
 
     paramControlRows.forEach(r => {
-      setControlInteractiveState(r, !opCoreRunning);
+      setControlInteractiveState(r, !opCoreRunning, true);
     });
 
     // 4. Coloração dos 22 parâmetros (13 em EOL + 9 em Calibração)
@@ -2776,8 +3663,8 @@
       { key: 'Vazão Efetiva na Serpentina — Torneira  [ Ze ]', idx: 14, ignored: !calFlags.torneira, assistedColor: null },
       { key: 'Redução de Vazão por Atrito — Bomba  [ Pa ]', idx: 15, ignored: calFlags.torneira, assistedColor: null },
       { key: 'Redução de Vazão por Atrito — Torneira  [ Pa ]', idx: 15, ignored: !calFlags.torneira, assistedColor: null },
-      { key: 'Volume da Serpentina  [ Vs ]', idx: 16, ignored: (calFlags.calRunning && !calFlags.i1), assistedColor: calFlags.i1 ? COLOR_CHK1 : null },
-      { key: 'Divisor Qa Serpentina Água', idx: 17, ignored: (calFlags.calRunning && !calFlags.i1), assistedColor: calFlags.i1 ? COLOR_CHK1 : null }
+      { key: 'Volume da Serpentina  [ Vs ]', idx: 16, ignored: false, assistedColor: COLOR_CHK1 },
+      { key: 'Divisor Qa Serpentina Água', idx: 17, ignored: false, assistedColor: COLOR_CHK1 }
     ];
 
     rows.forEach(row => {
@@ -2848,9 +3735,12 @@
     let refMetrics = lastKnownBodyMetrics;
     foundGroups.forEach(({ name, info }) => {
       if (FIXED_GROUPS.includes(name)) {
-        setGroupVisibility(info, true, false);
-        const m = measureBodyMetrics(info.body);
-        if (m) refMetrics = m;
+        const isOpen = COLLAPSIBLE_FIXED_GROUPS.has(name) ? (groupOpen[name] !== false) : true;
+        setGroupVisibility(info, isOpen, false);
+        if (isOpen) {
+          const m = measureBodyMetrics(info.body);
+          if (m) refMetrics = m;
+        }
       } else if (DEV_TABS.includes(name)) {
         if (!firstDevInfo) firstDevInfo = info;
         info.header.style.setProperty('display', 'none', 'important');
@@ -2880,10 +3770,23 @@
 
     if (refMetrics) lastKnownBodyMetrics = refMetrics;
 
-    // Aplica fixação no topo e compactação para os grupos fixos ("Estado" e "2. Sensores & Estados")
+    // Rede de segurança: se cada grupo vier encapsulado em seu próprio ShadowRoot, ordena os hosts no pai comum
+    if (foundGroups.length === 1 && root && root.host && root.host.parentNode) {
+      const host = root.host;
+      host.dataset.bchopeGroupHost = foundGroups[0].name;
+      const hostParent = host.parentNode;
+      const taggedHosts = getDirectChildren(hostParent).filter(ch => ch.dataset && ch.dataset.bchopeGroupHost);
+      if (taggedHosts.length >= 2) {
+        const sortedHosts = [...taggedHosts].sort((a, b) => ALL_GROUPS.indexOf(a.dataset.bchopeGroupHost) - ALL_GROUPS.indexOf(b.dataset.bchopeGroupHost));
+        reorderChildrenSequence(hostParent, sortedHosts, true);
+        sortedHosts.forEach((h, idx) => h.style.setProperty('order', String(idx + 1), 'important'));
+      }
+    }
+
+    // Aplica fixação no topo e compactação para os grupos fixos ("1. Estado" e "2. Sensores & Feedback")
     const fixedFound = foundGroups.filter(g => FIXED_GROUPS.includes(g.name));
     if (fixedFound.length) {
-      applyFixedTopGroups(fixedFound, refMetrics);
+      applyFixedTopGroups(fixedFound, foundGroups, refMetrics);
     }
 
     // Agora aplica estilos dos cabeçalhos sincronizados com a largura exata do corpo dos grupos
@@ -2956,9 +3859,16 @@
       }
     }
 
-    if (firstDevInfo) {
-      ensureDevBar(root, firstDevInfo, refMetrics, refHeaderStyle);
+    const devFound = foundGroups
+      .filter(g => DEV_TABS.includes(g.name))
+      .sort((a, b) => DEV_TABS.indexOf(a.name) - DEV_TABS.indexOf(b.name));
+    if (devFound.length) {
+      ensureDevBar(root, devFound[0].info, foundGroups, refMetrics, refHeaderStyle);
+    } else if (firstDevInfo) {
+      ensureDevBar(root, firstDevInfo, foundGroups, refMetrics, refHeaderStyle);
     }
+
+    enforceAllGroupsNumericalOrder(foundGroups);
 
     applyRemoteLockInRoot(root);
   }
