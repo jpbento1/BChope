@@ -16,7 +16,7 @@ substitutions:
   taxa_aquec_s_c: "43.2"                 # s/°C (ex.: 25 °C em 18 min = 1080 / 25 = 43.2 s/°C)
   d_mang_mm: "6.5"                       # mm (diâmetro interno da mangueira 3/8" DMfit; ajuste se usar outra)
   ltt_cm: "47.0"                         # cm (comprimento total trecho Torneira + conexões)
-  ltb_cm: "128.0"                        # cm (comprimento total trecho Bomba | Bypass + conexões )
+  ltb_cm: "100.0"                        # cm (comprimento total trecho Bomba | Bypass + conexões )
   ltd_cm: "26.0"                         # cm (comprimento total trecho Retorno-Descarte + conexões )
   ds_cm: "0.8"                           # Diâmetro Interno Serpentina (Padrão: 0.8 cm)
   pa_atrito: "0.4"                       # Redução de Vazão por Atrito (Padrão: 0.40)
