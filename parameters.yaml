@@ -5,8 +5,8 @@
 substitutions:
   ls_m: "26.0"                         # Comprimento da Serpentina — fallback pré-calibração (Padrão: 26.0 m)
   f_renovacao: "3"                     # Fator de Renovação de Água (Padrão: 3)
-  td_extra_pos_boia_s: "30"            # Espera Pós-Boia na Descarga — pré-calibração conservadora (Padrão: 30 s)
-  t_esvaziar_serp_bomba_s: "25"        # Tempo Esvaziar Serpentina via Bomba — calibrável (Padrão: 25 s)
+  td_extra_pos_boia_s: "28"            # Espera Pós-Boia na Descarga — pré-calibração (<= DelayBomba HW - 2s: 28 s)
+  t_esvaziar_serp_bomba_s: "27"        # Tempo Esvaziar Serpentina via Bomba após sem fluxo — calibrável (Padrão: 27 s)
   tp_diluicao_s: "13"                  # Pulso Bomba na Diluição (Padrão: 13 s -> 6 pulsos, ~1:49 min)
   trb_pausa_bomba_s: "5"               # Pausa Bomba na Diluição (Padrão: 5 s)
   t_limp_circ1_s: "180"                # Limpeza: Circulação Inicial (Padrão: 180 s)
