@@ -2,6 +2,7 @@
 # BChope@ - Parâmetros Primários Exclusivos (Produção)
 # ==============================================================================
 
+
 substitutions:
   ls_m: "26.0"                         # Comprimento da Serpentina — fallback pré-calibração (Padrão: 26.0 m)
   f_renovacao: "3"                     # Fator de Renovação de Água (Padrão: 3)
