@@ -1,4 +1,4 @@
-// BChope@ v60 - Cálculo dinâmico exato de largura nas 2 colunas de 2. Sensores & Feedback (zero corte nos labels, folga mínima de 2ch até valores/checklists, 1ª coluna alinhada aos demais grupos, 2ª coluna com indentação de 3ch aproveitando espaço extra) + Layout responsivo em 2 colunas por categoria no grupo 2. Sensores & Feedback (Sensores à esquerda, Feedback à direita quando largura >= 640px) + Correção definitiva da ordem numérica 1..10 (suporte a ShadowRoot, cards por grupo, siblings planos, tabela rows e hosts Shadow DOM + CSS order + dedup wrapper) + Fix ordem estrita dos grupos (1. Estado sempre no topo + ordem numérica 1..10 imune à ordem de chegada SSE) + Troca posição/numeração dos grupos 1. Estado (topo) e 2. Sensores & Feedback (abaixo, recolhível/expansível iniciando expandido) + Push-button condicional "Apagar" (somente quando há calibração EC/CC=1, feedback Apagando.../Apagado ✓) + Calibração "Informar" meramente informativo idêntico à EOL + Todos os 8 itens de Calibração vinculados bidirecionalmente aos Grupos 6 e 9 + Fix links Firmeware + Delegação global em fase de captura imune a reciclagem Lit/tempo + Botão "Desligar Tudo" restrito exclusivamente aos 9 dispositivos da guia Testes + Emergência "Desligar Tudo" (amarelo) no topo de Testes + Calibração reordenada sem 1º separador + Status "Aguardando Calibração..." em âmbar + Link "Última Calibração ( Apagar )" em EOL e Calibração + Exclusividade Utilidades/Ciclos/EOL/Calibração + Bloqueio de edição de parâmetros durante operações + Blindagem anti-travamento de comandos (retry POST + Digest 401 + watchdog SSE /events c/ preservação de abas/grupos + cache de compactação anti-reflow) + "fluxo de água para descarte parou" + Configuração estilo Última Calibração (valor à direita amarelo) + EOL ordem (Configuração, Fonte Externa, Última Calibração, separador) + "fluxo de descarte parou" + Fix scroll centralizado na área livre abaixo dos grupos 1 e 2 + pulso de destaque + Fix links calibrável Grupo 6/Firmeware (normalização de espaços) + Nova ordem abas 3. Manutenção (Firmeware, EOL, Testes, Utilidades, Calibração) + Visibilidade/Bloqueio Local vs Remoto (modo=teste vs demais modos) + Taxa de Aquecimento (s/°C) substituindo Pr+Et+c_agua + Diâmetro Interno das Mangueiras (mm) e Comprimentos dos 3 trechos (cm) com volumes derivados informativos + Aba Calibração com rótulo fixo "Configuração: Com Serpentina" em amarelo (igual à EOL) + EOL Config em amarelo após Última Calibração + Zn Bomba & Torneira juntos na EOL + Fix separador Firmeware + Tips apenas por clique + Defaults (calibrável) com links + Fix estabilidade das tips (ignora auto-scroll de logs/cliques sintéticos; tip permanece aberto com mouse parado) + Aba Firmeware (10 físicas editáveis + 24 informativas) + Fix ordem abas Dev + Tips detalhadas e disparo por clique + Sem cabeçalho ESPHome + Estado fixo no topo + Calibração por Fonte/Serpentina + (opaco + separador) + Grupo Dev com abas horizontais + largura dos títulos sincronizada com o corpo + grupos recolhíveis empilhados + bloqueio remoto (ESPHome Web Server v3)
+// BChope@ v62 - Item "Última Calibração" + botão "Inicializar" no topo da guia Firmeware (atualização da memória Flash com valores iniciais cravados no código + feedback Inicializando.../Inicializado ✓) + Atualização de nomenclatura/links/tooltips (Pulso Bomba na Diluição substituindo Volume do Dispenser, Tempo Expulsão Balde [ TeB ] direto na EOL, Tc teórico via Ze com serpentina, Td bypass x serpentina) + Cálculo dinâmico exato de largura nas 2 colunas de 2. Sensores & Feedback (zero corte nos labels, folga mínima de 2ch até valores/checklists, 1ª coluna alinhada aos demais grupos, 2ª coluna com indentação de 3ch aproveitando espaço extra) + Layout responsivo em 2 colunas por categoria no grupo 2. Sensores & Feedback (Sensores à esquerda, Feedback à direita quando largura >= 640px) + Correção definitiva da ordem numérica 1..10 (suporte a ShadowRoot, cards por grupo, siblings planos, tabela rows e hosts Shadow DOM + CSS order + dedup wrapper) + Fix ordem estrita dos grupos (1. Estado sempre no topo + ordem numérica 1..10 imune à ordem de chegada SSE) + Troca posição/numeração dos grupos 1. Estado (topo) e 2. Sensores & Feedback (abaixo, recolhível/expansível iniciando expandido) + Push-button condicional "Apagar" (somente quando há calibração EC/CC=1, feedback Apagando.../Apagado ✓) + Calibração "Informar" meramente informativo idêntico à EOL + Todos os 8 itens de Calibração vinculados bidirecionalmente aos Grupos 6 e 9 + Fix links Firmeware + Delegação global em fase de captura imune a reciclagem Lit/tempo + Botão "Desligar Tudo" restrito exclusivamente aos 9 dispositivos da guia Testes + Emergência "Desligar Tudo" (amarelo) no topo de Testes + Calibração reordenada sem 1º separador + Status "Aguardando Calibração..." em âmbar + Link "Última Calibração ( Apagar )" em EOL e Calibração + Exclusividade Utilidades/Ciclos/EOL/Calibração + Bloqueio de edição de parâmetros durante operações + Blindagem anti-travamento de comandos (retry POST + Digest 401 + watchdog SSE /events c/ preservação de abas/grupos + cache de compactação anti-reflow) + "fluxo de água para descarte parou" + Configuração estilo Última Calibração (valor à direita amarelo) + EOL ordem (Configuração, Fonte Externa, Última Calibração, separador) + "fluxo de descarte parou" + Fix scroll centralizado na área livre abaixo dos grupos 1 e 2 + pulso de destaque + Fix links calibrável Grupo 6/Firmeware (normalização de espaços) + Nova ordem abas 3. Manutenção (Firmeware, EOL, Testes, Utilidades, Calibração) + Visibilidade/Bloqueio Local vs Remoto (modo=teste vs demais modos) + Taxa de Aquecimento (s/°C) substituindo Pr+Et+c_agua + Diâmetro Interno das Mangueiras (mm) e Comprimentos dos 3 trechos (cm) com volumes derivados informativos + Aba Calibração com rótulo fixo "Configuração: Com Serpentina" em amarelo (igual à EOL) + EOL Config em amarelo após Última Calibração + Zn Bomba & Torneira juntos na EOL + Fix separador Firmeware + Tips apenas por clique + Defaults (calibrável) com links + Fix estabilidade das tips (ignora auto-scroll de logs/cliques sintéticos; tip permanece aberto com mouse parado) + Aba Firmeware (10 físicas editáveis + 24 informativas) + Fix ordem abas Dev + Tips detalhadas e disparo por clique + Sem cabeçalho ESPHome + Estado fixo no topo + Calibração por Fonte/Serpentina + (opaco + separador) + Grupo Dev com abas horizontais + largura dos títulos sincronizada com o corpo + grupos recolhíveis empilhados + bloqueio remoto (ESPHome Web Server v3)
 (function() {
   const LOCAL_HOSTS = new Set(['192.168.31.86', 'localhost', '127.0.0.1', 'bchope.local']);
   const isRemoteAccess = !LOCAL_HOSTS.has((window.location.hostname || '').toLowerCase());
@@ -266,7 +266,7 @@
     'Taxa de Aquecimento': COLOR_CAL_AUTO,
     'Histerese Térmica SW': COLOR_CAL_AUTO,
     'Divisor Qa Serpentina Água': COLOR_CHK1,
-    'Tempo Extra Expulsão Balde': COLOR_CHK1,
+    'Tempo Expulsão Balde': COLOR_CHK1,
     'Velocidade Máxima PWM Misturador': COLOR_CHK3,
     'Degrau Rampa PWM Misturador': COLOR_CHK3
   };
@@ -294,7 +294,7 @@
     'Taxa de Aquecimento': { tab: 'EOL', key: '↳ Taxa de Aquecimento' },
     'Histerese Térmica SW': { tab: 'EOL', key: '↳ Histerese Térmica SW' },
     'Divisor Qa Serpentina Água': { tab: 'Calibração', key: '↳ Divisor Qa Serpentina Água' },
-    'Tempo Extra Expulsão Balde': { tab: 'EOL', key: '↳ Tempo Extra Expulsão Balde' },
+    'Tempo Expulsão Balde': { tab: 'EOL', key: '↳ Tempo Expulsão Balde  [ TeB ]' },
     'Velocidade Máxima PWM Misturador': { tab: 'EOL', key: '↳ Velocidade Máxima PWM Misturador' },
     'Degrau Rampa PWM Misturador': { tab: 'EOL', key: '↳ Degrau Rampa PWM Misturador' }
   };
@@ -313,7 +313,7 @@
     { calKey: 'Espera Pós-Boia na Descarga', group: '7. Params ( Flash ): Limpeza e Enxágue', param: 'Espera Pós-Boia na Descarga' },
     { calKey: 'Taxa de Aquecimento', group: '8. Params ( Flash ): Térmicos', param: 'Taxa de Aquecimento' },
     { calKey: 'Histerese Térmica SW', group: '8. Params ( Flash ): Térmicos', param: 'Histerese Térmica SW' },
-    { calKey: 'Tempo Extra Expulsão Balde', group: '9. Params ( Flash ): Pneumáticos ( Secagem )', param: 'Tempo Extra Expulsão Balde' },
+    { calKey: 'Tempo Expulsão Balde  [ TeB ]', group: '9. Params ( Flash ): Pneumáticos ( Secagem )', param: 'Tempo Expulsão Balde' },
     // --- Calibração (todos os 8 itens -> Grupos 6 e 9) ---
     { calKey: 'Tempo de Carga — Bomba  [ Tc ]', group: '6. Params ( Flash ): Válvulas e Hidráulica', param: 'Tempo de Carga ( Bomba )' },
     { calKey: 'Tempo de Carga — Torneira  [ Tc ]', group: '6. Params ( Flash ): Válvulas e Hidráulica', param: 'Tempo de Carga ( Torneira )' },
@@ -348,6 +348,7 @@
   let opTimerStartMs = null;
   let opLastLabel = '';
   const apagarBtnState = {
+    fw: { phase: 'idle', ts: 0, row: null, startSeq: 0 },
     eol: { phase: 'idle', ts: 0, row: null },
     cal: { phase: 'idle', ts: 0, row: null }
   };
@@ -626,15 +627,22 @@
     if (!st || st.phase !== 'idle') return;
     st.phase = 'pending';
     st.ts = Date.now();
+    if (kind === 'fw') {
+      st.startSeq = window._bchopeLastFwInitSeq || 0;
+    }
     if (btnEl) {
       btnEl.disabled = true;
       btnEl.dataset.phase = 'pending';
-      btnEl.textContent = 'Apagando...';
+      btnEl.textContent = (kind === 'fw') ? 'Inicializando...' : 'Apagando...';
     }
-    const btnRow = (kind === 'eol') ? window._bchopeEolApagarBtnRow : window._bchopeCalApagarBtnRow;
+    const btnRow = (kind === 'fw')
+      ? window._bchopeFwInitBtnRow
+      : ((kind === 'eol') ? window._bchopeEolApagarBtnRow : window._bchopeCalApagarBtnRow);
     const clicked = btnRow ? clickNativeSwitchInRow(btnRow) : false;
     if (!clicked) {
-      const slug = (kind === 'eol') ? 'eol_apagar_calibracao' : 'cal_apagar_calibracao';
+      const slug = (kind === 'fw')
+        ? 'fw_inicializar_flash'
+        : ((kind === 'eol') ? 'eol_apagar_calibracao' : 'cal_apagar_calibracao');
       window.fetch(`/button/${slug}/press`, { method: 'POST', credentials: 'same-origin' }).catch(() => {});
     }
     setTimeout(() => {
@@ -653,7 +661,7 @@
       if (node.classList && node.classList.contains('bchope-apagar-btn')) {
         if (node.disabled || isRemoteAccess) return;
         const kind = node.dataset.bchopeApagarKind;
-        if (kind === 'eol' || kind === 'cal') {
+        if (kind === 'fw' || kind === 'eol' || kind === 'cal') {
           e.preventDefault();
           e.stopPropagation();
           hideTooltip();
@@ -719,9 +727,9 @@
     { match: '↳ Degrau Rampa PWM Misturador', tip: 'Intervalo entre degraus de 10% na partida do misturador magnético para evitar desacoplamento.\nCálculo (EOL): testa degraus decrescentes (1000 → 700 → 500 → 350 → 200 ms; fallback 1500/2000 ms) e grava o menor estável.' },
     { match: '↳ Vazão Real sem Serpentina — Bomba  [ Zn ]', tip: 'Vazão livre da bomba (modo Balde) sem a restrição da serpentina (bypass).\nCálculo (EOL): Zn = (VtU / t_carga) × 60 (L/min), onde VtU = volume útil do tanque (L) e t_carga = tempo de carga em bypass (s), descontada a escorva.' },
     { match: '↳ Vazão Real sem Serpentina — Torneira  [ Zn ]', tip: 'Vazão livre da rede hidráulica (Torneira) sem a restrição da serpentina (bypass).\nCálculo (EOL): Zn = (VtU / t_carga) × 60 (L/min), onde VtU = volume útil do tanque (L) e t_carga = tempo de enchimento em bypass (s).' },
-    { match: '↳ Tempo de Carga — Bomba  [ Tc ]', tip: 'Tempo real para encher o tanque via bomba com serpentina acoplada (descontando a escorva).\nCálculo: medido diretamente na Carga 2; sem calibração, estimado por Tc = ⌈(VtU / Zn) × 60⌉ s (VtU = volume útil, Zn = vazão livre).' },
-    { match: '↳ Tempo de Carga — Torneira  [ Tc ]', tip: 'Tempo real para encher o tanque pela pressão da torneira com serpentina acoplada.\nCálculo: medido diretamente na Carga 2; sem calibração, estimado por Tc = ⌈(VtU / Zn) × 60⌉ s (VtU = volume útil, Zn = vazão livre).' },
-    { match: '↳ Tempo de Descarga  [ Td ]', tip: 'Tempo total de esvaziamento do tanque.\nCálculo: Td = Td_base + Td_extra, onde Td_base = tempo medido até a boia baixa atuar (ou estimado por VtU / Zn_bomba) e Td_extra = espera pós-boia.' },
+    { match: '↳ Tempo de Carga — Bomba  [ Tc ]', tip: 'Tempo real para encher o tanque via bomba com serpentina acoplada (descontando a escorva).\nCálculo: medido diretamente na Carga 2; sem calibração, estimado por Tc = ⌈(VtU / Ze) × 60⌉ s (VtU = volume útil, Ze = vazão efetiva na serpentina).' },
+    { match: '↳ Tempo de Carga — Torneira  [ Tc ]', tip: 'Tempo real para encher o tanque pela pressão da torneira com serpentina acoplada.\nCálculo: medido diretamente na Carga 2; sem calibração, estimado por Tc = ⌈(VtU / Ze) × 60⌉ s (VtU = volume útil, Ze = vazão efetiva na serpentina).' },
+    { match: '↳ Tempo de Descarga  [ Td ]', tip: 'Tempo total de esvaziamento do tanque em modo bypass (EOL).\nCálculo (EOL): Td = Td_eol + Td_extra, onde Td_eol = tempo medido até a boia baixa atuar em bypass (estimado por VtU / Zn_bomba) e Td_extra = espera pós-boia. Nos ciclos com serpentina, Td é medido separadamente na Calibração e na Lavagem.' },
     { match: '↳ Espera Pós-Boia na Descarga', tip: 'Tempo extra de bomba ligada após a boia baixa atuar para esgotar o fundo do tanque.\nCálculo (EOL): cronometrado da atuação da boia baixa até o fluxostato indicar sem fluxo (estimativa inicial: 10 s).' },
     { match: '↳ Tempo de Aquecimento  [ t ]', tip: 'Tempo estimado para aquecer o tanque até a temperatura alvo e limite máximo de segurança (Max).\nCálculo: t = taxa × ΔT e Max = t × F_aq, onde taxa = Taxa de Aquecimento (s/°C), ΔT = T_alvo − Ta (°C) e F_aq = Fator Margem Aquecimento.' },
     { match: '↳ Taxa de Aquecimento', tip: 'Tempo necessário para elevar a temperatura da água do tanque em 1 °C (s/°C).\nCálculo (EOL): taxa = dt / ΔT, onde dt = tempo medido com a resistência ligada (s) e ΔT = elevação de temperatura (+2,0 °C).' },
@@ -732,7 +740,7 @@
     { match: '↳ Redução de Vazão por Atrito — Torneira  [ Pa ]', tip: 'Percentual de perda de vazão causado pelo atrito da serpentina no modo Torneira.\nCálculo: Pa = 1 − (Ze / Zn), onde Ze = vazão efetiva com serpentina e Zn = vazão livre da torneira em bypass.' },
     { match: '↳ Volume da Serpentina  [ Vs ]', tip: 'Volume interno estimado da serpentina.\nCálculo: Vs = (Ze / 60) × (T1 − T2) na calibração (T1 = carga vazia, T2 = carga cheia, Ze = vazão efetiva); fallback teórico: Vs = π × (Ds/2)² × (Ls × 100) / 1000.' },
     { match: '↳ Divisor Qa Serpentina Água', tip: 'Fator redutor da vazão do compressor ao empurrar coluna de água na serpentina.\nCálculo: div_Qa = Qn / ((Vs / t_purga) × 60), onde Qn = vazão nominal do compressor (L/min), Vs = volume da serpentina (L) e t_purga = tempo até parar água no descarte (s).' },
-    { match: '↳ Tempo Extra Expulsão Balde', tip: 'Folga adicional na purga pneumática do trecho do balde/bypass.\nCálculo (EOL): Teb_extra = ⌈t_purga − (Vtb / Qa)⌉, onde t_purga = tempo até parar água (s), Vtb = volume trecho balde (L) e Qa = (Qn / div_Qa) / 60 (L/s).' },
+    { match: '↳ Tempo Expulsão Balde  [ TeB ]', tip: 'Tempo total de expulsão mecânica de água no trecho do balde/bypass durante a secagem.\nCálculo (EOL): TeB = ⌈t_purga⌉ (1 a 30 s), medido diretamente até cessar a água no descarte (independente de div_Qa).' },
     { match: '↳ Restaurar (', tip: 'Restaura apenas este parâmetro para o valor padrão de fábrica definido no firmware.' },
 
     // 3. Manutenção > Utilidades
@@ -762,7 +770,7 @@
     // 3. Manutenção > Firmeware — Bloco 1: Constantes Primárias Físicas da Máquina (Editáveis)
     { match: 'Volume Total do Tanque', tip: 'Capacidade física total do reservatório em aço inox 304 (usada no cálculo do tempo de secagem pneumática do tanque).' },
     { match: 'Volume Máximo do Tanque', tip: 'Limite físico de segurança do reservatório acima da boia alta para validação contra transbordamento.' },
-    { match: 'Volume do Dispenser', tip: 'Volume interno útil do compartimento de percarbonato; define a duração de cada pulso da bomba na diluição.' },
+    { match: 'Pulso Bomba na Diluição', tip: 'Duração fixa (Tp) de cada pulso contínuo da bomba ao injetar água quente pelo dispenser na diluição.\nRaciocínio: o dispenser opera por arraste contínuo (sem enchimento total); Tp = 13 s (Produção) gera 6 pulsos (~1:49 min), mantendo o preparo dentro da janela ótima do percarbonato (1,5–2,0 min).' },
     { match: 'Diâmetro Interno das Mangueiras', tip: 'Diâmetro interno físico das mangueiras hidráulicas internas da máquina (em mm); base para calcular automaticamente o volume dos 3 trechos.' },
     { match: 'Comprimento Trecho Torneira', tip: 'Comprimento físico total (em cm) das mangueiras e conexões entre a válvula da torneira e a entrada da serpentina.' },
     { match: 'Comprimento Trecho Bomba | Bypass', tip: 'Comprimento físico total (em cm) das mangueiras e conexões no trecho entre a sucção do balde, bomba e bypass.' },
@@ -789,7 +797,7 @@
     { match: 'Temperatura Máxima Bloqueio SW', tip: 'Limite térmico máximo monitorado por software que desliga imediatamente a resistência.\nRaciocínio: definido com margem logo abaixo do termostato físico (HW − 2 °C, ex.: 58 °C para HW de 60 °C) para o software cortar antes do hardware.' },
     { match: 'Timeout Bomba Seco SW', tip: 'Tempo máximo de bomba ligada sem sinal no fluxostato antes do corte por software.\nRaciocínio: margem abaixo do Delay Bloqueio Bomba HW (ex.: 20 s < 35 s), suficiente para a escorva inicial mas protegendo o rotor contra funcionamento a seco.' },
     { match: 'Timeout Bomba Contínuo SW', tip: 'Tempo máximo contínuo permitido para a bomba operar sem pausa antes do bloqueio de segurança.\nRaciocínio: estimado acima da maior etapa contínua da bomba (Circulação Inicial de 180 s ou Enxágue) com ~30% de folga (ex.: 240 s).' },
-    { match: 'Timeout Compressor SW', tip: 'Tempo máximo contínuo permitido para o compressor operar antes do corte por software.\nRaciocínio: estimado entre o tempo total de secagem (~454 s) e o Delay Bloqueio Compressor HW (900 s), mantendo margem segura contra superaquecimento.' },
+    { match: 'Timeout Compressor SW', tip: 'Tempo máximo contínuo permitido para o compressor operar antes do corte por software.\nRaciocínio: estimado entre o tempo total de secagem (~431 s) e o Delay Bloqueio Compressor HW (600 s), mantendo margem segura contra superaquecimento.' },
     { match: 'Timeout Misturador SW', tip: 'Tempo máximo contínuo permitido para o misturador magnético ligado.\nRaciocínio: estimado acima da rampa PWM somada a todos os pulsos e pausas da diluição (N × (Tp + pausa)), com folga de segurança (ex.: 180 s).' },
     { match: 'Timeout Feedback Dispositivos HW', tip: 'Tempo máximo de espera pelo retorno físico de 12 V (optoacoplador) confirmando energização de Bomba, Resistência, Compressor ou Torneira.\nRaciocínio: estimativa conservadora (1500 ms) acima da soma do atracamento do relé + debounce de 100 ms + ciclo de supervisão de 500 ms.' },
     { match: 'Fator Margem Aquecimento', tip: 'Multiplicador de segurança aplicado ao tempo estimado de aquecimento para gerar o timeout térmico.\nCálculo: Timeout_Aq = t_aquec × Fator (t_aquec = tempo teórico; ex.: 1,50 = +50% de folga para variação de tensão ou perda térmica).' },
@@ -807,15 +815,15 @@
     { match: 'Volume Útil do Tanque', tip: 'Volume de água entre a boia baixa e a boia alta; régua mestra para vazões, aquecimento e diluição.\nMedição: obtido na bancada medindo em jarra graduada a água descarregada entre a boia alta e a boia baixa.' },
     { match: 'Vazão Real sem Serpentina ( Bomba )', tip: 'Vazão de referência da bomba (modo Balde) sem a serpentina acoplada.\nCálculo (EOL): Zn = (VtU / t_carga) × 60 (L/min), onde VtU = volume útil do tanque (L) e t_carga = tempo de carga em bypass (s), descontando a escorva.' },
     { match: 'Vazão Real sem Serpentina ( Torneira )', tip: 'Vazão de referência da rede hidráulica (modo Torneira) sem a serpentina acoplada.\nCálculo: Zn = (VtU / t_carga) × 60 (L/min), onde VtU = volume útil do tanque (L) e t_carga = tempo de enchimento em bypass (s).' },
-    { match: 'Tempo de Carga ( Bomba )', tip: 'Tempo real para encher o tanque via bomba com serpentina acoplada (atualizado pela Calibração e Lavagem).\nCálculo: medido na Carga 2; sem calibração, estimado por Tc = ⌈(VtU / Zn) × 60⌉ s.' },
-    { match: 'Tempo de Carga ( Torneira )', tip: 'Tempo real para encher o tanque pela pressão da torneira com serpentina acoplada (atualizado pela Calibração e Lavagem).\nCálculo: medido na Carga 2; sem calibração, estimado por Tc = ⌈(VtU / Zn) × 60⌉ s.' },
+    { match: 'Tempo de Carga ( Bomba )', tip: 'Tempo real para encher o tanque via bomba com serpentina acoplada (atualizado pela Calibração e Lavagem).\nCálculo: medido na Carga 2; sem calibração, estimado por Tc = ⌈(VtU / Ze) × 60⌉ s.' },
+    { match: 'Tempo de Carga ( Torneira )', tip: 'Tempo real para encher o tanque pela pressão da torneira com serpentina acoplada (atualizado pela Calibração e Lavagem).\nCálculo: medido na Carga 2; sem calibração, estimado por Tc = ⌈(VtU / Ze) × 60⌉ s.' },
     { match: 'Vazão Efetiva na Serpentina ( Bomba )', tip: 'Vazão real da bomba com a serpentina acoplada.\nCálculo: Ze = (VtU / Tc) × 60 na calibração; sem calibração, estimado por Ze = Zn × (1 − Pa).' },
     { match: 'Vazão Efetiva na Serpentina ( Torneira )', tip: 'Vazão real da torneira com a serpentina acoplada.\nCálculo: Ze = (VtU / Tc) × 60 na calibração; sem calibração, estimado por Ze = Zn × (1 − Pa).' },
     { match: 'Redução de Vazão por Atrito ( Bomba )', tip: 'Perda percentual de vazão causada pelo atrito da serpentina no modo Bomba.\nCálculo: Pa = 1 − (Ze / Zn), onde Ze = vazão efetiva com serpentina e Zn = vazão livre em bypass.' },
     { match: 'Redução de Vazão por Atrito ( Torneira )', tip: 'Perda percentual de vazão causada pelo atrito da serpentina no modo Torneira.\nCálculo: Pa = 1 − (Ze / Zn), onde Ze = vazão efetiva com serpentina e Zn = vazão livre em bypass.' },
     { match: 'Volume da Serpentina', tip: 'Volume interno da serpentina usado nos cálculos de enxágue e secagem.\nCálculo: Vs = (Ze / 60) × (T1 − T2) na calibração; fallback teórico: Vs = π × (Ds/2)² × (Ls × 100) / 1000.' },
     { match: 'Espera Pós-Boia na Descarga', tip: 'Tempo que a bomba continua ligada após a boia baixa atuar para esgotar o fundo do tanque.\nCálculo (EOL): cronometrado automaticamente da boia baixa até o fluxostato cair para OFF (estimativa inicial: 10 s).' },
-    { match: 'Pulsos de Diluição', tip: 'Telemetria calculada: quantidade (N) e duração (Tp) de cada pulso da bomba para diluir o percarbonato.\nCálculo: N = ⌈(VtU × f_ren) / Vd⌉ e Tp = ⌈(Vd / Zn) × 60⌉ s, onde VtU = volume útil, f_ren = renovação de água, Vd = volume do dispenser e Zn = vazão livre da bomba.' },
+    { match: 'Pulsos de Diluição', tip: 'Telemetria calculada: quantidade (N) e duração (Tp) de cada pulso da bomba para diluir o percarbonato.\nCálculo: N = ⌈(((VtU × f_ren) / Zn) × 60) / Tp⌉, onde VtU = volume útil, f_ren = renovação de água, Zn = vazão livre da bomba e Tp = Pulso Bomba na Diluição.' },
     { match: 'Taxa de Aquecimento', tip: 'Tempo real necessário para aquecer o tanque em 1 °C (em s/°C), calibrável na EOL e auto-atualizado durante a Lavagem.\nCálculo: taxa = dt / ΔT (s/°C), onde dt = tempo de aquecimento (s) e ΔT = elevação de temperatura (°C); tempo previsto = taxa × (T_alvo − Ta).' },
     { match: 'Temperatura Alvo', tip: 'Temperatura desejada da água para iniciar a diluição e a limpeza química.\nRaciocínio: escolha operacional (padrão 50 °C — faixa ótima de ativação do percarbonato, com margem abaixo do bloqueio SW de 58 °C).' },
     { match: 'Histerese Térmica SW', tip: 'Diferença de temperatura abaixo do alvo para religar a resistência durante a manutenção térmica.\nCálculo (EOL): H = overshoot + 0,5 °C (0,5 a 3,0 °C), onde overshoot = pico térmico medido 15 s após desligar a resistência.' },
@@ -824,7 +832,7 @@
     { match: 'Divisor Qs Serpentina Ar', tip: 'Redutor de vazão de ar do compressor ao soprar apenas ar pela serpentina.\nEstimativa: valor empírico de projeto (2,0 → metade de Qn) para representar a perda de carga do ar em alta velocidade no tubo longo e fino.' },
     { match: 'Divisor Qa Serpentina Água', tip: 'Redutor de vazão do compressor enquanto ainda está empurrando coluna de água na serpentina.\nCálculo (Calibração): div_Qa = Qn / ((Vs / t_purga) × 60), onde Qn = vazão nominal (L/min), Vs = volume da serpentina (L) e t_purga = tempo até parar água (s); estimativa inicial: 12,0.' },
     { match: 'Divisor Qt Tanque Ar', tip: 'Redutor de vazão de ar do compressor durante a secagem do tanque.\nEstimativa: valor empírico de projeto (2,0 → metade de Qn) considerando a contrapressão nas válvulas e conexões até o tanque.' },
-    { match: 'Tempo Extra Expulsão Balde', tip: 'Tempo adicional de sopro na linha do balde para garantir expulsão total da água.\nCálculo (EOL): Teb_extra = ⌈t_purga − (Vtb / Qa)⌉, onde t_purga = tempo medido até parar água (s), Vtb = volume trecho balde (L) e Qa = (Qn / div_Qa) / 60 (L/s).' },
+    { match: 'Tempo Expulsão Balde', tip: 'Tempo total de sopro para expulsão mecânica de água na linha do balde/bypass durante a secagem.\nCálculo (EOL): TeB = ⌈t_purga⌉ (1 a 30 s), calibrado diretamente até cessar a água no descarte (sem depender de div_Qa).' },
     { match: 'Margem Fluxo Torneira', tip: 'Folga extra adicionada ao tempo de secagem da linha da torneira.\nEstimativa: margem prática fixa (2 s) somada em Tft = Tes + Tst + margem (Tes = expulsão de água da serpentina, Tst = secagem do trecho torneira).' },
     { match: 'Velocidade Máxima PWM Misturador', tip: 'Potência PWM máxima (30% a 100%) atingida pelo misturador magnético após a rampa de partida.\nCálculo (EOL): varredura de 30% a 100% (5 s por patamar), gravando a maior velocidade estável sem desacoplar o peixinho.' },
     { match: 'Degrau Rampa PWM Misturador', tip: 'Tempo de permanência em cada degrau de 10% na partida do misturador até a velocidade máxima.\nCálculo (EOL): testa degraus decrescentes (1000 → 700 → 500 → 350 → 200 ms; fallback 1500/2000 ms) e grava o menor degrau estável.' }
@@ -909,6 +917,9 @@
 
   function resolveTooltipForRow(row, txt, rawText) {
     const normRaw = normalizeSpaces(rawText);
+    if (row.dataset.bchopeFwUltima === '1' || normRaw.includes('Última Calibração [FW]')) {
+      return 'Data e hora da última atualização ou inicialização da memória Flash. Clique em "Inicializar" ao lado para gravar na Flash todos os valores iniciais cravados no código após uma nova recompilação.';
+    }
     if (row.dataset.bchopeEolUltima === '1' || normRaw.includes('Última Calibração [EOL]')) {
       return 'Data e hora da última calibração de fábrica (EOL) concluída em modo bypass.';
     }
@@ -2590,6 +2601,7 @@
       const prevRow = row.previousElementSibling;
       const prevRowTxt = prevRow ? cleanText(prevRow) : '';
       const isAfterUltimaCal = !!(prevRow && (
+        prevRow.dataset.bchopeFwUltima === '1' ||
         prevRow.dataset.bchopeEolUltima === '1' ||
         prevRow.dataset.bchopeCalUltima === '1' ||
         prevRowTxt.startsWith('Última Calibração')
@@ -3195,20 +3207,25 @@
     }
   }
 
-  function updateApagarButtonInRow(row, kind, hasCal, canInteract) {
+  function updateApagarButtonInRow(row, kind, hasCalOrSeq, canInteract) {
     if (!row) return;
     const st = apagarBtnState[kind];
     if (!st) return;
     st.row = row;
 
+    const isFw = (kind === 'fw');
+
     // Remove eventual span legado caso exista de versão anterior
     const legacy = row.querySelector('.bchope-apagar-tag');
     if (legacy) legacy.remove();
 
-    // Transição de estado: quando firmware confirmar apagamento (hasCal=false), mostra "Apagado ✓" por 1.8s
+    // Transição de estado:
+    // - FW ("Inicializar"): confirma quando fwInitSeq > startSeq -> mostra "Inicializado ✓" por 1.8s
+    // - EOL/Cal ("Apagar"): confirma quando hasCal=false -> mostra "Apagado ✓" por 1.8s
     const now = Date.now();
     if (st.phase === 'pending') {
-      if (!hasCal) {
+      const confirmed = isFw ? (Number(hasCalOrSeq) > (st.startSeq || 0)) : !hasCalOrSeq;
+      if (confirmed) {
         st.phase = 'done';
         st.ts = now;
         flashRowHighlight(row);
@@ -3221,7 +3238,7 @@
       }
     }
 
-    const shouldShow = hasCal || st.phase === 'pending' || st.phase === 'done';
+    const shouldShow = isFw || !!hasCalOrSeq || st.phase === 'pending' || st.phase === 'done';
     let btn = row.querySelector('.bchope-apagar-btn');
 
     if (!shouldShow) {
@@ -3258,7 +3275,9 @@
         btn.className = 'bchope-apagar-btn';
         btn.dataset.bchopeGroupBound = 'apagar-cal';
         btn.dataset.bchopeApagarKind = kind;
-        btn.title = 'Apagar calibração desta fonte e restaurar os parâmetros envolvidos para o padrão';
+        btn.title = isFw
+          ? 'Inicializar a memória Flash com todos os valores padrão cravados no código (após nova recompilação)'
+          : 'Apagar calibração desta fonte e restaurar os parâmetros envolvidos para o padrão';
         if (anchorTextNode.parentNode) {
           anchorTextNode.parentNode.insertBefore(btn, anchorTextNode.nextSibling);
         } else {
@@ -3273,13 +3292,13 @@
     btn.dataset.phase = st.phase;
 
     if (st.phase === 'pending') {
-      btn.textContent = 'Apagando...';
+      btn.textContent = isFw ? 'Inicializando...' : 'Apagando...';
       btn.disabled = true;
     } else if (st.phase === 'done') {
-      btn.textContent = 'Apagado ✓';
+      btn.textContent = isFw ? 'Inicializado ✓' : 'Apagado ✓';
       btn.disabled = true;
     } else {
-      btn.textContent = 'Apagar';
+      btn.textContent = isFw ? 'Inicializar' : 'Apagar';
       btn.disabled = isRemoteAccess || !canInteract;
     }
   }
@@ -3292,6 +3311,7 @@
     let calFlags = null;
     let eolEstText = '';
     let calEstText = '';
+    let fwUltimaRow = null;
     let eolUltimaRow = null;
     let calUltimaRow = null;
     let eolAutoCalRow = null;
@@ -3320,11 +3340,13 @@
       const raw = (row.textContent || '').replace(/\s+/g, ' ').trim();
       const txt = cleanText(row);
       if (raw.startsWith('Cal UI Flags')) {
-        const m = raw.match(/M:(\d)\|F:(\d)\|S:(\d)\|I1:(\d)\|EF:(\d)\|R:(\d)\|ER:(\d)\|W:(\d)(?:\|CA:(\d+))?(?:\|EC:(\d)\|CC:(\d))?\|ST:(\d{19})/);
+        const m = raw.match(/M:(\d)\|F:(\d)\|S:(\d)\|I1:(\d)\|EF:(\d)\|R:(\d)\|ER:(\d)\|W:(\d)(?:\|CA:(\d+))?(?:\|EC:(\d)\|CC:(\d))?(?:\|FI:(\d+))?\|ST:(\d{19})/);
         if (m) {
           isTestMode = (m[1] === '1');
           const caVal = (m[9] !== undefined) ? (parseInt(m[9], 10) || 0) : (m[6] === '1' ? 6 : (m[7] === '1' ? 7 : 0));
-          const stStr = m[12] || '0000000000000000000';
+          const fwSeq = (m[12] !== undefined) ? (parseInt(m[12], 10) || 0) : 0;
+          window._bchopeLastFwInitSeq = fwSeq;
+          const stStr = m[13] || '0000000000000000000';
           calFlags = {
             torneira: (lastCalTorneira = (m[2] === '1')),
             serpentina: m[3] === '1',
@@ -3336,6 +3358,7 @@
             cicloAtivo: caVal,
             eolHasCal: m[10] === '1',
             calHasCal: m[11] === '1',
+            fwInitSeq: fwSeq,
             st: Array.from(stStr).map(ch => parseInt(ch, 10) || 0)
           };
         }
@@ -3351,6 +3374,9 @@
         row.style.setProperty('display', 'none', 'important');
       } else if (raw.startsWith('Cal Cancelar Etapa')) {
         window._bchopeCancelStepBtnRow = row;
+        row.style.setProperty('display', 'none', 'important');
+      } else if (raw.startsWith('FW Inicializar Flash')) {
+        window._bchopeFwInitBtnRow = row;
         row.style.setProperty('display', 'none', 'important');
       } else if (raw.startsWith('EOL Apagar Calibracao')) {
         window._bchopeEolApagarBtnRow = row;
@@ -3375,6 +3401,10 @@
         const m = raw.match(/\([^)]+\)/);
         if (m) calEstText = m[0];
         row.style.setProperty('display', 'none', 'important');
+      } else if (raw.startsWith('Última Calibração [FW]') || row.dataset.bchopeFwUltima === '1') {
+        row.dataset.bchopeFwUltima = '1';
+        fwUltimaRow = row;
+        stripTagFromRowText(row, '[FW]');
       } else if (raw.startsWith('Última Calibração [EOL]') || row.dataset.bchopeEolUltima === '1') {
         row.dataset.bchopeEolUltima = '1';
         eolUltimaRow = row;
@@ -3469,7 +3499,8 @@
     const COLOR_CANCELLED = '#ef9a9a'; // Vermelho claro (cancelado / timeout)
     const COLOR_IGNORED = '#647d96';   // Azul suave (ignorado)
 
-    // Push-button condicional "Apagar" em EOL e Calibração (visível somente quando há calibração gravada)
+    // Push-button "Inicializar" em Firmeware (sempre visível) e condicional "Apagar" em EOL e Calibração
+    updateApagarButtonInRow(fwUltimaRow, 'fw', calFlags.fwInitSeq || 0, !anyOpRunning);
     updateApagarButtonInRow(eolUltimaRow, 'eol', !!calFlags.eolHasCal, !anyOpRunning);
     updateApagarButtonInRow(calUltimaRow, 'cal', !!calFlags.calHasCal, !anyOpRunning);
 
@@ -3655,7 +3686,7 @@
       { key: 'Tempo de Aquecimento  [ t ]', idx: 11, ignored: false, assistedColor: null },
       { key: 'Taxa de Aquecimento', idx: 12, ignored: false, assistedColor: null },
       { key: 'Histerese Térmica SW', idx: 13, ignored: false, assistedColor: null },
-      { key: 'Tempo Extra Expulsão Balde', idx: 18, ignored: calFlags.eolTorneira, assistedColor: !calFlags.eolTorneira ? COLOR_CHK1 : null },
+      { key: 'Tempo Expulsão Balde  [ TeB ]', idx: 18, ignored: calFlags.eolTorneira, assistedColor: !calFlags.eolTorneira ? COLOR_CHK1 : null },
       // --- Calibração (Camada 3 — Com Serpentina) ---
       { key: 'Tempo de Carga — Bomba  [ Tc ]', idx: 8, ignored: calFlags.torneira, assistedColor: null },
       { key: 'Tempo de Carga — Torneira  [ Tc ]', idx: 8, ignored: !calFlags.torneira, assistedColor: null },

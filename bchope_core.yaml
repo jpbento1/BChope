@@ -12,7 +12,6 @@ globals:
   - { id: g_vt_l, type: float, restore_value: true, initial_value: "${vt_l}" }
   - { id: g_vt_u_l, type: float, restore_value: true, initial_value: "${vt_u_l}" }
   - { id: g_vt_max_l, type: float, restore_value: true, initial_value: "${vt_max_l}" }
-  - { id: g_vd_l, type: float, restore_value: true, initial_value: "${vd_l}" }
   - { id: g_zn_l_min, type: float, restore_value: true, initial_value: "${zn_l_min}" }
   - { id: g_zn_torneira_l_min, type: float, restore_value: true, initial_value: "${zn_torneira_l_min}" }
   - { id: g_ls_m, type: float, restore_value: true, initial_value: "${ls_m}" }
@@ -21,6 +20,7 @@ globals:
   - { id: g_pa_atrito, type: float, restore_value: true, initial_value: "${pa_atrito}" }
   - { id: g_pa_atrito_torneira, type: float, restore_value: true, initial_value: "${pa_atrito_torneira}" }
   - { id: g_td_extra_pos_boia_s, type: int, restore_value: true, initial_value: "${td_extra_pos_boia_s}" }
+  - { id: g_tp_diluicao_s, type: int, restore_value: true, initial_value: "${tp_diluicao_s}" }
   - { id: g_trb_pausa_bomba_s, type: int, restore_value: true, initial_value: "${trb_pausa_bomba_s}" }
   - { id: g_t_limp_circ1_s, type: int, restore_value: true, initial_value: "${t_limp_circ1_s}" }
   - { id: g_t_limp_molho_s, type: int, restore_value: true, initial_value: "${t_limp_molho_s}" }
@@ -42,7 +42,7 @@ globals:
   - { id: g_ltt_cm, type: float, restore_value: true, initial_value: "${ltt_cm}" }
   - { id: g_ltb_cm, type: float, restore_value: true, initial_value: "${ltb_cm}" }
   - { id: g_ltd_cm, type: float, restore_value: true, initial_value: "${ltd_cm}" }
-  - { id: g_teb_extra_s, type: int, restore_value: true, initial_value: "${teb_extra_s}" }
+  - { id: g_teb_expulsao_s, type: int, restore_value: true, initial_value: "${teb_expulsao_s}" }
   - { id: g_tft_margem_s, type: int, restore_value: true, initial_value: "${tft_margem_s}" }
   - { id: g_sec_tanque_periodo_s, type: int, restore_value: true, initial_value: "${sec_tanque_periodo_s}" }
   - { id: g_sec_tanque_pulso_disp_s, type: int, restore_value: true, initial_value: "${sec_tanque_pulso_disp_s}" }
@@ -63,56 +63,33 @@ globals:
   - { id: g_emp_tc_balde_s, type: float, restore_value: true, initial_value: "0.0" }
   - { id: g_emp_tc_torneira_s, type: float, restore_value: true, initial_value: "0.0" }
   - { id: g_emp_td_base_s, type: float, restore_value: true, initial_value: "0.0" }
+  - { id: g_emp_td_eol_s, type: float, restore_value: true, initial_value: "0.0" }
   - { id: g_emp_ze_balde_l_min, type: float, restore_value: true, initial_value: "0.0" }
   - { id: g_emp_ze_torneira_l_min, type: float, restore_value: true, initial_value: "0.0" }
   - { id: g_emp_vs_l, type: float, restore_value: true, initial_value: "0.0" }
-  - { id: g_emp_taxa_aquec_s_c, type: float, restore_value: true, initial_value: "0.0" }
-  - { id: g_emp_zn_balde_l_min, type: float, restore_value: true, initial_value: "0.0" }
-  - { id: g_emp_zn_torneira_l_min, type: float, restore_value: true, initial_value: "0.0" }
+  - { id: g_fw_flash_ts, type: uint32_t, restore_value: true, initial_value: "0" }
   - { id: g_eol_ts_balde, type: uint32_t, restore_value: true, initial_value: "0" }
   - { id: g_eol_ts_torneira, type: uint32_t, restore_value: true, initial_value: "0" }
   - { id: g_cal_ts_balde, type: uint32_t, restore_value: true, initial_value: "0" }
   - { id: g_cal_ts_torneira, type: uint32_t, restore_value: true, initial_value: "0" }
 
-  # B. PARÂMETROS DERIVADOS (RAM)
-  - { id: g_vtt_l, type: float, restore_value: false, initial_value: "0.06" }
-  - { id: g_vtb_l, type: float, restore_value: false, initial_value: "0.06" }
-  - { id: g_vtd_l, type: float, restore_value: false, initial_value: "0.03" }
-  - { id: g_tv_bomba_ms, type: uint32_t, restore_value: false, initial_value: "7000" }
-  - { id: g_tv_retorno_ms, type: uint32_t, restore_value: false, initial_value: "7000" }
-  - { id: g_tv_torneira_ms, type: uint32_t, restore_value: false, initial_value: "12000" }
-  - { id: g_tv_ar_ms, type: uint32_t, restore_value: false, initial_value: "22000" }
-  - { id: g_td_extra_pos_boia_ms, type: uint32_t, restore_value: false, initial_value: "10000" }
-  - { id: g_te_enxague_s, type: int, restore_value: false, initial_value: "124" }
-  - { id: g_n_pulsos_diluicao, type: int, restore_value: false, initial_value: "7" }
-  - { id: g_tp_s, type: int, restore_value: false, initial_value: "12" }
-  - { id: g_tp_pulso_bomba_ms, type: uint32_t, restore_value: false, initial_value: "12000" }
-  - { id: g_trb_pausa_bomba_ms, type: uint32_t, restore_value: false, initial_value: "5000" }
-  - { id: g_t_limp_circ1_ms, type: uint32_t, restore_value: false, initial_value: "180000" }
-  - { id: g_t_limp_molho_ms, type: uint32_t, restore_value: false, initial_value: "120000" }
-  - { id: g_t_limp_circ_curta_ms, type: uint32_t, restore_value: false, initial_value: "30000" }
-  - { id: g_n_rodadas_enxague_final, type: int, restore_value: false, initial_value: "3" }
-  - { id: g_t_enxfinal_dispenser_ms, type: uint32_t, restore_value: false, initial_value: "10000" }
-  - { id: g_t_enxfinal_restante_ms, type: uint32_t, restore_value: false, initial_value: "50000" }
-  - { id: g_timeout_aquecimento_ms, type: uint32_t, restore_value: false, initial_value: "1509000" }
-  - { id: g_tft_sec_torneira_ms, type: uint32_t, restore_value: false, initial_value: "30000" }
-  - { id: g_tfb_sec_balde_ms, type: uint32_t, restore_value: false, initial_value: "41000" }
-  - { id: g_sec_tanque_pulso_bomba_ms, type: uint32_t, restore_value: false, initial_value: "10000" }
-  - { id: g_sec_tanque_pulso_disp_extra_ms, type: uint32_t, restore_value: false, initial_value: "10000" }
-  - { id: g_sec_tanque_pausa_ciclo_ms, type: uint32_t, restore_value: false, initial_value: "55000" }
-  - { id: g_sec_tanque_ciclos_completos, type: int, restore_value: false, initial_value: "4" }
-  - { id: g_sec_tanque_pausa_final_ms, type: uint32_t, restore_value: false, initial_value: "40000" }
-  - { id: g_tfs_sec_serpentina_ms, type: uint32_t, restore_value: false, initial_value: "16000" }
-  - { id: g_t_secagem_total_s, type: int, restore_value: false, initial_value: "454" }
-  - { id: g_timeout_bomba_seco_ms, type: uint32_t, restore_value: false, initial_value: "20000" }
-  - { id: g_timeout_bomba_continuo_ms, type: uint32_t, restore_value: false, initial_value: "240000" }
-  - { id: g_timeout_compressor_ms, type: uint32_t, restore_value: false, initial_value: "540000" }
-  - { id: g_timeout_misturador_continuo_ms, type: uint32_t, restore_value: false, initial_value: "180000" }
-  - { id: g_timeout_carga_ms, type: uint32_t, restore_value: false, initial_value: "90000" }
-  - { id: g_timeout_descarga_ms, type: uint32_t, restore_value: false, initial_value: "90000" }
+  # B. PARÂMETROS DERIVADOS (RAM — populados no boot por script_recalcular_parametros)
+  - { id: g_vtb_l, type: float, restore_value: false, initial_value: "0.0" }
+  - { id: g_vtd_l, type: float, restore_value: false, initial_value: "0.0" }
+  - { id: g_te_enxague_s, type: int, restore_value: false, initial_value: "0" }
+  - { id: g_n_pulsos_diluicao, type: int, restore_value: false, initial_value: "0" }
+  - { id: g_timeout_aquecimento_ms, type: uint32_t, restore_value: false, initial_value: "0" }
+  - { id: g_tft_sec_torneira_ms, type: uint32_t, restore_value: false, initial_value: "0" }
+  - { id: g_tfb_sec_balde_ms, type: uint32_t, restore_value: false, initial_value: "0" }
+  - { id: g_sec_tanque_ciclos_completos, type: int, restore_value: false, initial_value: "0" }
+  - { id: g_sec_tanque_pausa_final_ms, type: uint32_t, restore_value: false, initial_value: "0" }
+  - { id: g_tfs_sec_serpentina_ms, type: uint32_t, restore_value: false, initial_value: "0" }
+  - { id: g_timeout_carga_ms, type: uint32_t, restore_value: false, initial_value: "0" }
+  - { id: g_timeout_descarga_ms, type: uint32_t, restore_value: false, initial_value: "0" }
 
   # C. CONTROLE, TIMESTAMPS E AUXILIARES DE CALIBRAÇÃO (VOLÁTEIS)
-  - { id: g_params_validos, type: bool, restore_value: false, initial_value: "true" }
+  - { id: g_params_validos, type: bool, restore_value: false, initial_value: "false" }
+  - { id: g_fw_init_seq, type: int, restore_value: false, initial_value: "0" }
   - { id: g_ciclo_ativo, type: int, restore_value: false, initial_value: "0" }
   - { id: g_aquecimento_ativo, type: bool, restore_value: false, initial_value: "false" }
   - { id: g_valvulas_hidr_init, type: bool, restore_value: false, initial_value: "false" }
@@ -142,9 +119,6 @@ globals:
   - { id: g_fb_ok_resistencia, type: bool, restore_value: false, initial_value: "false" }
   - { id: g_fb_ok_compressor, type: bool, restore_value: false, initial_value: "false" }
   - { id: g_fb_ok_torneira, type: bool, restore_value: false, initial_value: "false" }
-  - { id: g_eol_fonte_locked, type: bool, restore_value: false, initial_value: "false" }
-  - { id: g_cal_fonte_locked, type: bool, restore_value: false, initial_value: "false" }
-  - { id: g_cal_purga_ativa, type: bool, restore_value: false, initial_value: "false" }
   - { id: g_cal_serp_vazia_clicado, type: bool, restore_value: false, initial_value: "false" }
   - { id: g_cal_wait_type, type: int, restore_value: false, initial_value: "0" }
   - { id: g_cal_valv_clicado, type: bool, restore_value: false, initial_value: "false" }
@@ -164,8 +138,6 @@ globals:
   - { id: g_cal_mist_tried_1500, type: bool, restore_value: false, initial_value: "false" }
   - { id: g_cal_mist_fase2_done, type: bool, restore_value: false, initial_value: "false" }
   - { id: g_cal_cnt_s, type: int, restore_value: false, initial_value: "0" }
-  - { id: g_cal_valv_ret_s, type: int, restore_value: false, initial_value: "0" }
-  - { id: g_cal_purga_fill_s, type: int, restore_value: false, initial_value: "0" }
   - { id: g_cal_vs_habilitado, type: bool, restore_value: false, initial_value: "false" }
   - { id: g_cal_vs_l, type: float, restore_value: false, initial_value: "0.0" }
   - { id: g_cal_purga_ts_ini, type: uint32_t, restore_value: false, initial_value: "0" }
@@ -183,7 +155,7 @@ globals:
   - { id: g_cal_td_extra_s, type: int, restore_value: false, initial_value: "-1" }
   - { id: g_cal_histerese_c, type: float, restore_value: false, initial_value: "0.0" }
   - { id: g_cal_div_qa, type: float, restore_value: false, initial_value: "0.0" }
-  - { id: g_cal_teb_extra_s, type: int, restore_value: false, initial_value: "-1" }
+  - { id: g_cal_teb_expulsao_s, type: int, restore_value: false, initial_value: "-1" }
   - { id: g_cal_st_tvb, type: int, restore_value: false, initial_value: "0" }
   - { id: g_cal_st_tvr, type: int, restore_value: false, initial_value: "0" }
   - { id: g_cal_st_tvt, type: int, restore_value: false, initial_value: "0" }
@@ -319,11 +291,13 @@ text_sensor:
   - { platform: template, id: subpasso_corrente, name: "Passo", web_server: { sorting_group_id: grp_estado, sorting_weight: 3 } }
   - { platform: template, id: ultimo_alerta, name: "Status", web_server: { sorting_group_id: grp_estado, sorting_weight: 4 } }
 
-  # --- 3. MANUTENÇÃO > FIRMEWARE (Constantes Derivadas, Teóricas, Processo, Segurança SW e Fallbacks — Somente Leitura) ---
-  - { platform: template, id: fw_vtt_l, name: "Volume Trecho Torneira", web_server: { sorting_group_id: grp_firmware, sorting_weight: 30 } }
-  - { platform: template, id: fw_vtb_l, name: "Volume Trecho Bomba | Bypass", web_server: { sorting_group_id: grp_firmware, sorting_weight: 31 } }
-  - { platform: template, id: fw_vtd_l, name: "Volume Trecho Retorno-Descarte", web_server: { sorting_group_id: grp_firmware, sorting_weight: 32 } }
-  - { platform: template, id: fw_f_renovacao, name: "Fator de Renovação de Água", web_server: { sorting_group_id: grp_firmware, sorting_weight: 33 } }
+  # --- 3. MANUTENÇÃO > FIRMEWARE (Topo: Última Atualização Flash + Constantes Somente Leitura) ---
+  - { platform: template, id: fw_ultima_data, name: "Última Calibração [FW]", web_server: { sorting_group_id: grp_firmware, sorting_weight: 0 } }
+  - { platform: template, id: fw_vtt_l, name: "Volume Trecho Torneira", web_server: { sorting_group_id: grp_firmware, sorting_weight: 28 } }
+  - { platform: template, id: fw_vtb_l, name: "Volume Trecho Bomba | Bypass", web_server: { sorting_group_id: grp_firmware, sorting_weight: 29 } }
+  - { platform: template, id: fw_vtd_l, name: "Volume Trecho Retorno-Descarte", web_server: { sorting_group_id: grp_firmware, sorting_weight: 30 } }
+  - { platform: template, id: fw_f_renovacao, name: "Fator de Renovação de Água", web_server: { sorting_group_id: grp_firmware, sorting_weight: 32 } }
+  - { platform: template, id: fw_tp_diluicao_s, name: "Pulso Bomba na Diluição", web_server: { sorting_group_id: grp_firmware, sorting_weight: 33 } }
   - { platform: template, id: fw_trb_pausa_bomba_s, name: "Pausa Bomba na Diluição", web_server: { sorting_group_id: grp_firmware, sorting_weight: 34 } }
   - { platform: template, id: fw_t_limp_circ1_s, name: "Limpeza: Circulação Inicial", web_server: { sorting_group_id: grp_firmware, sorting_weight: 35 } }
   - { platform: template, id: fw_t_limp_molho_s, name: "Limpeza: Tempo de Molho", web_server: { sorting_group_id: grp_firmware, sorting_weight: 36 } }
@@ -367,7 +341,7 @@ text_sensor:
   - { platform: template, id: tel_aquec, name: "  ↳ Tempo de Aquecimento  [ t ]", web_server: { sorting_group_id: grp_eol, sorting_weight: 20 } }
   - { platform: template, id: emp_taxa_aquec, name: "  ↳ Taxa de Aquecimento", web_server: { sorting_group_id: grp_eol, sorting_weight: 21 } }
   - { platform: template, id: emp_histerese, name: "  ↳ Histerese Térmica SW", web_server: { sorting_group_id: grp_eol, sorting_weight: 22 } }
-  - { platform: template, id: emp_teb, name: "  ↳ Tempo Extra Expulsão Balde", web_server: { sorting_group_id: grp_eol, sorting_weight: 23 } }
+  - { platform: template, id: emp_teb, name: "  ↳ Tempo Expulsão Balde  [ TeB ]", web_server: { sorting_group_id: grp_eol, sorting_weight: 23 } }
   - { platform: template, id: eol_tempo_estimado, name: "EOL Tempo Estimado", web_server: { sorting_group_id: grp_eol, sorting_weight: 98 } }
 
   # --- 3. MANUTENÇÃO > CALIBRAÇÃO (Camada 3 — Com Serpentina) ---
@@ -405,37 +379,36 @@ text_sensor:
 
 number:
   # --- 3. MANUTENÇÃO > FIRMEWARE (Constantes Primárias Físicas da Máquina — Editáveis) ---
-  - { platform: template, id: num_vt_l, name: "Volume Total do Tanque", mode: box, min_value: 0.5, max_value: 20.0, step: 0.05, unit_of_measurement: "L", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_vt_l).publish_state(id(g_vt_l)); } else { id(g_vt_l) = x; id(num_vt_l).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 1 } }
-  - { platform: template, id: num_vt_max_l, name: "Volume Máximo do Tanque", mode: box, min_value: 0.3, max_value: 18.0, step: 0.05, unit_of_measurement: "L", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_vt_max_l).publish_state(id(g_vt_max_l)); } else { id(g_vt_max_l) = x; id(num_vt_max_l).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 3 } }
-  - { platform: template, id: num_vd_l, name: "Volume do Dispenser", mode: box, min_value: 0.1, max_value: 5.0, step: 0.05, unit_of_measurement: "L", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_vd_l).publish_state(id(g_vd_l)); } else { id(g_vd_l) = x; id(num_vd_l).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 5 } }
-  - { platform: template, id: num_d_mang_mm, name: "Diâmetro Interno das Mangueiras", mode: box, min_value: 2.0, max_value: 25.0, step: 0.5, unit_of_measurement: "mm", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_d_mang_mm).publish_state(id(g_d_mang_mm)); } else { id(g_d_mang_mm) = x; id(num_d_mang_mm).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 7 } }
-  - { platform: template, id: num_ltt_cm, name: "Comprimento Trecho Torneira", mode: box, min_value: 5.0, max_value: 1000.0, step: 5.0, unit_of_measurement: "cm", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_ltt_cm).publish_state(id(g_ltt_cm)); } else { id(g_ltt_cm) = x; id(num_ltt_cm).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 9 } }
-  - { platform: template, id: num_ltb_cm, name: "Comprimento Trecho Bomba | Bypass", mode: box, min_value: 5.0, max_value: 1000.0, step: 5.0, unit_of_measurement: "cm", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_ltb_cm).publish_state(id(g_ltb_cm)); } else { id(g_ltb_cm) = x; id(num_ltb_cm).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 11 } }
-  - { platform: template, id: num_ltd_cm, name: "Comprimento Trecho Retorno-Descarte", mode: box, min_value: 5.0, max_value: 1000.0, step: 5.0, unit_of_measurement: "cm", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_ltd_cm).publish_state(id(g_ltd_cm)); } else { id(g_ltd_cm) = x; id(num_ltd_cm).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 13 } }
-  - { platform: template, id: num_temp_max_hw_c, name: "Temperatura Máxima Bloqueio HW", mode: box, min_value: 50.0, max_value: 90.0, step: 0.5, unit_of_measurement: "°C", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_temp_max_hw_c).publish_state(id(g_temp_max_hw_c)); } else { id(g_temp_max_hw_c) = x; id(num_temp_max_hw_c).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 15 } }
-  - { platform: template, id: num_delay_bomba_hw_s, name: "Delay Bloqueio Bomba HW", mode: box, min_value: 10, max_value: 120, step: 1, unit_of_measurement: "s", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_delay_bomba_hw_s).publish_state((float)id(g_delay_bomba_hw_s)); } else { id(g_delay_bomba_hw_s) = (int)x; id(num_delay_bomba_hw_s).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 17 } }
-  - { platform: template, id: num_delay_compressor_hw_s, name: "Delay Bloqueio Compressor HW", mode: box, min_value: 120, max_value: 1800, step: 10, unit_of_measurement: "s", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_delay_compressor_hw_s).publish_state((float)id(g_delay_compressor_hw_s)); } else { id(g_delay_compressor_hw_s) = (int)x; id(num_delay_compressor_hw_s).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 19 } }
+  - { platform: template, id: num_vt_l, name: "Volume Total do Tanque", mode: box, min_value: 0.5, max_value: 20.0, step: 0.05, unit_of_measurement: "L", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_vt_l).publish_state(id(g_vt_l)); } else { id(g_vt_l) = x; id(num_vt_l).publish_state(x); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 1 } }
+  - { platform: template, id: num_vt_max_l, name: "Volume Máximo do Tanque", mode: box, min_value: 0.3, max_value: 18.0, step: 0.05, unit_of_measurement: "L", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_vt_max_l).publish_state(id(g_vt_max_l)); } else { id(g_vt_max_l) = x; id(num_vt_max_l).publish_state(x); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 3 } }
+  - { platform: template, id: num_d_mang_mm, name: "Diâmetro Interno das Mangueiras", mode: box, min_value: 2.0, max_value: 25.0, step: 0.5, unit_of_measurement: "mm", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_d_mang_mm).publish_state(id(g_d_mang_mm)); } else { id(g_d_mang_mm) = x; id(num_d_mang_mm).publish_state(x); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 7 } }
+  - { platform: template, id: num_ltt_cm, name: "Comprimento Trecho Torneira", mode: box, min_value: 5.0, max_value: 1000.0, step: 5.0, unit_of_measurement: "cm", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_ltt_cm).publish_state(id(g_ltt_cm)); } else { id(g_ltt_cm) = x; id(num_ltt_cm).publish_state(x); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 9 } }
+  - { platform: template, id: num_ltb_cm, name: "Comprimento Trecho Bomba | Bypass", mode: box, min_value: 5.0, max_value: 1000.0, step: 5.0, unit_of_measurement: "cm", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_ltb_cm).publish_state(id(g_ltb_cm)); } else { id(g_ltb_cm) = x; id(num_ltb_cm).publish_state(x); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 11 } }
+  - { platform: template, id: num_ltd_cm, name: "Comprimento Trecho Retorno-Descarte", mode: box, min_value: 5.0, max_value: 1000.0, step: 5.0, unit_of_measurement: "cm", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_ltd_cm).publish_state(id(g_ltd_cm)); } else { id(g_ltd_cm) = x; id(num_ltd_cm).publish_state(x); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 13 } }
+  - { platform: template, id: num_temp_max_hw_c, name: "Temperatura Máxima Bloqueio HW", mode: box, min_value: 50.0, max_value: 90.0, step: 0.5, unit_of_measurement: "°C", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_temp_max_hw_c).publish_state(id(g_temp_max_hw_c)); } else { id(g_temp_max_hw_c) = x; id(num_temp_max_hw_c).publish_state(x); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 15 } }
+  - { platform: template, id: num_delay_bomba_hw_s, name: "Delay Bloqueio Bomba HW", mode: box, min_value: 10, max_value: 120, step: 1, unit_of_measurement: "s", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_delay_bomba_hw_s).publish_state((float)id(g_delay_bomba_hw_s)); } else { id(g_delay_bomba_hw_s) = (int)x; id(num_delay_bomba_hw_s).publish_state(x); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 17 } }
+  - { platform: template, id: num_delay_compressor_hw_s, name: "Delay Bloqueio Compressor HW", mode: box, min_value: 120, max_value: 1800, step: 10, unit_of_measurement: "s", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_delay_compressor_hw_s).publish_state((float)id(g_delay_compressor_hw_s)); } else { id(g_delay_compressor_hw_s) = (int)x; id(num_delay_compressor_hw_s).publish_state(x); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 19 } }
 
   # --- PARÂMETROS DE CALIBRAÇÃO / USUÁRIO (Grupos 6 a 10) ---
-  - { platform: template, id: num_tv_bomba_s, name: "Tempo Válvula Bomba", mode: box, min_value: 1, max_value: 60, step: 1, unit_of_measurement: "s", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_tv_bomba_s).publish_state((float)id(g_tv_bomba_s)); } else { id(g_tv_bomba_s) = (int)x; id(num_tv_bomba_s).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 1 } }
-  - { platform: template, id: num_tv_retorno_s, name: "Tempo Válvula Retorno", mode: box, min_value: 1, max_value: 60, step: 1, unit_of_measurement: "s", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_tv_retorno_s).publish_state((float)id(g_tv_retorno_s)); } else { id(g_tv_retorno_s) = (int)x; id(num_tv_retorno_s).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 3 } }
-  - { platform: template, id: num_tv_torneira_s, name: "Tempo Válvula Torneira", mode: box, min_value: 1, max_value: 60, step: 1, unit_of_measurement: "s", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_tv_torneira_s).publish_state((float)id(g_tv_torneira_s)); } else { id(g_tv_torneira_s) = (int)x; id(num_tv_torneira_s).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 5 } }
-  - { platform: template, id: num_tv_ar_s, name: "Tempo Válvula Ar", mode: box, min_value: 1, max_value: 60, step: 1, unit_of_measurement: "s", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_tv_ar_s).publish_state((float)id(g_tv_ar_s)); } else { id(g_tv_ar_s) = (int)x; id(num_tv_ar_s).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 7 } }
-  - { platform: template, id: num_vt_u_l, name: "Volume Útil do Tanque", mode: box, min_value: 0.2, max_value: 15.0, step: 0.05, unit_of_measurement: "L", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_vt_u_l).publish_state(id(g_vt_u_l)); } else { id(g_vt_u_l) = x; id(num_vt_u_l).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 11 } }
-  - { platform: template, id: num_zn_l_min, name: "Vazão Real sem Serpentina ( Bomba )", mode: box, min_value: 0.5, max_value: 15.0, step: 0.01, unit_of_measurement: "L/min", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_zn_l_min).publish_state(id(g_zn_l_min)); } else { id(g_zn_l_min) = x; id(g_emp_zn_balde_l_min) = 0.0f; id(g_emp_ze_balde_l_min) = 0.0f; id(g_emp_tc_balde_s) = 0.0f; id(num_zn_l_min).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 17 } }
-  - { platform: template, id: num_zn_torneira_l_min, name: "Vazão Real sem Serpentina ( Torneira )", mode: box, min_value: 0.5, max_value: 15.0, step: 0.01, unit_of_measurement: "L/min", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_zn_torneira_l_min).publish_state(id(g_zn_torneira_l_min)); } else { id(g_zn_torneira_l_min) = x; id(g_emp_zn_torneira_l_min) = 0.0f; id(g_emp_ze_torneira_l_min) = 0.0f; id(g_emp_tc_torneira_s) = 0.0f; id(num_zn_torneira_l_min).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 19 } }
-  - { platform: template, id: num_td_extra_pos_boia_s, name: "Espera Pós-Boia na Descarga", mode: box, min_value: 0, max_value: 60, step: 1, unit_of_measurement: "s", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_td_extra_pos_boia_s).publish_state((float)id(g_td_extra_pos_boia_s)); } else { id(g_td_extra_pos_boia_s) = (int)x; id(num_td_extra_pos_boia_s).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_limp, sorting_weight: 1 } }
-  - { platform: template, id: num_taxa_aquec_s_c, name: "Taxa de Aquecimento", mode: box, min_value: 1.0, max_value: 200.0, step: 0.5, unit_of_measurement: "s/°C", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_taxa_aquec_s_c).publish_state(id(g_taxa_aquec_s_c)); } else { id(g_taxa_aquec_s_c) = x; id(g_emp_taxa_aquec_s_c) = x; id(num_taxa_aquec_s_c).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_term, sorting_weight: 5 } }
-  - { platform: template, id: num_temp_alvo_c, name: "Temperatura Alvo", mode: box, min_value: 20.0, max_value: 56.0, step: 0.5, unit_of_measurement: "°C", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_temp_alvo_c).publish_state(id(g_temp_alvo_c)); } else { id(g_temp_alvo_c) = x; id(num_temp_alvo_c).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_term, sorting_weight: 9 } }
-  - { platform: template, id: num_temp_histerese_c, name: "Histerese Térmica SW", mode: box, min_value: 0.2, max_value: 4.5, step: 0.1, unit_of_measurement: "°C", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_temp_histerese_c).publish_state(id(g_temp_histerese_c)); } else { id(g_temp_histerese_c) = x; id(num_temp_histerese_c).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_term, sorting_weight: 11 } }
-  - { platform: template, id: num_qn_l_min, name: "Vazão Nominal Compressor", mode: box, min_value: 10.0, max_value: 200.0, step: 1.0, unit_of_measurement: "L/min", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_qn_l_min).publish_state(id(g_qn_l_min)); } else { id(g_qn_l_min) = x; id(num_qn_l_min).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_pneu, sorting_weight: 3 } }
-  - { platform: template, id: num_div_qs, name: "Divisor Qs Serpentina Ar", mode: box, min_value: 1.0, max_value: 10.0, step: 0.1, optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_div_qs).publish_state(id(g_div_qs)); } else { id(g_div_qs) = x; id(num_div_qs).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_pneu, sorting_weight: 5 } }
-  - { platform: template, id: num_div_qa, name: "Divisor Qa Serpentina Água", mode: box, min_value: 1.0, max_value: 30.0, step: 0.5, optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_div_qa).publish_state(id(g_div_qa)); } else { id(g_div_qa) = x; id(num_div_qa).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_pneu, sorting_weight: 7 } }
-  - { platform: template, id: num_div_qt, name: "Divisor Qt Tanque Ar", mode: box, min_value: 1.0, max_value: 10.0, step: 0.1, optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_div_qt).publish_state(id(g_div_qt)); } else { id(g_div_qt) = x; id(num_div_qt).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_pneu, sorting_weight: 9 } }
-  - { platform: template, id: num_teb_extra_s, name: "Tempo Extra Expulsão Balde", mode: box, min_value: 0, max_value: 30, step: 1, unit_of_measurement: "s", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_teb_extra_s).publish_state((float)id(g_teb_extra_s)); } else { id(g_teb_extra_s) = (int)x; id(num_teb_extra_s).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_pneu, sorting_weight: 17 } }
-  - { platform: template, id: num_tft_margem_s, name: "Margem Fluxo Torneira", mode: box, min_value: 0, max_value: 30, step: 1, unit_of_measurement: "s", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_tft_margem_s).publish_state((float)id(g_tft_margem_s)); } else { id(g_tft_margem_s) = (int)x; id(num_tft_margem_s).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_pneu, sorting_weight: 19 } }
-  - { platform: template, id: num_misturador_pwm_max_pct, name: "Velocidade Máxima PWM Misturador", mode: box, min_value: 30, max_value: 100, step: 10, unit_of_measurement: "%", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_misturador_pwm_max_pct).publish_state((float)id(g_misturador_pwm_max_pct)); } else { id(g_misturador_pwm_max_pct) = (int)x; id(num_misturador_pwm_max_pct).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_seg, sorting_weight: 11 } }
-  - { platform: template, id: num_misturador_pwm_step_ms, name: "Degrau Rampa PWM Misturador", mode: box, min_value: 100, max_value: 3000, step: 50, unit_of_measurement: "ms", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_misturador_pwm_step_ms).publish_state((float)id(g_misturador_pwm_step_ms)); } else { id(g_misturador_pwm_step_ms) = (int)x; id(num_misturador_pwm_step_ms).publish_state(x); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_seg, sorting_weight: 13 } }
+  - { platform: template, id: num_tv_bomba_s, name: "Tempo Válvula Bomba", mode: box, min_value: 1, max_value: 60, step: 1, unit_of_measurement: "s", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_tv_bomba_s).publish_state((float)id(g_tv_bomba_s)); } else { id(g_tv_bomba_s) = (int)x; id(num_tv_bomba_s).publish_state(x); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 1 } }
+  - { platform: template, id: num_tv_retorno_s, name: "Tempo Válvula Retorno", mode: box, min_value: 1, max_value: 60, step: 1, unit_of_measurement: "s", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_tv_retorno_s).publish_state((float)id(g_tv_retorno_s)); } else { id(g_tv_retorno_s) = (int)x; id(num_tv_retorno_s).publish_state(x); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 3 } }
+  - { platform: template, id: num_tv_torneira_s, name: "Tempo Válvula Torneira", mode: box, min_value: 1, max_value: 60, step: 1, unit_of_measurement: "s", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_tv_torneira_s).publish_state((float)id(g_tv_torneira_s)); } else { id(g_tv_torneira_s) = (int)x; id(num_tv_torneira_s).publish_state(x); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 5 } }
+  - { platform: template, id: num_tv_ar_s, name: "Tempo Válvula Ar", mode: box, min_value: 1, max_value: 60, step: 1, unit_of_measurement: "s", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_tv_ar_s).publish_state((float)id(g_tv_ar_s)); } else { id(g_tv_ar_s) = (int)x; id(num_tv_ar_s).publish_state(x); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 7 } }
+  - { platform: template, id: num_vt_u_l, name: "Volume Útil do Tanque", mode: box, min_value: 0.2, max_value: 15.0, step: 0.05, unit_of_measurement: "L", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_vt_u_l).publish_state(id(g_vt_u_l)); } else { id(g_vt_u_l) = x; id(num_vt_u_l).publish_state(x); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 11 } }
+  - { platform: template, id: num_zn_l_min, name: "Vazão Real sem Serpentina ( Bomba )", mode: box, min_value: 0.5, max_value: 15.0, step: 0.01, unit_of_measurement: "L/min", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_zn_l_min).publish_state(id(g_zn_l_min)); } else { id(g_zn_l_min) = x; id(g_emp_ze_balde_l_min) = 0.0f; id(g_emp_tc_balde_s) = 0.0f; id(num_zn_l_min).publish_state(x); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 17 } }
+  - { platform: template, id: num_zn_torneira_l_min, name: "Vazão Real sem Serpentina ( Torneira )", mode: box, min_value: 0.5, max_value: 15.0, step: 0.01, unit_of_measurement: "L/min", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_zn_torneira_l_min).publish_state(id(g_zn_torneira_l_min)); } else { id(g_zn_torneira_l_min) = x; id(g_emp_ze_torneira_l_min) = 0.0f; id(g_emp_tc_torneira_s) = 0.0f; id(num_zn_torneira_l_min).publish_state(x); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 19 } }
+  - { platform: template, id: num_td_extra_pos_boia_s, name: "Espera Pós-Boia na Descarga", mode: box, min_value: 0, max_value: 60, step: 1, unit_of_measurement: "s", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_td_extra_pos_boia_s).publish_state((float)id(g_td_extra_pos_boia_s)); } else { id(g_td_extra_pos_boia_s) = (int)x; id(num_td_extra_pos_boia_s).publish_state(x); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_limp, sorting_weight: 1 } }
+  - { platform: template, id: num_taxa_aquec_s_c, name: "Taxa de Aquecimento", mode: box, min_value: 1.0, max_value: 200.0, step: 0.5, unit_of_measurement: "s/°C", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_taxa_aquec_s_c).publish_state(id(g_taxa_aquec_s_c)); } else { id(g_taxa_aquec_s_c) = x; id(num_taxa_aquec_s_c).publish_state(x); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_term, sorting_weight: 5 } }
+  - { platform: template, id: num_temp_alvo_c, name: "Temperatura Alvo", mode: box, min_value: 20.0, max_value: 56.0, step: 0.5, unit_of_measurement: "°C", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_temp_alvo_c).publish_state(id(g_temp_alvo_c)); } else { id(g_temp_alvo_c) = x; id(num_temp_alvo_c).publish_state(x); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_term, sorting_weight: 9 } }
+  - { platform: template, id: num_temp_histerese_c, name: "Histerese Térmica SW", mode: box, min_value: 0.2, max_value: 4.5, step: 0.1, unit_of_measurement: "°C", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_temp_histerese_c).publish_state(id(g_temp_histerese_c)); } else { id(g_temp_histerese_c) = x; id(num_temp_histerese_c).publish_state(x); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_term, sorting_weight: 11 } }
+  - { platform: template, id: num_qn_l_min, name: "Vazão Nominal Compressor", mode: box, min_value: 10.0, max_value: 200.0, step: 1.0, unit_of_measurement: "L/min", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_qn_l_min).publish_state(id(g_qn_l_min)); } else { id(g_qn_l_min) = x; id(num_qn_l_min).publish_state(x); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_pneu, sorting_weight: 3 } }
+  - { platform: template, id: num_div_qs, name: "Divisor Qs Serpentina Ar", mode: box, min_value: 1.0, max_value: 10.0, step: 0.1, optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_div_qs).publish_state(id(g_div_qs)); } else { id(g_div_qs) = x; id(num_div_qs).publish_state(x); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_pneu, sorting_weight: 5 } }
+  - { platform: template, id: num_div_qa, name: "Divisor Qa Serpentina Água", mode: box, min_value: 1.0, max_value: 30.0, step: 0.5, optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_div_qa).publish_state(id(g_div_qa)); } else { id(g_div_qa) = x; id(num_div_qa).publish_state(x); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_pneu, sorting_weight: 7 } }
+  - { platform: template, id: num_div_qt, name: "Divisor Qt Tanque Ar", mode: box, min_value: 1.0, max_value: 10.0, step: 0.1, optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_div_qt).publish_state(id(g_div_qt)); } else { id(g_div_qt) = x; id(num_div_qt).publish_state(x); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_pneu, sorting_weight: 9 } }
+  - { platform: template, id: num_teb_expulsao_s, name: "Tempo Expulsão Balde", mode: box, min_value: 1, max_value: 30, step: 1, unit_of_measurement: "s", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_teb_expulsao_s).publish_state((float)id(g_teb_expulsao_s)); } else { id(g_teb_expulsao_s) = (int)x; id(num_teb_expulsao_s).publish_state(x); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_pneu, sorting_weight: 17 } }
+  - { platform: template, id: num_tft_margem_s, name: "Margem Fluxo Torneira", mode: box, min_value: 0, max_value: 30, step: 1, unit_of_measurement: "s", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_tft_margem_s).publish_state((float)id(g_tft_margem_s)); } else { id(g_tft_margem_s) = (int)x; id(num_tft_margem_s).publish_state(x); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_pneu, sorting_weight: 19 } }
+  - { platform: template, id: num_misturador_pwm_max_pct, name: "Velocidade Máxima PWM Misturador", mode: box, min_value: 30, max_value: 100, step: 10, unit_of_measurement: "%", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_misturador_pwm_max_pct).publish_state((float)id(g_misturador_pwm_max_pct)); } else { id(g_misturador_pwm_max_pct) = (int)x; id(num_misturador_pwm_max_pct).publish_state(x); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_seg, sorting_weight: 11 } }
+  - { platform: template, id: num_misturador_pwm_step_ms, name: "Degrau Rampa PWM Misturador", mode: box, min_value: 100, max_value: 3000, step: 50, unit_of_measurement: "ms", optimistic: false, restore_value: false, set_action: [ lambda: "if (id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7) { id(num_misturador_pwm_step_ms).publish_state((float)id(g_misturador_pwm_step_ms)); } else { id(g_misturador_pwm_step_ms) = (int)x; id(num_misturador_pwm_step_ms).publish_state(x); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_seg, sorting_weight: 13 } }
 button:
   # --- Emergência (Testes) e Apagar Calibração (EOL / Calibração) ---
   - platform: template
@@ -443,6 +416,12 @@ button:
     name: "Desligar Tudo"
     on_press: [ script.execute: script_desligar_tudo ]
     web_server: { sorting_group_id: grp_testes, sorting_weight: 0 }
+
+  - platform: template
+    id: btn_fw_inicializar_flash
+    name: "FW Inicializar Flash"
+    on_press: [ script.execute: script_fw_inicializar_flash ]
+    web_server: { sorting_group_id: grp_firmware, sorting_weight: 94 }
 
   - platform: template
     id: btn_eol_apagar_cal
@@ -463,37 +442,36 @@ button:
     web_server: { sorting_group_id: grp_p_geral, sorting_weight: 1 }
 
   # --- Restaurar individual: Firmeware (Constantes Primárias Físicas da Máquina) ---
-  - { platform: template, id: rst_vt_l, name: "  ↳ Restaurar ( ${vt_l} L ) [R01]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_vt_l) = ${vt_l}; id(num_vt_l).publish_state(id(g_vt_l)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 2 } }
-  - { platform: template, id: rst_vt_max_l, name: "  ↳ Restaurar ( ${vt_max_l} L ) [R02]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_vt_max_l) = ${vt_max_l}; id(num_vt_max_l).publish_state(id(g_vt_max_l)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 4 } }
-  - { platform: template, id: rst_vd_l, name: "  ↳ Restaurar ( ${vd_l} L ) [R03]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_vd_l) = ${vd_l}; id(num_vd_l).publish_state(id(g_vd_l)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 6 } }
-  - { platform: template, id: rst_d_mang_mm, name: "  ↳ Restaurar ( ${d_mang_mm} mm ) [R04]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_d_mang_mm) = ${d_mang_mm}; id(num_d_mang_mm).publish_state(id(g_d_mang_mm)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 8 } }
-  - { platform: template, id: rst_ltt_cm, name: "  ↳ Restaurar ( ${ltt_cm} cm ) [R05]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_ltt_cm) = ${ltt_cm}; id(num_ltt_cm).publish_state(id(g_ltt_cm)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 10 } }
-  - { platform: template, id: rst_ltb_cm, name: "  ↳ Restaurar ( ${ltb_cm} cm ) [R06]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_ltb_cm) = ${ltb_cm}; id(num_ltb_cm).publish_state(id(g_ltb_cm)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 12 } }
-  - { platform: template, id: rst_ltd_cm, name: "  ↳ Restaurar ( ${ltd_cm} cm ) [R07]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_ltd_cm) = ${ltd_cm}; id(num_ltd_cm).publish_state(id(g_ltd_cm)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 14 } }
-  - { platform: template, id: rst_temp_max_hw_c, name: "  ↳ Restaurar ( ${temp_max_hw_c} °C ) [R08]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_temp_max_hw_c) = ${temp_max_hw_c}; id(num_temp_max_hw_c).publish_state(id(g_temp_max_hw_c)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 16 } }
-  - { platform: template, id: rst_delay_bomba_hw_s, name: "  ↳ Restaurar ( ${delay_bomba_hw_s} s ) [R09]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_delay_bomba_hw_s) = ${delay_bomba_hw_s}; id(num_delay_bomba_hw_s).publish_state((float)id(g_delay_bomba_hw_s)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 18 } }
-  - { platform: template, id: rst_delay_compressor_hw_s, name: "  ↳ Restaurar ( ${delay_compressor_hw_s} s ) [R10]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_delay_compressor_hw_s) = ${delay_compressor_hw_s}; id(num_delay_compressor_hw_s).publish_state((float)id(g_delay_compressor_hw_s)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 20 } }
+  - { platform: template, id: rst_vt_l, name: "  ↳ Restaurar ( ${vt_l} L ) [R01]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_vt_l) = ${vt_l}; id(num_vt_l).publish_state(id(g_vt_l)); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 2 } }
+  - { platform: template, id: rst_vt_max_l, name: "  ↳ Restaurar ( ${vt_max_l} L ) [R02]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_vt_max_l) = ${vt_max_l}; id(num_vt_max_l).publish_state(id(g_vt_max_l)); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 4 } }
+  - { platform: template, id: rst_d_mang_mm, name: "  ↳ Restaurar ( ${d_mang_mm} mm ) [R04]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_d_mang_mm) = ${d_mang_mm}; id(num_d_mang_mm).publish_state(id(g_d_mang_mm)); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 8 } }
+  - { platform: template, id: rst_ltt_cm, name: "  ↳ Restaurar ( ${ltt_cm} cm ) [R05]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_ltt_cm) = ${ltt_cm}; id(num_ltt_cm).publish_state(id(g_ltt_cm)); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 10 } }
+  - { platform: template, id: rst_ltb_cm, name: "  ↳ Restaurar ( ${ltb_cm} cm ) [R06]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_ltb_cm) = ${ltb_cm}; id(num_ltb_cm).publish_state(id(g_ltb_cm)); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 12 } }
+  - { platform: template, id: rst_ltd_cm, name: "  ↳ Restaurar ( ${ltd_cm} cm ) [R07]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_ltd_cm) = ${ltd_cm}; id(num_ltd_cm).publish_state(id(g_ltd_cm)); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 14 } }
+  - { platform: template, id: rst_temp_max_hw_c, name: "  ↳ Restaurar ( ${temp_max_hw_c} °C ) [R08]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_temp_max_hw_c) = ${temp_max_hw_c}; id(num_temp_max_hw_c).publish_state(id(g_temp_max_hw_c)); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 16 } }
+  - { platform: template, id: rst_delay_bomba_hw_s, name: "  ↳ Restaurar ( ${delay_bomba_hw_s} s ) [R09]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_delay_bomba_hw_s) = ${delay_bomba_hw_s}; id(num_delay_bomba_hw_s).publish_state((float)id(g_delay_bomba_hw_s)); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 18 } }
+  - { platform: template, id: rst_delay_compressor_hw_s, name: "  ↳ Restaurar ( ${delay_compressor_hw_s} s ) [R10]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_delay_compressor_hw_s) = ${delay_compressor_hw_s}; id(num_delay_compressor_hw_s).publish_state((float)id(g_delay_compressor_hw_s)); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_firmware, sorting_weight: 20 } }
 
   # --- Restaurar individual: Grupos 6 a 10 ---
-  - { platform: template, id: rst_tv_bomba_s, name: "  ↳ Restaurar ( ${tv_bomba_s} s ) [R11]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_tv_bomba_s) = ${tv_bomba_s}; id(num_tv_bomba_s).publish_state((float)id(g_tv_bomba_s)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 2 } }
-  - { platform: template, id: rst_tv_retorno_s, name: "  ↳ Restaurar ( ${tv_retorno_s} s ) [R12]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_tv_retorno_s) = ${tv_retorno_s}; id(num_tv_retorno_s).publish_state((float)id(g_tv_retorno_s)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 4 } }
-  - { platform: template, id: rst_tv_torneira_s, name: "  ↳ Restaurar ( ${tv_torneira_s} s ) [R13]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_tv_torneira_s) = ${tv_torneira_s}; id(num_tv_torneira_s).publish_state((float)id(g_tv_torneira_s)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 6 } }
-  - { platform: template, id: rst_tv_ar_s, name: "  ↳ Restaurar ( ${tv_ar_s} s ) [R14]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_tv_ar_s) = ${tv_ar_s}; id(num_tv_ar_s).publish_state((float)id(g_tv_ar_s)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 8 } }
-  - { platform: template, id: rst_vt_u_l, name: "  ↳ Restaurar ( ${vt_u_l} L ) [R15]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_vt_u_l) = ${vt_u_l}; id(num_vt_u_l).publish_state(id(g_vt_u_l)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 12 } }
-  - { platform: template, id: rst_zn_l_min, name: "  ↳ Restaurar ( ${zn_l_min} L⁄min ) [R16]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_zn_l_min) = ${zn_l_min}; id(g_emp_zn_balde_l_min) = 0.0f; id(g_emp_ze_balde_l_min) = 0.0f; id(g_emp_tc_balde_s) = 0.0f; id(num_zn_l_min).publish_state(id(g_zn_l_min)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 18 } }
-  - { platform: template, id: rst_zn_torneira_l_min, name: "  ↳ Restaurar ( ${zn_torneira_l_min} L⁄min ) [R17]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_zn_torneira_l_min) = ${zn_torneira_l_min}; id(g_emp_zn_torneira_l_min) = 0.0f; id(g_emp_ze_torneira_l_min) = 0.0f; id(g_emp_tc_torneira_s) = 0.0f; id(num_zn_torneira_l_min).publish_state(id(g_zn_torneira_l_min)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 20 } }
-  - { platform: template, id: rst_td_extra_pos_boia_s, name: "  ↳ Restaurar ( ${td_extra_pos_boia_s} s ) [R18]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_td_extra_pos_boia_s) = ${td_extra_pos_boia_s}; id(num_td_extra_pos_boia_s).publish_state((float)id(g_td_extra_pos_boia_s)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_limp, sorting_weight: 2 } }
-  - { platform: template, id: rst_taxa_aquec_s_c, name: "  ↳ Restaurar ( ${taxa_aquec_s_c} s⁄°C ) [R19]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_taxa_aquec_s_c) = ${taxa_aquec_s_c}; id(g_emp_taxa_aquec_s_c) = 0.0f; id(num_taxa_aquec_s_c).publish_state(id(g_taxa_aquec_s_c)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_term, sorting_weight: 6 } }
-  - { platform: template, id: rst_temp_alvo_c, name: "  ↳ Restaurar ( ${temp_alvo_c} °C ) [R20]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_temp_alvo_c) = ${temp_alvo_c}; id(num_temp_alvo_c).publish_state(id(g_temp_alvo_c)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_term, sorting_weight: 10 } }
-  - { platform: template, id: rst_temp_histerese_c, name: "  ↳ Restaurar ( ${temp_histerese_c} °C ) [R21]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_temp_histerese_c) = ${temp_histerese_c}; id(num_temp_histerese_c).publish_state(id(g_temp_histerese_c)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_term, sorting_weight: 12 } }
-  - { platform: template, id: rst_qn_l_min, name: "  ↳ Restaurar ( ${qn_l_min} L⁄min ) [R22]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_qn_l_min) = ${qn_l_min}; id(num_qn_l_min).publish_state(id(g_qn_l_min)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_pneu, sorting_weight: 4 } }
-  - { platform: template, id: rst_div_qs, name: "  ↳ Restaurar ( ${div_qs} ) [R23]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_div_qs) = ${div_qs}; id(num_div_qs).publish_state(id(g_div_qs)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_pneu, sorting_weight: 6 } }
-  - { platform: template, id: rst_div_qa, name: "  ↳ Restaurar ( ${div_qa} ) [R24]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_div_qa) = ${div_qa}; id(num_div_qa).publish_state(id(g_div_qa)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_pneu, sorting_weight: 8 } }
-  - { platform: template, id: rst_div_qt, name: "  ↳ Restaurar ( ${div_qt} ) [R25]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_div_qt) = ${div_qt}; id(num_div_qt).publish_state(id(g_div_qt)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_pneu, sorting_weight: 10 } }
-  - { platform: template, id: rst_teb_extra_s, name: "  ↳ Restaurar ( ${teb_extra_s} s ) [R26]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_teb_extra_s) = ${teb_extra_s}; id(num_teb_extra_s).publish_state((float)id(g_teb_extra_s)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_pneu, sorting_weight: 18 } }
-  - { platform: template, id: rst_tft_margem_s, name: "  ↳ Restaurar ( ${tft_margem_s} s ) [R27]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_tft_margem_s) = ${tft_margem_s}; id(num_tft_margem_s).publish_state((float)id(g_tft_margem_s)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_pneu, sorting_weight: 20 } }
-  - { platform: template, id: rst_misturador_pwm_max_pct, name: "  ↳ Restaurar ( ${misturador_pwm_max_pct} % ) [R28]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_misturador_pwm_max_pct) = ${misturador_pwm_max_pct}; id(num_misturador_pwm_max_pct).publish_state((float)id(g_misturador_pwm_max_pct)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_seg, sorting_weight: 12 } }
-  - { platform: template, id: rst_misturador_pwm_step_ms, name: "  ↳ Restaurar ( ${misturador_pwm_step_ms} ms ) [R29]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_misturador_pwm_step_ms) = ${misturador_pwm_step_ms}; id(num_misturador_pwm_step_ms).publish_state((float)id(g_misturador_pwm_step_ms)); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_seg, sorting_weight: 14 } }
+  - { platform: template, id: rst_tv_bomba_s, name: "  ↳ Restaurar ( ${tv_bomba_s} s ) [R11]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_tv_bomba_s) = ${tv_bomba_s}; id(num_tv_bomba_s).publish_state((float)id(g_tv_bomba_s)); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 2 } }
+  - { platform: template, id: rst_tv_retorno_s, name: "  ↳ Restaurar ( ${tv_retorno_s} s ) [R12]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_tv_retorno_s) = ${tv_retorno_s}; id(num_tv_retorno_s).publish_state((float)id(g_tv_retorno_s)); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 4 } }
+  - { platform: template, id: rst_tv_torneira_s, name: "  ↳ Restaurar ( ${tv_torneira_s} s ) [R13]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_tv_torneira_s) = ${tv_torneira_s}; id(num_tv_torneira_s).publish_state((float)id(g_tv_torneira_s)); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 6 } }
+  - { platform: template, id: rst_tv_ar_s, name: "  ↳ Restaurar ( ${tv_ar_s} s ) [R14]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_tv_ar_s) = ${tv_ar_s}; id(num_tv_ar_s).publish_state((float)id(g_tv_ar_s)); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 8 } }
+  - { platform: template, id: rst_vt_u_l, name: "  ↳ Restaurar ( ${vt_u_l} L ) [R15]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_vt_u_l) = ${vt_u_l}; id(num_vt_u_l).publish_state(id(g_vt_u_l)); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 12 } }
+  - { platform: template, id: rst_zn_l_min, name: "  ↳ Restaurar ( ${zn_l_min} L⁄min ) [R16]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_zn_l_min) = ${zn_l_min}; id(g_emp_ze_balde_l_min) = 0.0f; id(g_emp_tc_balde_s) = 0.0f; id(num_zn_l_min).publish_state(id(g_zn_l_min)); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 18 } }
+  - { platform: template, id: rst_zn_torneira_l_min, name: "  ↳ Restaurar ( ${zn_torneira_l_min} L⁄min ) [R17]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_zn_torneira_l_min) = ${zn_torneira_l_min}; id(g_emp_ze_torneira_l_min) = 0.0f; id(g_emp_tc_torneira_s) = 0.0f; id(num_zn_torneira_l_min).publish_state(id(g_zn_torneira_l_min)); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 20 } }
+  - { platform: template, id: rst_td_extra_pos_boia_s, name: "  ↳ Restaurar ( ${td_extra_pos_boia_s} s ) [R18]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_td_extra_pos_boia_s) = ${td_extra_pos_boia_s}; id(num_td_extra_pos_boia_s).publish_state((float)id(g_td_extra_pos_boia_s)); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_limp, sorting_weight: 2 } }
+  - { platform: template, id: rst_taxa_aquec_s_c, name: "  ↳ Restaurar ( ${taxa_aquec_s_c} s⁄°C ) [R19]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_taxa_aquec_s_c) = ${taxa_aquec_s_c}; id(num_taxa_aquec_s_c).publish_state(id(g_taxa_aquec_s_c)); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_term, sorting_weight: 6 } }
+  - { platform: template, id: rst_temp_alvo_c, name: "  ↳ Restaurar ( ${temp_alvo_c} °C ) [R20]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_temp_alvo_c) = ${temp_alvo_c}; id(num_temp_alvo_c).publish_state(id(g_temp_alvo_c)); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_term, sorting_weight: 10 } }
+  - { platform: template, id: rst_temp_histerese_c, name: "  ↳ Restaurar ( ${temp_histerese_c} °C ) [R21]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_temp_histerese_c) = ${temp_histerese_c}; id(num_temp_histerese_c).publish_state(id(g_temp_histerese_c)); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_term, sorting_weight: 12 } }
+  - { platform: template, id: rst_qn_l_min, name: "  ↳ Restaurar ( ${qn_l_min} L⁄min ) [R22]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_qn_l_min) = ${qn_l_min}; id(num_qn_l_min).publish_state(id(g_qn_l_min)); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_pneu, sorting_weight: 4 } }
+  - { platform: template, id: rst_div_qs, name: "  ↳ Restaurar ( ${div_qs} ) [R23]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_div_qs) = ${div_qs}; id(num_div_qs).publish_state(id(g_div_qs)); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_pneu, sorting_weight: 6 } }
+  - { platform: template, id: rst_div_qa, name: "  ↳ Restaurar ( ${div_qa} ) [R24]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_div_qa) = ${div_qa}; id(num_div_qa).publish_state(id(g_div_qa)); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_pneu, sorting_weight: 8 } }
+  - { platform: template, id: rst_div_qt, name: "  ↳ Restaurar ( ${div_qt} ) [R25]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_div_qt) = ${div_qt}; id(num_div_qt).publish_state(id(g_div_qt)); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_pneu, sorting_weight: 10 } }
+  - { platform: template, id: rst_teb_expulsao_s, name: "  ↳ Restaurar ( ${teb_expulsao_s} s ) [R26]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_teb_expulsao_s) = ${teb_expulsao_s}; id(num_teb_expulsao_s).publish_state((float)id(g_teb_expulsao_s)); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_pneu, sorting_weight: 18 } }
+  - { platform: template, id: rst_tft_margem_s, name: "  ↳ Restaurar ( ${tft_margem_s} s ) [R27]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_tft_margem_s) = ${tft_margem_s}; id(num_tft_margem_s).publish_state((float)id(g_tft_margem_s)); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_pneu, sorting_weight: 20 } }
+  - { platform: template, id: rst_misturador_pwm_max_pct, name: "  ↳ Restaurar ( ${misturador_pwm_max_pct} % ) [R28]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_misturador_pwm_max_pct) = ${misturador_pwm_max_pct}; id(num_misturador_pwm_max_pct).publish_state((float)id(g_misturador_pwm_max_pct)); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_seg, sorting_weight: 12 } }
+  - { platform: template, id: rst_misturador_pwm_step_ms, name: "  ↳ Restaurar ( ${misturador_pwm_step_ms} ms ) [R29]", on_press: [ lambda: "if (!(id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7)) { id(g_misturador_pwm_step_ms) = ${misturador_pwm_step_ms}; id(num_misturador_pwm_step_ms).publish_state((float)id(g_misturador_pwm_step_ms)); id(script_marcar_flash_atualizada).execute(); id(script_recalcular_parametros).execute(); }" ], web_server: { sorting_group_id: grp_p_seg, sorting_weight: 14 } }
 binary_sensor:
   - { platform: gpio, id: boia_nivel_baixo, name: "Tanque Vazio ( Boia Nível BAIXO )", pin: { number: GPIO5, mode: INPUT_PULLUP, inverted: true }, filters: [ delayed_on_off: 150ms ], web_server: { sorting_group_id: grp_sensores, sorting_weight: 11 } }
   - { platform: gpio, id: boia_nivel_alto, name: "Tanque Cheio ( Boia Nível ALTO )", pin: { number: GPIO6, mode: INPUT_PULLUP, inverted: true }, filters: [ delayed_on_off: 150ms ], web_server: { sorting_group_id: grp_sensores, sorting_weight: 12 } }
@@ -651,9 +629,7 @@ switch:
           then:
             - lambda: |- #cpp
                 id(g_ciclo_ativo) = 7;
-                id(g_eol_fonte_locked) = id(eol_fonte_torneira).state;
                 id(g_cal_wait_type) = 0;
-                id(g_cal_purga_ativa) = false;
                 id(g_cal_serp_vazia_clicado) = false;
                 id(g_cal_valv_clicado) = false;
                 id(g_cal_mist_clicado) = false;
@@ -751,9 +727,7 @@ switch:
           then:
             - lambda: |- #cpp
                 id(g_ciclo_ativo) = 6;
-                id(g_cal_fonte_locked) = id(cal_fonte_torneira).state;
                 id(g_cal_wait_type) = 0;
-                id(g_cal_purga_ativa) = false;
                 id(g_cal_serp_vazia_clicado) = false;
                 id(g_cal_reiniciar_req) = false;
                 id(g_cal_cancelar_etapa_req) = false;
@@ -1103,7 +1077,7 @@ interval:
             id(rele_bomba).state, id(boia_nivel_alto).state,
             id(rele_valvula_retorno).state, id(rele_valvula_bomba).state,
             id(g_ts_bomba_on), id(g_ts_bomba_sem_fluxo), id(fb_bomba_ligada).state,
-            now, id(g_timeout_bomba_seco_ms), id(g_timeout_bomba_continuo_ms), win_hw
+            now, (uint32_t)id(g_timeout_bomba_seco_s) * 1000UL, (uint32_t)id(g_timeout_bomba_continuo_s) * 1000UL, win_hw
           );
           if (cod_bomba != bchope::BLOQ_OK) {
             id(rele_bomba).turn_off();
@@ -1130,7 +1104,7 @@ interval:
           // 4. COMPRESSOR (Segurança unificada SW/HW)
           int cod_comp = bchope::bloq_compressor(
             id(rele_compressor).state, id(g_ts_compressor_on),
-            id(fb_compressor_ligado).state, now, id(g_timeout_compressor_ms), win_hw
+            id(fb_compressor_ligado).state, now, (uint32_t)id(g_timeout_compressor_s) * 1000UL, win_hw
           );
           if (cod_comp != bchope::BLOQ_OK) {
             id(rele_compressor).turn_off();
@@ -1140,7 +1114,7 @@ interval:
 
           // 5. MISTURADOR (Segurança SW)
           int cod_mist = bchope::bloq_misturador(
-            id(g_ts_misturador_on), now, id(g_timeout_misturador_continuo_ms)
+            id(g_ts_misturador_on), now, (uint32_t)id(g_timeout_misturador_continuo_s) * 1000UL
           );
           if (cod_mist != bchope::BLOQ_OK) {
             id(script_misturador_desligar).execute();
@@ -1173,7 +1147,6 @@ script:
           // Firmeware: Constantes Primárias Físicas da Máquina
           id(num_vt_l).publish_state(id(g_vt_l));
           id(num_vt_max_l).publish_state(id(g_vt_max_l));
-          id(num_vd_l).publish_state(id(g_vd_l));
           id(num_d_mang_mm).publish_state(id(g_d_mang_mm));
           id(num_ltt_cm).publish_state(id(g_ltt_cm));
           id(num_ltb_cm).publish_state(id(g_ltb_cm));
@@ -1197,17 +1170,35 @@ script:
           id(num_div_qs).publish_state(id(g_div_qs));
           id(num_div_qa).publish_state(id(g_div_qa));
           id(num_div_qt).publish_state(id(g_div_qt));
-          id(num_teb_extra_s).publish_state((float)id(g_teb_extra_s));
+          id(num_teb_expulsao_s).publish_state((float)id(g_teb_expulsao_s));
           id(num_tft_margem_s).publish_state((float)id(g_tft_margem_s));
           id(num_misturador_pwm_max_pct).publish_state((float)id(g_misturador_pwm_max_pct));
           id(num_misturador_pwm_step_ms).publish_state((float)id(g_misturador_pwm_step_ms));
 
-  # 0C. RESET GERAL DE FÁBRICA (restaura todos os parâmetros teóricos da documentação)
+  # 0B2. REGISTRA DATA/HORA DA ÚLTIMA ATUALIZAÇÃO DA MEMÓRIA FLASH
+  - id: script_marcar_flash_atualizada
+    mode: restart
+    then:
+      - lambda: |- #cpp
+          auto now_t = id(sntp_time).now();
+          id(g_fw_flash_ts) = now_t.is_valid() ? (uint32_t)now_t.timestamp : 1UL;
+
+  # 0B3. INICIALIZAR FLASH (Aba Firmeware: grava na Flash todos os valores iniciais cravados no código)
+  - id: script_fw_inicializar_flash
+    mode: restart
+    then:
+      - if:
+          condition: { lambda: "return id(g_ciclo_ativo) != 0;" }
+          then: [ script.stop: script_fw_inicializar_flash ]
+      - lambda: "id(g_fw_init_seq) += 1;"
+      - script.execute: script_reset_todos_parametros
+
+  # 0C. RESET GERAL DE FÁBRICA (restaura todos os parâmetros iniciais cravados no código na Flash)
   - id: script_reset_todos_parametros
     mode: restart
     then:
       - if:
-          condition: { lambda: "return id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7;" }
+          condition: { lambda: "return id(g_ciclo_ativo) != 0;" }
           then: [ script.stop: script_reset_todos_parametros ]
       - lambda: |- #cpp
           id(g_tv_bomba_s) = ${tv_bomba_s};
@@ -1217,7 +1208,6 @@ script:
           id(g_vt_l) = ${vt_l};
           id(g_vt_u_l) = ${vt_u_l};
           id(g_vt_max_l) = ${vt_max_l};
-          id(g_vd_l) = ${vd_l};
           id(g_zn_l_min) = ${zn_l_min};
           id(g_zn_torneira_l_min) = ${zn_torneira_l_min};
           id(g_ls_m) = ${ls_m};
@@ -1226,6 +1216,7 @@ script:
           id(g_pa_atrito) = ${pa_atrito};
           id(g_pa_atrito_torneira) = ${pa_atrito_torneira};
           id(g_td_extra_pos_boia_s) = ${td_extra_pos_boia_s};
+          id(g_tp_diluicao_s) = ${tp_diluicao_s};
           id(g_trb_pausa_bomba_s) = ${trb_pausa_bomba_s};
           id(g_t_limp_circ1_s) = ${t_limp_circ1_s};
           id(g_t_limp_molho_s) = ${t_limp_molho_s};
@@ -1247,7 +1238,7 @@ script:
           id(g_ltt_cm) = ${ltt_cm};
           id(g_ltb_cm) = ${ltb_cm};
           id(g_ltd_cm) = ${ltd_cm};
-          id(g_teb_extra_s) = ${teb_extra_s};
+          id(g_teb_expulsao_s) = ${teb_expulsao_s};
           id(g_tft_margem_s) = ${tft_margem_s};
           id(g_sec_tanque_periodo_s) = ${sec_tanque_periodo_s};
           id(g_sec_tanque_pulso_disp_s) = ${sec_tanque_pulso_disp_s};
@@ -1266,16 +1257,15 @@ script:
           id(g_emp_tc_balde_s) = 0.0f;
           id(g_emp_tc_torneira_s) = 0.0f;
           id(g_emp_td_base_s) = 0.0f;
-          id(g_emp_zn_balde_l_min) = 0.0f;
-          id(g_emp_zn_torneira_l_min) = 0.0f;
+          id(g_emp_td_eol_s) = 0.0f;
           id(g_emp_ze_balde_l_min) = 0.0f;
           id(g_emp_ze_torneira_l_min) = 0.0f;
           id(g_emp_vs_l) = 0.0f;
-          id(g_emp_taxa_aquec_s_c) = 0.0f;
           id(g_eol_ts_balde) = 0;
           id(g_eol_ts_torneira) = 0;
           id(g_cal_ts_balde) = 0;
           id(g_cal_ts_torneira) = 0;
+      - script.execute: script_marcar_flash_atualizada
       - script.execute: script_reset_eol_status_flags
       - script.execute: script_reset_cal_status_flags
       - script.execute: script_publicar_parametros_ui
@@ -1324,7 +1314,7 @@ script:
           char buf[128];
           bool eol_cal_ok = id(eol_fonte_torneira).state ? (id(g_eol_ts_torneira) > 0) : (id(g_eol_ts_balde) > 0);
           bool cal_cal_ok = id(cal_fonte_torneira).state ? (id(g_cal_ts_torneira) > 0) : (id(g_cal_ts_balde) > 0);
-          snprintf(buf, sizeof(buf), "M:%d|F:%d|S:%d|I1:%d|EF:%d|R:%d|ER:%d|W:%d|CA:%d|EC:%d|CC:%d|ST:%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d",
+          snprintf(buf, sizeof(buf), "M:%d|F:%d|S:%d|I1:%d|EF:%d|R:%d|ER:%d|W:%d|CA:%d|EC:%d|CC:%d|FI:%d|ST:%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d",
             is_teste ? 1 : 0,
             id(cal_fonte_torneira).state ? 1 : 0,
             1,
@@ -1336,6 +1326,7 @@ script:
             id(g_ciclo_ativo),
             eol_cal_ok ? 1 : 0,
             cal_cal_ok ? 1 : 0,
+            id(g_fw_init_seq),
             id(g_cal_st_tvb),
             id(g_cal_st_tvr),
             id(g_cal_st_tvt),
@@ -1390,21 +1381,19 @@ script:
           id(g_tv_ar_s) = ${tv_ar_s};
           id(g_misturador_pwm_max_pct) = ${misturador_pwm_max_pct};
           id(g_misturador_pwm_step_ms) = ${misturador_pwm_step_ms};
-          id(g_emp_td_base_s) = 0.0f;
+          id(g_emp_td_eol_s) = 0.0f;
           id(g_td_extra_pos_boia_s) = ${td_extra_pos_boia_s};
-          id(g_emp_taxa_aquec_s_c) = 0.0f;
           id(g_taxa_aquec_s_c) = ${taxa_aquec_s_c};
           id(g_temp_histerese_c) = ${temp_histerese_c};
           if (id(eol_fonte_torneira).state) {
-            id(g_emp_zn_torneira_l_min) = 0.0f;
             id(g_zn_torneira_l_min) = ${zn_torneira_l_min};
             id(g_eol_ts_torneira) = 0;
           } else {
-            id(g_emp_zn_balde_l_min) = 0.0f;
             id(g_zn_l_min) = ${zn_l_min};
-            id(g_teb_extra_s) = ${teb_extra_s};
+            id(g_teb_expulsao_s) = ${teb_expulsao_s};
             id(g_eol_ts_balde) = 0;
           }
+      - script.execute: script_marcar_flash_atualizada
       - script.execute: script_reset_eol_status_flags
       - script.execute: script_publicar_parametros_ui
       - script.execute: script_recalcular_parametros
@@ -1419,6 +1408,7 @@ script:
           then: [ script.stop: script_cal_apagar_calibracao ]
       - lambda: |- #cpp
           id(g_emp_vs_l) = 0.0f;
+          id(g_emp_td_base_s) = 0.0f;
           id(g_div_qa) = ${div_qa};
           if (id(cal_fonte_torneira).state) {
             id(g_emp_tc_torneira_s) = 0.0f;
@@ -1431,6 +1421,7 @@ script:
             id(g_pa_atrito) = ${pa_atrito};
             id(g_cal_ts_balde) = 0;
           }
+      - script.execute: script_marcar_flash_atualizada
       - script.execute: script_reset_cal_status_flags
       - script.execute: script_publicar_parametros_ui
       - script.execute: script_recalcular_parametros
@@ -1465,23 +1456,18 @@ script:
       - switch.template.publish: { id: teste_valvula_ar, state: OFF }
       - switch.template.publish: { id: teste_misturador, state: OFF }
 
-  # 0D. RECÁLCULO UNIFICADO (usa valor empírico da fonte selecionada, senão teórico da documentação)
+  # 0D. RECÁLCULO UNIFICADO (sem números mágicos duplicados; validação completa antes de liberar ciclos)
   - id: script_recalcular_parametros
     mode: restart
     then:
       - script.execute: script_publicar_cal_ui_flags
       - lambda: |- #cpp
-          id(g_tv_bomba_ms) = (uint32_t)(id(g_tv_bomba_s) * 1000);
-          id(g_tv_retorno_ms) = (uint32_t)(id(g_tv_retorno_s) * 1000);
-          id(g_tv_torneira_ms) = (uint32_t)(id(g_tv_torneira_s) * 1000);
-          id(g_tv_ar_ms) = (uint32_t)(id(g_tv_ar_s) * 1000);
-
           bool ciclo_torneira = id(cmd_virtual_fonte_torneira).state;
           bool cal_torneira = id(cal_fonte_torneira).state;
 
           float r_mang_cm = id(g_d_mang_mm) / 20.0f;
           float area_mang_cm2 = 3.14159265f * r_mang_cm * r_mang_cm;
-          id(g_vtt_l) = (area_mang_cm2 * id(g_ltt_cm)) / 1000.0f;
+          float vtt_l = (area_mang_cm2 * id(g_ltt_cm)) / 1000.0f;
           id(g_vtb_l) = (area_mang_cm2 * id(g_ltb_cm)) / 1000.0f;
           id(g_vtd_l) = (area_mang_cm2 * id(g_ltd_cm)) / 1000.0f;
 
@@ -1489,119 +1475,104 @@ script:
           float vs_teo = 3.14159265f * rs_cm * rs_cm * (id(g_ls_m) * 100.0f) / 1000.0f;
           float vs_l = (id(g_emp_vs_l) > 0.0f) ? id(g_emp_vs_l) : vs_teo;
 
-          float zn_ciclo_base = ciclo_torneira
-            ? ((id(g_emp_zn_torneira_l_min) > 0.0f) ? id(g_emp_zn_torneira_l_min) : id(g_zn_torneira_l_min))
-            : ((id(g_emp_zn_balde_l_min) > 0.0f) ? id(g_emp_zn_balde_l_min) : id(g_zn_l_min));
-          float pa_ciclo = ciclo_torneira ? id(g_pa_atrito_torneira) : id(g_pa_atrito);
-          float ze_teo_ciclo = zn_ciclo_base * (1.0f - pa_ciclo);
-          float ze_emp_ciclo = ciclo_torneira ? id(g_emp_ze_torneira_l_min) : id(g_emp_ze_balde_l_min);
-          float ze = (ze_emp_ciclo > 0.0f) ? ze_emp_ciclo : ze_teo_ciclo;
-
-          float zn_cal = cal_torneira
-            ? ((id(g_emp_zn_torneira_l_min) > 0.0f) ? id(g_emp_zn_torneira_l_min) : id(g_zn_torneira_l_min))
-            : ((id(g_emp_zn_balde_l_min) > 0.0f) ? id(g_emp_zn_balde_l_min) : id(g_zn_l_min));
-          float pa_cal = cal_torneira ? id(g_pa_atrito_torneira) : id(g_pa_atrito);
-          float ze_teo_cal = zn_cal * (1.0f - pa_cal);
-          float ze_emp_cal = cal_torneira ? id(g_emp_ze_torneira_l_min) : id(g_emp_ze_balde_l_min);
-          float ze_cal = (ze_emp_cal > 0.0f) ? ze_emp_cal : ze_teo_cal;
+          float zn_b = id(g_zn_l_min);
+          float zn_t = id(g_zn_torneira_l_min);
+          float ze_b = (id(g_emp_ze_balde_l_min) > 0.0f) ? id(g_emp_ze_balde_l_min) : (zn_b * (1.0f - id(g_pa_atrito)));
+          float ze_t = (id(g_emp_ze_torneira_l_min) > 0.0f) ? id(g_emp_ze_torneira_l_min) : (zn_t * (1.0f - id(g_pa_atrito_torneira)));
+          float ze = ciclo_torneira ? ze_t : ze_b;
 
           float vm_l = id(g_vt_u_l) * (float)id(g_f_renovacao);
           float ve_l = vs_l * (float)id(g_f_renovacao);
 
-          int n_pulsos = (id(g_vd_l) > 0.0f) ? (int)ceilf(vm_l / id(g_vd_l)) : 7;
-          int tc_teo_bomba = (id(g_zn_l_min) > 0.0f) ? (int)ceilf((id(g_vt_u_l) / id(g_zn_l_min)) * 60.0f) : 26;
-          int tc_teo_ciclo = (zn_ciclo_base > 0.0f) ? (int)ceilf((id(g_vt_u_l) / zn_ciclo_base) * 60.0f) : 26;
-          int tc_teo_cal = (zn_cal > 0.0f) ? (int)ceilf((id(g_vt_u_l) / zn_cal) * 60.0f) : 26;
+          // Carga em bypass (EOL) usa Zn; Carga e Descarga com serpentina (Ciclos/Calibração) usam Ze
+          int tc_bypass_b = (zn_b > 0.0f) ? (int)ceilf((id(g_vt_u_l) / zn_b) * 60.0f) : 0;
+          int tc_bypass_t = (zn_t > 0.0f) ? (int)ceilf((id(g_vt_u_l) / zn_t) * 60.0f) : 0;
+          int tc_teo_serp_b = (ze_b > 0.0f) ? (int)ceilf((id(g_vt_u_l) / ze_b) * 60.0f) : 0;
+          int tc_teo_serp_t = (ze_t > 0.0f) ? (int)ceilf((id(g_vt_u_l) / ze_t) * 60.0f) : 0;
 
-          float tc_emp_ciclo = ciclo_torneira ? id(g_emp_tc_torneira_s) : id(g_emp_tc_balde_s);
-          int tc_s = (tc_emp_ciclo > 0.0f) ? (int)ceilf(tc_emp_ciclo) : tc_teo_ciclo;
+          int tc_b_s = (id(g_emp_tc_balde_s) > 0.0f) ? (int)ceilf(id(g_emp_tc_balde_s)) : tc_teo_serp_b;
+          int tc_t_s = (id(g_emp_tc_torneira_s) > 0.0f) ? (int)ceilf(id(g_emp_tc_torneira_s)) : tc_teo_serp_t;
+          int tc_s = ciclo_torneira ? tc_t_s : tc_b_s;
+          int tc_cal_s = cal_torneira ? tc_t_s : tc_b_s;
 
-          float tc_emp_cal = cal_torneira ? id(g_emp_tc_torneira_s) : id(g_emp_tc_balde_s);
-          int tc_cal_s = (tc_emp_cal > 0.0f) ? (int)ceilf(tc_emp_cal) : tc_teo_cal;
-
-          int td_base = (id(g_emp_td_base_s) > 0.0f) ? (int)ceilf(id(g_emp_td_base_s)) : tc_teo_bomba;
+          // Descarga separada: EOL (bypass) usa g_emp_td_eol_s / tc_bypass_b; Ciclos/Calibração (serpentina) usa g_emp_td_base_s / tc_teo_serp_b
+          int td_eol_base = (id(g_emp_td_eol_s) > 0.0f) ? (int)ceilf(id(g_emp_td_eol_s)) : tc_bypass_b;
+          int td_eol_s = td_eol_base + id(g_td_extra_pos_boia_s);
+          int td_base = (id(g_emp_td_base_s) > 0.0f) ? (int)ceilf(id(g_emp_td_base_s)) : tc_teo_serp_b;
           int td_s = td_base + id(g_td_extra_pos_boia_s);
-          int te_s = (ze > 0.0f) ? (int)ceilf((ve_l / ze) * 60.0f) : 124;
-          int tp_s = (id(g_zn_l_min) > 0.0f) ? (int)ceilf((id(g_vd_l) / id(g_zn_l_min)) * 60.0f) : 12;
+
+          int te_s = (ze > 0.0f) ? (int)ceilf((ve_l / ze) * 60.0f) : 0;
+
+          // Diluição dirigida por pulso de bomba (g_tp_diluicao_s): N = ceil(((VtU * F) / Zn * 60) / Tp)
+          int tp_s = id(g_tp_diluicao_s);
+          int n_pulsos = (zn_b > 0.0f && tp_s > 0) ? (int)ceilf(((vm_l / zn_b) * 60.0f) / (float)tp_s) : 0;
 
           id(g_n_pulsos_diluicao) = n_pulsos;
           id(g_te_enxague_s) = te_s;
-          id(g_tp_s) = tp_s;
-          id(g_tp_pulso_bomba_ms) = (uint32_t)(tp_s * 1000);
-          id(g_trb_pausa_bomba_ms) = (uint32_t)(id(g_trb_pausa_bomba_s) * 1000);
-          id(g_td_extra_pos_boia_ms) = (uint32_t)(id(g_td_extra_pos_boia_s) * 1000);
-          id(g_t_limp_circ1_ms) = (uint32_t)(id(g_t_limp_circ1_s) * 1000);
-          id(g_t_limp_molho_ms) = (uint32_t)(id(g_t_limp_molho_s) * 1000);
-          id(g_t_limp_circ_curta_ms) = (uint32_t)(id(g_t_limp_circ_curta_s) * 1000);
-          id(g_n_rodadas_enxague_final) = id(g_f_renovacao);
-          id(g_t_enxfinal_dispenser_ms) = (uint32_t)(id(g_t_enxfinal_dispenser_s) * 1000);
-          int rest_enx = id(g_t_enxfinal_total_s) - id(g_t_enxfinal_dispenser_s);
-          id(g_t_enxfinal_restante_ms) = (uint32_t)((rest_enx > 0 ? rest_enx : 1) * 1000);
 
-          float taxa_ef = (id(g_emp_taxa_aquec_s_c) > 0.0f) ? id(g_emp_taxa_aquec_s_c) : id(g_taxa_aquec_s_c);
+          float taxa_ef = id(g_taxa_aquec_s_c);
           float dt_c = id(g_temp_alvo_c) - id(g_ta_c);
-          int t_aquec_s = (taxa_ef > 0.0f && dt_c > 0.0f) ? (int)ceilf(taxa_ef * dt_c) : 60;
+          int t_aquec_s = (taxa_ef > 0.0f && dt_c > 0.0f) ? (int)ceilf(taxa_ef * dt_c) : 0;
           int to_aquec_s = (int)ceilf(t_aquec_s * id(g_fator_margem_aquecimento));
-          id(g_timeout_aquecimento_ms) = (uint32_t)(to_aquec_s * 1000);
+          id(g_timeout_aquecimento_ms) = (uint32_t)to_aquec_s * 1000UL;
 
-          float qs_l_s = (id(g_qn_l_min) / id(g_div_qs)) / 60.0f;
-          float qa_l_s = (id(g_qn_l_min) / id(g_div_qa)) / 60.0f;
-          float qt_l_min = id(g_qn_l_min) / id(g_div_qt);
+          float qs_l_s = (id(g_qn_l_min) > 0.0f && id(g_div_qs) > 0.0f) ? ((id(g_qn_l_min) / id(g_div_qs)) / 60.0f) : 0.0f;
+          float qa_l_s = (id(g_qn_l_min) > 0.0f && id(g_div_qa) > 0.0f) ? ((id(g_qn_l_min) / id(g_div_qa)) / 60.0f) : 0.0f;
+          float qt_l_min = (id(g_qn_l_min) > 0.0f && id(g_div_qt) > 0.0f) ? (id(g_qn_l_min) / id(g_div_qt)) : 0.0f;
 
-          int tes_s = (qa_l_s > 0.0f) ? (int)ceilf(vs_l / qa_l_s) : 16;
-          int tst_s = (qs_l_s > 0.0f) ? (int)ceilf((id(g_vtt_l) * id(g_r_renovacao_ar)) / qs_l_s) : 12;
+          int tes_s = (qa_l_s > 0.0f) ? (int)ceilf(vs_l / qa_l_s) : 0;
+          int tst_s = (qs_l_s > 0.0f) ? (int)ceilf((vtt_l * id(g_r_renovacao_ar)) / qs_l_s) : 0;
           int tft_s = tes_s + tst_s + id(g_tft_margem_s);
-          id(g_tft_sec_torneira_ms) = (uint32_t)(tft_s * 1000);
+          id(g_tft_sec_torneira_ms) = (uint32_t)tft_s * 1000UL;
 
-          int teb_s = (qa_l_s > 0.0f) ? (int)ceilf((id(g_vtb_l) / qa_l_s) + id(g_teb_extra_s)) : 7;
-          int tsb_s = (qs_l_s > 0.0f) ? (int)ceilf((id(g_vtb_l) * id(g_r_renovacao_ar)) / qs_l_s) : 12;
+          // Expulsão Balde (TeB) calibrada diretamente na EOL, sem depender de div_qa
+          int teb_s = id(g_teb_expulsao_s);
+          int tsb_s = (qs_l_s > 0.0f) ? (int)ceilf((id(g_vtb_l) * id(g_r_renovacao_ar)) / qs_l_s) : 0;
           int tfb_s = teb_s + tsb_s + id(g_tv_ar_s);
-          id(g_tfb_sec_balde_ms) = (uint32_t)(tfb_s * 1000);
+          id(g_tfb_sec_balde_ms) = (uint32_t)tfb_s * 1000UL;
 
-          int tsq_s = (qt_l_min > 0.0f) ? (int)ceilf(((id(g_vt_l) * id(g_r_renovacao_ar)) / qt_l_min) * 60.0f) : 360;
+          int tsq_s = (qt_l_min > 0.0f) ? (int)ceilf(((id(g_vt_l) * id(g_r_renovacao_ar)) / qt_l_min) * 60.0f) : 0;
           int tfd_s = tsq_s + id(g_tv_retorno_s);
-          int ciclos_tanque = (id(g_sec_tanque_periodo_s) > 0) ? (tsq_s / id(g_sec_tanque_periodo_s)) : 4;
+          int ciclos_tanque = (id(g_sec_tanque_periodo_s) > 0) ? (tsq_s / id(g_sec_tanque_periodo_s)) : 0;
           int resto_s = tsq_s - (ciclos_tanque * id(g_sec_tanque_periodo_s));
           int pausa_final_s = resto_s - id(g_sec_tanque_pulso_disp_s);
           if (pausa_final_s < 0) pausa_final_s = 0;
 
-          id(g_sec_tanque_pulso_bomba_ms) = (uint32_t)(id(g_sec_tanque_pulso_bomba_s) * 1000);
-          id(g_sec_tanque_pulso_disp_extra_ms) = (uint32_t)((id(g_sec_tanque_pulso_disp_s) - id(g_sec_tanque_pulso_bomba_s)) * 1000);
-          id(g_sec_tanque_pausa_ciclo_ms) = (uint32_t)((id(g_sec_tanque_periodo_s) - id(g_sec_tanque_pulso_disp_s)) * 1000);
           id(g_sec_tanque_ciclos_completos) = ciclos_tanque;
-          id(g_sec_tanque_pausa_final_ms) = (uint32_t)(pausa_final_s * 1000);
+          id(g_sec_tanque_pausa_final_ms) = (uint32_t)pausa_final_s * 1000UL;
 
-          int tvs_s = (qs_l_s > 0.0f) ? (int)ceilf(vs_l / qs_l_s) : 3;
-          int tsd_s = (qs_l_s > 0.0f) ? (int)ceilf((id(g_vtd_l) * id(g_r_renovacao_ar)) / qs_l_s) : 6;
+          int tvs_s = (qs_l_s > 0.0f) ? (int)ceilf(vs_l / qs_l_s) : 0;
+          int tsd_s = (qs_l_s > 0.0f) ? (int)ceilf((id(g_vtd_l) * id(g_r_renovacao_ar)) / qs_l_s) : 0;
           int tfs_s = tvs_s + tsd_s + id(g_tv_retorno_s);
-          id(g_tfs_sec_serpentina_ms) = (uint32_t)(tfs_s * 1000);
-          id(g_t_secagem_total_s) = tft_s + tfb_s + tfd_s + tfs_s;
+          id(g_tfs_sec_serpentina_ms) = (uint32_t)tfs_s * 1000UL;
+          int t_secagem_total_s = tft_s + tfb_s + tfd_s + tfs_s;
 
-          id(g_timeout_bomba_seco_ms) = (uint32_t)(id(g_timeout_bomba_seco_s) * 1000);
-          id(g_timeout_bomba_continuo_ms) = (uint32_t)(id(g_timeout_bomba_continuo_s) * 1000);
-          id(g_timeout_compressor_ms) = (uint32_t)(id(g_timeout_compressor_s) * 1000);
-          id(g_timeout_misturador_continuo_ms) = (uint32_t)(id(g_timeout_misturador_continuo_s) * 1000);
           id(g_timeout_carga_ms) = (uint32_t)(ceilf(tc_s * id(g_fator_margem_hidr)) * 1000.0f);
           id(g_timeout_descarga_ms) = (uint32_t)(ceilf(td_s * id(g_fator_margem_hidr)) * 1000.0f);
 
-          // Validação
+          // Validação completa (qualquer falha bloqueia partida de ciclos via g_params_validos = false)
           bool ok = true;
           std::string erro = "";
           auto fail = [&](const char* msg) { ok = false; if (erro.empty()) erro = msg; ESP_LOGE("bchope_val", "%s", msg); };
           if (id(g_vt_u_l) <= 0.0f || id(g_vt_u_l) >= id(g_vt_max_l) || id(g_vt_max_l) >= id(g_vt_l)) fail("Volumes tanque invalidos (0 < VtU < VtMax < Vt)");
-          if (id(g_vd_l) <= 0.0f || id(g_zn_l_min) <= 0.0f || id(g_zn_torneira_l_min) <= 0.0f || id(g_ls_m) <= 0.0f || id(g_ds_cm) <= 0.0f) fail("Dimensoes/vazao hidraulica devem ser > 0");
+          if (id(g_zn_l_min) <= 0.0f || id(g_zn_torneira_l_min) <= 0.0f || id(g_ls_m) <= 0.0f || id(g_ds_cm) <= 0.0f) fail("Dimensoes/vazao hidraulica devem ser > 0");
+          if (id(g_f_renovacao) <= 0 || id(g_r_renovacao_ar) <= 0) fail("Fatores de renovacao (agua/ar) devem ser > 0");
+          if (id(g_tp_diluicao_s) <= 0 || id(g_tp_diluicao_s) >= id(g_timeout_bomba_continuo_s) || n_pulsos < 1) fail("Pulso de diluicao invalido (0 < Tp < TimeoutBombaCont)");
           if (id(g_d_mang_mm) <= 0.0f || id(g_ltt_cm) <= 0.0f || id(g_ltb_cm) <= 0.0f || id(g_ltd_cm) <= 0.0f) fail("Dimensoes das mangueiras devem ser > 0");
           if (id(g_pa_atrito) < 0.0f || id(g_pa_atrito) >= 0.9f || id(g_pa_atrito_torneira) < 0.0f || id(g_pa_atrito_torneira) >= 0.9f) fail("Atrito Pa fora de [0.0, 0.9)");
           if (taxa_ef < 1.0f || taxa_ef > 200.0f) fail("Taxa de aquecimento fora de [1.0, 200.0] s/C");
           if (id(g_temp_alvo_c) <= id(g_ta_c) || id(g_temp_alvo_c) >= id(g_temp_max_sw_c) || id(g_temp_max_sw_c) >= id(g_temp_max_hw_c)) fail("Temperaturas invalidas (Ta < Tf < SW_Max < HW_Max)");
           if (id(g_temp_histerese_c) <= 0.0f || id(g_temp_histerese_c) >= 5.0f) fail("Histerese termica fora de (0, 5 C)");
+          if (id(g_qn_l_min) <= 0.0f || id(g_div_qs) <= 0.0f || id(g_div_qa) <= 0.0f || id(g_div_qt) <= 0.0f) fail("Parametros pneumaticos (Qn/divisores) devem ser > 0");
+          if (id(g_teb_expulsao_s) <= 0) fail("Tempo de expulsao balde deve ser > 0");
           if (id(g_timeout_bomba_seco_s) <= 5 || id(g_timeout_bomba_seco_s) >= id(g_delay_bomba_hw_s)) fail("Timeout bomba seco SW deve ser < DelayBomba HW");
           if (id(g_timeout_compressor_s) >= id(g_delay_compressor_hw_s)) fail("Timeout compressor SW deve ser < DelayCompressor HW");
-          if (id(g_t_secagem_total_s) >= id(g_timeout_compressor_s)) fail("Secagem total excede timeout SW do compressor");
-          if (id(g_t_limp_circ1_s) >= id(g_timeout_bomba_continuo_s) || id(g_te_enxague_s) >= id(g_timeout_bomba_continuo_s)) fail("Circulacao/Enxague excede timeout continuo da bomba");
+          if (t_secagem_total_s <= 0 || t_secagem_total_s >= id(g_timeout_compressor_s)) fail("Secagem total invalida ou excede timeout SW do compressor");
+          if (id(g_t_limp_circ1_s) >= id(g_timeout_bomba_continuo_s) || te_s <= 0 || te_s >= id(g_timeout_bomba_continuo_s)) fail("Circulacao/Enxague invalido ou excede timeout continuo da bomba");
           int t_rampa_mist_s = (int)ceilf((((float)(id(g_misturador_pwm_max_pct) / 10) - 1.0f) * (float)id(g_misturador_pwm_step_ms)) / 1000.0f);
           if (t_rampa_mist_s < 0) t_rampa_mist_s = 0;
-          if ((t_rampa_mist_s + (id(g_n_pulsos_diluicao) * (id(g_tp_s) + id(g_trb_pausa_bomba_s)))) >= id(g_timeout_misturador_continuo_s)) fail("Diluicao excede timeout continuo do misturador");
+          int t_mist_dil_s = t_rampa_mist_s + (n_pulsos * tp_s) + ((n_pulsos > 1 ? (n_pulsos - 1) : 0) * id(g_trb_pausa_bomba_s));
+          if (t_mist_dil_s >= id(g_timeout_misturador_continuo_s)) fail("Diluicao excede timeout continuo do misturador");
           if (id(g_t_enxfinal_dispenser_s) >= id(g_t_enxfinal_total_s)) fail("Enxague Final Dispenser deve ser < Total");
           if (id(g_sec_tanque_pulso_bomba_s) > id(g_sec_tanque_pulso_disp_s) || id(g_sec_tanque_pulso_disp_s) >= id(g_sec_tanque_periodo_s)) fail("Pulsos secagem invalidos");
           if (id(g_sec_tanque_ciclos_completos) < 1) fail("TsQ muito curto para o periodo de pulso do tanque");
@@ -1610,11 +1581,27 @@ script:
 
           // Telemetria Unificada (sempre inicializada com valor teórico, atualizada empiricamente)
           char b[64];
+
+          // Data/hora da última atualização/inicialização da memória Flash (topo da aba Firmeware)
+          uint32_t ts_fw = id(g_fw_flash_ts);
+          std::string str_fw_data = "—";
+          if (ts_fw > 1700000000UL) {
+            auto t_fw = esphome::ESPTime::from_epoch_local(ts_fw);
+            if (t_fw.is_valid()) {
+              snprintf(b, sizeof(b), "%02d/%02d/%04d %02d:%02d:%02d", t_fw.day_of_month, t_fw.month, t_fw.year, t_fw.hour, t_fw.minute, t_fw.second);
+              str_fw_data = b;
+            }
+          } else if (ts_fw > 0) {
+            str_fw_data = "Atualizada";
+          }
+          id(fw_ultima_data).publish_state(str_fw_data);
+
           // Constantes informativas da aba Firmeware (somente leitura)
-          snprintf(b, sizeof(b), "%.3f L", id(g_vtt_l)); id(fw_vtt_l).publish_state(b);
+          snprintf(b, sizeof(b), "%.3f L", vtt_l); id(fw_vtt_l).publish_state(b);
           snprintf(b, sizeof(b), "%.3f L", id(g_vtb_l)); id(fw_vtb_l).publish_state(b);
           snprintf(b, sizeof(b), "%.3f L", id(g_vtd_l)); id(fw_vtd_l).publish_state(b);
           snprintf(b, sizeof(b), "%d x", id(g_f_renovacao)); id(fw_f_renovacao).publish_state(b);
+          snprintf(b, sizeof(b), "%d s", id(g_tp_diluicao_s)); id(fw_tp_diluicao_s).publish_state(b);
           snprintf(b, sizeof(b), "%d s", id(g_trb_pausa_bomba_s)); id(fw_trb_pausa_bomba_s).publish_state(b);
           snprintf(b, sizeof(b), "%d s", id(g_t_limp_circ1_s)); id(fw_t_limp_circ1_s).publish_state(b);
           snprintf(b, sizeof(b), "%d s", id(g_t_limp_molho_s)); id(fw_t_limp_molho_s).publish_state(b);
@@ -1647,19 +1634,12 @@ script:
           snprintf(b, sizeof(b), "%d:%02d min", id(g_tv_ar_s) / 60, id(g_tv_ar_s) % 60); id(emp_tva).publish_state(b);
           snprintf(b, sizeof(b), "%d %%", id(g_misturador_pwm_max_pct)); id(emp_pwm_max).publish_state(b);
           snprintf(b, sizeof(b), "%d ms", id(g_misturador_pwm_step_ms)); id(emp_pwm_step).publish_state(b);
-          float zn_b = (id(g_emp_zn_balde_l_min) > 0.0f) ? id(g_emp_zn_balde_l_min) : id(g_zn_l_min);
-          float zn_t = (id(g_emp_zn_torneira_l_min) > 0.0f) ? id(g_emp_zn_torneira_l_min) : id(g_zn_torneira_l_min);
-          int tc_teo_t = (zn_t > 0.0f) ? (int)ceilf((id(g_vt_u_l) / zn_t) * 60.0f) : 26;
-          int tc_b_s = (id(g_emp_tc_balde_s) > 0.0f) ? (int)ceilf(id(g_emp_tc_balde_s)) : tc_teo_bomba;
-          int tc_t_s = (id(g_emp_tc_torneira_s) > 0.0f) ? (int)ceilf(id(g_emp_tc_torneira_s)) : tc_teo_t;
-          float ze_b = (id(g_emp_ze_balde_l_min) > 0.0f) ? id(g_emp_ze_balde_l_min) : (zn_b * (1.0f - id(g_pa_atrito)));
-          float ze_t = (id(g_emp_ze_torneira_l_min) > 0.0f) ? id(g_emp_ze_torneira_l_min) : (zn_t * (1.0f - id(g_pa_atrito_torneira)));
 
           snprintf(b, sizeof(b), "%.2f L/min", zn_b); id(emp_zn_bomba).publish_state(b);
           snprintf(b, sizeof(b), "%.2f L/min", zn_t); id(emp_zn_torneira).publish_state(b);
           snprintf(b, sizeof(b), "%d:%02d min", tc_b_s / 60, tc_b_s % 60); id(emp_tc_bomba).publish_state(b); id(p_tc_bomba).publish_state(b);
           snprintf(b, sizeof(b), "%d:%02d min", tc_t_s / 60, tc_t_s % 60); id(emp_tc_torneira).publish_state(b); id(p_tc_torneira).publish_state(b);
-          snprintf(b, sizeof(b), "%d:%02d min", td_s / 60, td_s % 60); id(emp_td).publish_state(b);
+          snprintf(b, sizeof(b), "%d:%02d min", td_eol_s / 60, td_eol_s % 60); id(emp_td).publish_state(b);
           snprintf(b, sizeof(b), "%d:%02d min", id(g_td_extra_pos_boia_s) / 60, id(g_td_extra_pos_boia_s) % 60); id(emp_td_extra).publish_state(b);
           snprintf(b, sizeof(b), "%d:%02d min ( Max %d:%02d min )", t_aquec_s / 60, t_aquec_s % 60, to_aquec_s / 60, to_aquec_s % 60); id(tel_aquec).publish_state(b);
           snprintf(b, sizeof(b), "%.1f s/°C", taxa_ef); id(emp_taxa_aquec).publish_state(b);
@@ -1670,7 +1650,7 @@ script:
           snprintf(b, sizeof(b), "%.0f%% ( %.2f )", id(g_pa_atrito_torneira) * 100.0f, id(g_pa_atrito_torneira)); id(emp_pa_torneira).publish_state(b); id(p_pa_torneira).publish_state(b);
           snprintf(b, sizeof(b), "%.2f L", vs_l); id(emp_vs).publish_state(b); id(p_vs_l).publish_state(b);
           snprintf(b, sizeof(b), "%.1f", id(g_div_qa)); id(emp_div_qa).publish_state(b);
-          snprintf(b, sizeof(b), "%d:%02d min", id(g_teb_extra_s) / 60, id(g_teb_extra_s) % 60); id(emp_teb).publish_state(b);
+          snprintf(b, sizeof(b), "%d:%02d min", id(g_teb_expulsao_s) / 60, id(g_teb_expulsao_s) % 60); id(emp_teb).publish_state(b);
 
           // Data/hora da última calibração Fábrica | EOL da fonte selecionada
           bool eol_torneira = id(eol_fonte_torneira).state;
@@ -1693,13 +1673,13 @@ script:
           id(eol_info_misturador).publish_state("");
 
           // Tempo estimado dinâmico da Calibração Fábrica | EOL (Bypass — todos os testes assistidos obrigatórios)
-          int tc_eol_s = eol_torneira ? tc_teo_t : tc_teo_bomba;
-          int t_aq_2c_s = (taxa_ef > 0.0f) ? (int)ceilf(taxa_ef * 2.0f) : 90;
+          int tc_eol_s = eol_torneira ? tc_bypass_t : tc_bypass_b;
+          int t_aq_2c_s = (taxa_ef > 0.0f) ? (int)ceilf(taxa_ef * 2.0f) : 0;
           int t_eol_est_s = id(g_tv_bomba_s) + id(g_tv_retorno_s) + id(g_tv_torneira_s) + id(g_tv_ar_s) + 4;
           if (!eol_torneira) {
             t_eol_est_s += (int)(id(g_tfb_sec_balde_ms) / 1000);
           }
-          t_eol_est_s += tc_eol_s + 95 + t_aq_2c_s + 15 + td_s;
+          t_eol_est_s += tc_eol_s + 95 + t_aq_2c_s + 15 + td_eol_s;
           snprintf(b, sizeof(b), "( %d:%02d min )", t_eol_est_s / 60, t_eol_est_s % 60);
           id(eol_tempo_estimado).publish_state(b);
 
@@ -1725,16 +1705,20 @@ script:
           snprintf(b, sizeof(b), "( %d:%02d min )", t_cal_est_s / 60, t_cal_est_s % 60);
           id(cal_tempo_estimado).publish_state(b);
 
-          // Tempos previstos individuais
-          int t_lav_s = tc_s + id(g_tv_ar_s) + (t_aquec_s > te_s ? t_aquec_s : te_s)
-            + (n_pulsos * (tp_s + id(g_trb_pausa_bomba_s)))
+          // Tempos previstos individuais (usa tempos calibrados de válvula, sem constantes chumbadas)
+          int tv_hr = (id(g_tv_bomba_s) > id(g_tv_retorno_s)) ? id(g_tv_bomba_s) : id(g_tv_retorno_s);
+          int tv_carga_ini = ciclo_torneira ? tv_hr : ((tv_hr > id(g_tv_ar_s)) ? tv_hr : id(g_tv_ar_s));
+          int t_enx_paralelo_s = te_s + tv_hr;
+          int t_dil_est_s = t_rampa_mist_s + (n_pulsos * (tp_s + id(g_trb_pausa_bomba_s)));
+          int t_lav_s = tc_s + tv_carga_ini + (t_aquec_s > t_enx_paralelo_s ? t_aquec_s : t_enx_paralelo_s)
+            + t_dil_est_s
             + id(g_t_limp_circ1_s) + (2 * id(g_t_limp_circ_curta_s)) + (3 * id(g_t_limp_molho_s))
-            + (id(g_n_rodadas_enxague_final) * (td_s + tc_s + id(g_t_enxfinal_total_s) + 21)) + td_s + 7;
-          int t_cmp_s = t_lav_s + id(g_t_secagem_total_s);
+            + (id(g_f_renovacao) * (td_s + tc_s + id(g_t_enxfinal_total_s) + (3 * tv_hr))) + td_s + tv_hr;
+          int t_cmp_s = t_lav_s + t_secagem_total_s;
 
           snprintf(b, sizeof(b), "( Tempo —  %d:%02d min )", te_s / 60, te_s % 60); id(prev_enxague).publish_state(b);
           snprintf(b, sizeof(b), "( Tempo —  %d:%02d min )", t_lav_s / 60, t_lav_s % 60); id(prev_lavagem).publish_state(b);
-          snprintf(b, sizeof(b), "( Tempo —  %d:%02d min )", id(g_t_secagem_total_s) / 60, id(g_t_secagem_total_s) % 60); id(prev_secagem).publish_state(b);
+          snprintf(b, sizeof(b), "( Tempo —  %d:%02d min )", t_secagem_total_s / 60, t_secagem_total_s % 60); id(prev_secagem).publish_state(b);
           snprintf(b, sizeof(b), "( Tempo —  %d:%02d min )", t_cmp_s / 60, t_cmp_s % 60); id(prev_completo).publish_state(b);
 
           if (!ok) {
@@ -1780,7 +1764,6 @@ script:
           id(g_med_ts_ini) = 0;
           id(g_med_fluxo_iniciado) = true;
           id(g_cal_wait_type) = 0;
-          id(g_cal_purga_ativa) = false;
           id(g_cal_serp_vazia_clicado) = false;
           id(g_cal_valv_clicado) = false;
           id(g_cal_mist_clicado) = false;
@@ -1865,20 +1848,24 @@ script:
           bool init_a = !id(g_valvula_ar_init);
           if (init_h || id(rele_valvula_bomba).state != v_bomba) {
             if (v_bomba) id(rele_valvula_bomba).turn_on(); else id(rele_valvula_bomba).turn_off();
-            if (id(g_tv_bomba_ms) > wait_ms) wait_ms = id(g_tv_bomba_ms);
+            uint32_t t_ms = (uint32_t)id(g_tv_bomba_s) * 1000UL;
+            if (t_ms > wait_ms) wait_ms = t_ms;
           }
           if (init_h || id(rele_valvula_retorno).state != v_retorno) {
             if (v_retorno) id(rele_valvula_retorno).turn_on(); else id(rele_valvula_retorno).turn_off();
-            if (id(g_tv_retorno_ms) > wait_ms) wait_ms = id(g_tv_retorno_ms);
+            uint32_t t_ms = (uint32_t)id(g_tv_retorno_s) * 1000UL;
+            if (t_ms > wait_ms) wait_ms = t_ms;
           }
           if (v_ar_alterar && (init_a || id(rele_valvula_ar).state != v_ar)) {
             if (v_ar) id(rele_valvula_ar).turn_on(); else id(rele_valvula_ar).turn_off();
-            if (id(g_tv_ar_ms) > wait_ms) wait_ms = id(g_tv_ar_ms);
+            uint32_t t_ms = (uint32_t)id(g_tv_ar_s) * 1000UL;
+            if (t_ms > wait_ms) wait_ms = t_ms;
             id(g_valvula_ar_init) = true;
           }
           if (init_h || id(rele_valvula_torneira).state != v_torneira) {
             if (v_torneira) id(rele_valvula_torneira).turn_on(); else id(rele_valvula_torneira).turn_off();
-            if (id(g_tv_torneira_ms) > wait_ms) wait_ms = id(g_tv_torneira_ms);
+            uint32_t t_ms = (uint32_t)id(g_tv_torneira_s) * 1000UL;
+            if (t_ms > wait_ms) wait_ms = t_ms;
           }
           id(g_valvulas_hidr_init) = true;
           id(g_espera_valvula_ms) = wait_ms;
@@ -1908,7 +1895,7 @@ script:
                   - text_sensor.template.publish: { id: subpasso_corrente, state: "Carga ( Torneira ): Enchendo tanque..." }
                   - lambda: "id(g_med_ts_ini) = millis(); id(g_med_fluxo_iniciado) = true;"
                   - switch.turn_on: rele_valvula_torneira
-                  - wait_until: { condition: { binary_sensor.is_on: boia_nivel_alto }, timeout: !lambda "return id(g_timeout_carga_ms) + id(g_tv_torneira_ms);" }
+                  - wait_until: { condition: { binary_sensor.is_on: boia_nivel_alto }, timeout: !lambda "return id(g_timeout_carga_ms) + ((uint32_t)id(g_tv_torneira_s) * 1000UL);" }
                   - switch.turn_off: rele_valvula_torneira
                   - if:
                       condition: { binary_sensor.is_off: boia_nivel_alto }
@@ -1924,6 +1911,7 @@ script:
                             if (salvar_emp && dt_s > 2.0f) {
                               id(g_emp_tc_torneira_s) = dt_s;
                               id(g_emp_ze_torneira_l_min) = (id(g_vt_u_l) / dt_s) * 60.0f;
+                              id(script_marcar_flash_atualizada).execute();
                               id(script_recalcular_parametros).execute();
                             }
           else:
@@ -1949,6 +1937,7 @@ script:
                       if (salvar_emp && dt_s > 2.0f) {
                         id(g_emp_tc_balde_s) = dt_s;
                         id(g_emp_ze_balde_l_min) = (id(g_vt_u_l) / dt_s) * 60.0f;
+                        id(script_marcar_flash_atualizada).execute();
                         id(script_recalcular_parametros).execute();
                       }
 
@@ -2000,6 +1989,7 @@ script:
           id(g_med_ts_ini) = 0;
           if (salvar_emp && dt_s > 2.0f) {
             id(g_emp_td_base_s) = dt_s;
+            id(script_marcar_flash_atualizada).execute();
             id(script_recalcular_parametros).execute();
           }
       - if:
@@ -2010,7 +2000,8 @@ script:
                 int lim_s = id(g_timeout_bomba_seco_s) - 2;
                 if (lim_s < 1) lim_s = 1;
                 uint32_t max_seg_ms = (uint32_t)(lim_s * 1000);
-                return (id(g_td_extra_pos_boia_ms) < max_seg_ms) ? id(g_td_extra_pos_boia_ms) : max_seg_ms;
+                uint32_t extra_ms = (uint32_t)id(g_td_extra_pos_boia_s) * 1000UL;
+                return (extra_ms < max_seg_ms) ? extra_ms : max_seg_ms;
       - switch.turn_off: rele_bomba
 
   # 4D. FLUXO LIMPEZA
@@ -2081,9 +2072,9 @@ script:
                   float taxa_real = dt_s / d_temp;
                   if (taxa_real >= 1.0f && taxa_real <= 200.0f) {
                     taxa_real = roundf(taxa_real * 10.0f) / 10.0f;
-                    id(g_emp_taxa_aquec_s_c) = taxa_real;
                     id(g_taxa_aquec_s_c) = taxa_real;
                     id(num_taxa_aquec_s_c).publish_state(taxa_real);
+                    id(script_marcar_flash_atualizada).execute();
                     id(script_recalcular_parametros).execute();
                   }
                 }
@@ -2103,7 +2094,7 @@ script:
                         snprintf(buf, sizeof(buf), "Pulso %d de %d: Bomba ON", id(g_pulso_idx) + 1, id(g_n_pulsos_diluicao));
                         return std::string(buf);
                   - switch.turn_on: rele_bomba
-                  - delay: !lambda "return id(g_tp_pulso_bomba_ms);"
+                  - delay: !lambda "return (uint32_t)id(g_tp_diluicao_s) * 1000UL;"
                   - switch.turn_off: rele_bomba
                   - lambda: "id(g_pulso_idx) += 1;"
                   - if:
@@ -2115,41 +2106,41 @@ script:
                               char buf[80];
                               snprintf(buf, sizeof(buf), "Pausa pós-pulso %d de %d", id(g_pulso_idx), id(g_n_pulsos_diluicao));
                               return std::string(buf);
-                        - delay: !lambda "return id(g_trb_pausa_bomba_ms);"
+                        - delay: !lambda "return (uint32_t)id(g_trb_pausa_bomba_s) * 1000UL;"
             - switch.turn_off: rele_valvula_dispenser
             - script.execute: script_misturador_desligar
-            - delay: !lambda "return id(g_trb_pausa_bomba_ms);"
+            - delay: !lambda "return (uint32_t)id(g_trb_pausa_bomba_s) * 1000UL;"
 
             - text_sensor.template.publish: { id: passo_corrente, state: "Passo 4/5: Limpeza — Iteração 1 de 3" }
-            - script.execute: { id: script_fluxo_limpeza, duracao_ms: !lambda "return id(g_t_limp_circ1_ms);" }
+            - script.execute: { id: script_fluxo_limpeza, duracao_ms: !lambda "return (uint32_t)id(g_t_limp_circ1_s) * 1000UL;" }
             - script.wait: script_fluxo_limpeza
             - text_sensor.template.publish: { id: subpasso_corrente, state: "Molho 1 de 3 ( aguardando reação )" }
-            - delay: !lambda "return id(g_t_limp_molho_ms);"
+            - delay: !lambda "return (uint32_t)id(g_t_limp_molho_s) * 1000UL;"
 
             - text_sensor.template.publish: { id: passo_corrente, state: "Passo 4/5: Limpeza — Iteração 2 de 3" }
-            - script.execute: { id: script_fluxo_limpeza, duracao_ms: !lambda "return id(g_t_limp_circ_curta_ms);" }
+            - script.execute: { id: script_fluxo_limpeza, duracao_ms: !lambda "return (uint32_t)id(g_t_limp_circ_curta_s) * 1000UL;" }
             - script.wait: script_fluxo_limpeza
             - text_sensor.template.publish: { id: subpasso_corrente, state: "Molho 2 de 3 ( aguardando reação )" }
-            - delay: !lambda "return id(g_t_limp_molho_ms);"
+            - delay: !lambda "return (uint32_t)id(g_t_limp_molho_s) * 1000UL;"
 
             - text_sensor.template.publish: { id: passo_corrente, state: "Passo 4/5: Limpeza — Iteração 3 de 3" }
-            - script.execute: { id: script_fluxo_limpeza, duracao_ms: !lambda "return id(g_t_limp_circ_curta_ms);" }
+            - script.execute: { id: script_fluxo_limpeza, duracao_ms: !lambda "return (uint32_t)id(g_t_limp_circ_curta_s) * 1000UL;" }
             - script.wait: script_fluxo_limpeza
             - text_sensor.template.publish: { id: subpasso_corrente, state: "Molho 3 de 3 ( aguardando reação )" }
-            - delay: !lambda "return id(g_t_limp_molho_ms);"
+            - delay: !lambda "return (uint32_t)id(g_t_limp_molho_s) * 1000UL;"
 
             - lambda: "id(g_aquecimento_ativo) = false;"
             - switch.turn_off: rele_resistencia
 
             - lambda: "id(g_rodada_idx) = 0;"
             - while:
-                condition: { lambda: "return id(g_rodada_idx) < id(g_n_rodadas_enxague_final);" }
+                condition: { lambda: "return id(g_rodada_idx) < id(g_f_renovacao);" }
                 then:
                   - text_sensor.template.publish:
                       id: passo_corrente
                       state: !lambda |-
                         char buf[80];
-                        snprintf(buf, sizeof(buf), "5/5: Enxágue final %d/%d", id(g_rodada_idx) + 1, id(g_n_rodadas_enxague_final));
+                        snprintf(buf, sizeof(buf), "5/5: Enxágue final %d/%d", id(g_rodada_idx) + 1, id(g_f_renovacao));
                         return std::string(buf);
                   - script.execute: { id: script_fluxo_descarga, com_extra: true, salvar_emp: true }
                   - script.wait: script_fluxo_descarga
@@ -2161,10 +2152,10 @@ script:
                   - text_sensor.template.publish: { id: subpasso_corrente, state: "Circulando com Dispenser + Bomba ON" }
                   - switch.turn_on: rele_valvula_dispenser
                   - switch.turn_on: rele_bomba
-                  - delay: !lambda "return id(g_t_enxfinal_dispenser_ms);"
+                  - delay: !lambda "return (uint32_t)id(g_t_enxfinal_dispenser_s) * 1000UL;"
                   - text_sensor.template.publish: { id: subpasso_corrente, state: "Só Bomba (Disp. OFF)" }
                   - switch.turn_off: rele_valvula_dispenser
-                  - delay: !lambda "return id(g_t_enxfinal_restante_ms);"
+                  - delay: !lambda "int r = id(g_t_enxfinal_total_s) - id(g_t_enxfinal_dispenser_s); return (uint32_t)(r > 0 ? r : 1) * 1000UL;"
                   - switch.turn_off: rele_bomba
                   - lambda: "id(g_rodada_idx) += 1;"
 
@@ -2210,7 +2201,7 @@ script:
       - text_sensor.template.publish: { id: passo_corrente, state: "3/4: Bomba, disp. e tanque" }
       - text_sensor.template.publish: { id: subpasso_corrente, state: "Comutando Válvula Retorno p/ Tanque..." }
       - switch.turn_on: rele_valvula_retorno
-      - delay: !lambda "return id(g_tv_retorno_ms);"
+      - delay: !lambda "return (uint32_t)id(g_tv_retorno_s) * 1000UL;"
 
       - lambda: "id(g_rodada_idx) = 0;"
       - while:
@@ -2224,22 +2215,22 @@ script:
                   return std::string(buf);
             - switch.turn_on: rele_valvula_dispenser
             - switch.turn_on: rele_bomba
-            - delay: !lambda "return id(g_sec_tanque_pulso_bomba_ms);"
+            - delay: !lambda "return (uint32_t)id(g_sec_tanque_pulso_bomba_s) * 1000UL;"
             - text_sensor.template.publish: { id: subpasso_corrente, state: "Bomba OFF, só Dispenser ON" }
             - switch.turn_off: rele_bomba
-            - delay: !lambda "return id(g_sec_tanque_pulso_disp_extra_ms);"
+            - delay: !lambda "int d = id(g_sec_tanque_pulso_disp_s) - id(g_sec_tanque_pulso_bomba_s); return (uint32_t)(d > 0 ? d : 0) * 1000UL;"
             - text_sensor.template.publish: { id: subpasso_corrente, state: "Sopro tanque (Disp. OFF)" }
             - switch.turn_off: rele_valvula_dispenser
-            - delay: !lambda "return id(g_sec_tanque_pausa_ciclo_ms);"
+            - delay: !lambda "int p = id(g_sec_tanque_periodo_s) - id(g_sec_tanque_pulso_disp_s); return (uint32_t)(p > 0 ? p : 0) * 1000UL;"
             - lambda: "id(g_rodada_idx) += 1;"
 
       - text_sensor.template.publish: { id: subpasso_corrente, state: "Pulso final: Bomba + Dispenser ON" }
       - switch.turn_on: rele_valvula_dispenser
       - switch.turn_on: rele_bomba
-      - delay: !lambda "return id(g_sec_tanque_pulso_bomba_ms);"
+      - delay: !lambda "return (uint32_t)id(g_sec_tanque_pulso_bomba_s) * 1000UL;"
       - text_sensor.template.publish: { id: subpasso_corrente, state: "Pulso final: só Dispenser ON" }
       - switch.turn_off: rele_bomba
-      - delay: !lambda "return id(g_sec_tanque_pulso_disp_extra_ms);"
+      - delay: !lambda "int d = id(g_sec_tanque_pulso_disp_s) - id(g_sec_tanque_pulso_bomba_s); return (uint32_t)(d > 0 ? d : 0) * 1000UL;"
       - text_sensor.template.publish: { id: subpasso_corrente, state: "Sopro final no Tanque" }
       - switch.turn_off: rele_valvula_dispenser
       - delay: !lambda "return id(g_sec_tanque_pausa_final_ms);"
@@ -2300,7 +2291,7 @@ script:
                       float rs_cm = id(g_ds_cm) / 2.0f;
                       float vs_teo = 3.14159265f * rs_cm * rs_cm * (id(g_ls_m) * 100.0f) / 1000.0f;
                       float vs_l = (id(g_emp_vs_l) > 0.0f) ? id(g_emp_vs_l) : vs_teo;
-                      float zn_t = (id(g_emp_zn_torneira_l_min) > 0.0f) ? id(g_emp_zn_torneira_l_min) : id(g_zn_torneira_l_min);
+                      float zn_t = id(g_zn_torneira_l_min);
                       float ze_t = (id(g_emp_ze_torneira_l_min) > 0.0f) ? id(g_emp_ze_torneira_l_min) : (zn_t * (1.0f - id(g_pa_atrito_torneira)));
                       int s = (ze_t > 0.3f) ? (int)ceilf(1.35f * (vs_l / ze_t) * 60.0f) : 35;
                       if (s < 20) s = 20;
@@ -2320,7 +2311,7 @@ script:
                         - lambda: "id(g_cal_cnt_s) -= 1;"
                   - switch.turn_off: rele_valvula_torneira
                   - text_sensor.template.publish: { id: ultimo_alerta, state: "Fechando Válvula Torneira..." }
-                  - wait_until: { condition: { lambda: "return id(g_cal_cancelar_etapa_req);" }, timeout: !lambda "return id(g_tv_torneira_ms);" }
+                  - wait_until: { condition: { lambda: "return id(g_cal_cancelar_etapa_req);" }, timeout: !lambda "return (uint32_t)id(g_tv_torneira_s) * 1000UL;" }
           else:
             # Sucção do Balde: Válvula AR DEVE ficar OFF (Torneira) para vedar passagem de ar pelo compressor desligado!
             - script.execute: { id: script_prepara_valvulas, v_bomba: false, v_retorno: false, v_ar_alterar: true, v_ar: false, v_torneira: false }
@@ -2329,7 +2320,7 @@ script:
             - switch.turn_on: rele_bomba
             - wait_until:
                 condition: { lambda: "return id(fluxostato_bomba).state || id(g_cal_cancelar_etapa_req);" }
-                timeout: !lambda "return id(g_timeout_bomba_seco_ms);"
+                timeout: !lambda "return (uint32_t)id(g_timeout_bomba_seco_s) * 1000UL;"
             - if:
                 condition: { lambda: "return !id(fluxostato_bomba).state && !id(g_cal_cancelar_etapa_req);" }
                 then:
@@ -2341,7 +2332,7 @@ script:
                       float rs_cm = id(g_ds_cm) / 2.0f;
                       float vs_teo = 3.14159265f * rs_cm * rs_cm * (id(g_ls_m) * 100.0f) / 1000.0f;
                       float vs_l = (id(g_emp_vs_l) > 0.0f) ? id(g_emp_vs_l) : vs_teo;
-                      float zn_b = (id(g_emp_zn_balde_l_min) > 0.0f) ? id(g_emp_zn_balde_l_min) : id(g_zn_l_min);
+                      float zn_b = id(g_zn_l_min);
                       float ze_b = (id(g_emp_ze_balde_l_min) > 0.0f) ? id(g_emp_ze_balde_l_min) : (zn_b * (1.0f - id(g_pa_atrito)));
                       int s = 8;
                       if (id(g_ciclo_ativo) != 7) {
@@ -2438,7 +2429,6 @@ script:
       - lambda: |- #cpp
           id(g_cal_erro) = false;
           id(g_cal_wait_type) = 0;
-          id(g_cal_purga_ativa) = false;
           id(g_cal_serp_vazia_clicado) = false;
           id(g_cal_valv_clicado) = false;
           id(g_cal_mist_clicado) = false;
@@ -2457,7 +2447,7 @@ script:
           id(g_cal_histerese_c) = 0.0f;
           id(g_cal_td_s) = 0.0f;
           id(g_cal_td_extra_s) = -1;
-          id(g_cal_teb_extra_s) = -1;
+          id(g_cal_teb_expulsao_s) = -1;
           id(g_cal_purga_ts_ini) = 0;
           id(g_cal_purga_s) = 0.0f;
       - script.execute: script_reset_eol_status_flags
@@ -2641,7 +2631,7 @@ script:
             - text_sensor.template.publish: { id: ultimo_alerta, state: "Direcionando Retorno p/ Descarte..." }
             - switch.turn_off: rele_valvula_retorno
             - lambda: "id(g_valvulas_hidr_init) = false;"
-            - delay: !lambda "return id(g_tv_retorno_ms);"
+            - delay: !lambda "return (uint32_t)id(g_tv_retorno_s) * 1000UL;"
       - lambda: "id(g_cal_reiniciar_req) = true; id(g_cal_cancelar_etapa_req) = false;"
       - while:
           condition: { lambda: "return id(g_cal_reiniciar_req) && !id(g_cal_cancelar_etapa_req);" }
@@ -2846,8 +2836,7 @@ script:
                       condition: { lambda: "return !id(g_cal_cancelar_etapa_req);" }
                       then:
                         - lambda: |- #cpp
-                            id(g_cal_purga_ativa) = true;
-                            id(g_cal_wait_type) = 1;
+                                  id(g_cal_wait_type) = 1;
                             id(g_cal_serp_vazia_clicado) = false;
                             int t_s = (int)((id(g_tft_sec_torneira_ms) * 2) / 1000);
                             if (t_s < 45) t_s = 45;
@@ -2869,20 +2858,17 @@ script:
                               - wait_until: { condition: { lambda: "return id(g_cal_serp_vazia_clicado) || id(g_cal_reiniciar_req) || id(g_cal_cancelar_etapa_req);" }, timeout: 1s }
                               - lambda: "id(g_cal_cnt_s) -= 1;"
                         - switch.turn_off: rele_compressor
-                        - lambda: "id(g_cal_purga_ativa) = false; id(g_cal_wait_type) = 0;"
+                        - lambda: "id(g_cal_wait_type) = 0;"
                         - script.execute: script_publicar_cal_ui_flags
             - lambda: |- #cpp
-                id(g_cal_purga_ativa) = false;
                 id(g_cal_wait_type) = 0;
                 if (id(g_cal_serp_vazia_clicado) && !id(g_cal_cancelar_etapa_req)) {
                   float p_s = (id(g_cal_purga_ts_ini) > 0) ? (millis() - id(g_cal_purga_ts_ini)) / 1000.0f : 0.0f;
                   id(g_cal_purga_s) = p_s;
-                  float qa_l_s = (id(g_qn_l_min) / id(g_div_qa)) / 60.0f;
-                  float teb_teo = (qa_l_s > 0.0f) ? (id(g_vtb_l) / qa_l_s) : 2.0f;
-                  int extra_s = (int)ceilf(p_s - teb_teo);
-                  if (extra_s < 0) extra_s = 0;
-                  if (extra_s > 30) extra_s = 30;
-                  id(g_cal_teb_extra_s) = extra_s;
+                  int teb_med_s = (int)ceilf(p_s);
+                  if (teb_med_s < 1) teb_med_s = 1;
+                  if (teb_med_s > 30) teb_med_s = 30;
+                  id(g_cal_teb_expulsao_s) = teb_med_s;
                   id(g_cal_st_teb) = 1;
                   id(ultimo_alerta).publish_state("Purga Balde OK → Carga Bypass");
                 } else {
@@ -3348,21 +3334,18 @@ script:
           if (id(g_cal_st_pwm) == 1 && id(g_cal_pwm_step_ms) >= 100) { id(g_misturador_pwm_step_ms) = id(g_cal_pwm_step_ms); algum_atualizado = true; }
 
           if (!id(eol_fonte_torneira).state && id(g_cal_st_zn_b) == 1 && id(g_cal_zn_l_min) > 0.0f) {
-            id(g_emp_zn_balde_l_min) = id(g_cal_zn_l_min);
             id(g_zn_l_min) = id(g_cal_zn_l_min);
             algum_atualizado = true;
           }
           if (id(eol_fonte_torneira).state && id(g_cal_st_zn_t) == 1 && id(g_cal_zn_l_min) > 0.0f) {
-            id(g_emp_zn_torneira_l_min) = id(g_cal_zn_l_min);
             id(g_zn_torneira_l_min) = id(g_cal_zn_l_min);
             algum_atualizado = true;
           }
-          if (!id(eol_fonte_torneira).state && id(g_cal_st_teb) == 1 && id(g_cal_teb_extra_s) >= 0) {
-            id(g_teb_extra_s) = id(g_cal_teb_extra_s);
+          if (!id(eol_fonte_torneira).state && id(g_cal_st_teb) == 1 && id(g_cal_teb_expulsao_s) >= 1) {
+            id(g_teb_expulsao_s) = id(g_cal_teb_expulsao_s);
             algum_atualizado = true;
           }
           if (id(g_cal_st_taxa) == 1 && id(g_cal_taxa_aquec_s_c) >= 1.0f) {
-            id(g_emp_taxa_aquec_s_c) = id(g_cal_taxa_aquec_s_c);
             id(g_taxa_aquec_s_c) = id(g_cal_taxa_aquec_s_c);
             algum_atualizado = true;
           }
@@ -3374,7 +3357,7 @@ script:
             id(g_ta_c) = id(g_cal_ta_c);
           }
           if (id(g_cal_st_td) == 1 && id(g_cal_td_s) > 0.0f) {
-            id(g_emp_td_base_s) = id(g_cal_td_s);
+            id(g_emp_td_eol_s) = id(g_cal_td_s);
             algum_atualizado = true;
           }
           if (id(g_cal_st_td_extra) == 1 && id(g_cal_td_extra_s) >= 0) {
@@ -3387,11 +3370,11 @@ script:
             uint32_t ts_val = now_t.is_valid() ? (uint32_t)now_t.timestamp : 1UL;
             if (id(eol_fonte_torneira).state) id(g_eol_ts_torneira) = ts_val;
             else id(g_eol_ts_balde) = ts_val;
+            id(g_fw_flash_ts) = ts_val;
           }
 
           id(g_ciclo_ativo) = 0;
           id(g_cal_wait_type) = 0;
-          id(g_cal_purga_ativa) = false;
           id(g_cal_serp_vazia_clicado) = false;
           id(g_cal_valv_clicado) = false;
           id(g_cal_mist_clicado) = false;
@@ -3410,7 +3393,6 @@ script:
       - lambda: |- #cpp
           id(g_cal_erro) = false;
           id(g_cal_wait_type) = 0;
-          id(g_cal_purga_ativa) = false;
           id(g_cal_serp_vazia_clicado) = false;
           id(g_cal_vs_habilitado) = false;
           id(g_cal_reiniciar_req) = false;
@@ -3420,6 +3402,7 @@ script:
           id(g_cal_zn_l_min) = 0.0f;
           id(g_cal_ta_c) = 0.0f;
           id(g_cal_tc_s) = 0.0f;
+          id(g_cal_td_s) = 0.0f;
           id(g_cal_ze_l_min) = 0.0f;
           id(g_cal_pa_atrito) = -1.0f;
           id(g_cal_vs_l) = 0.0f;
@@ -3480,7 +3463,6 @@ script:
                 condition: { lambda: "return !id(g_cal_cancelar_etapa_req);" }
                 then:
                   - lambda: |- #cpp
-                      id(g_cal_purga_ativa) = true;
                       id(g_cal_wait_type) = 1;
                       id(g_cal_serp_vazia_clicado) = false;
                       int t_s = (int)((id(g_tft_sec_torneira_ms) * 2) / 1000);
@@ -3503,10 +3485,9 @@ script:
                         - wait_until: { condition: { lambda: "return id(g_cal_serp_vazia_clicado) || id(g_cal_reiniciar_req) || id(g_cal_cancelar_etapa_req);" }, timeout: 1s }
                         - lambda: "id(g_cal_cnt_s) -= 1;"
                   - switch.turn_off: rele_compressor
-                  - lambda: "id(g_cal_purga_ativa) = false; id(g_cal_wait_type) = 0;"
+                  - lambda: "id(g_cal_wait_type) = 0;"
                   - script.execute: script_publicar_cal_ui_flags
       - lambda: |- #cpp
-          id(g_cal_purga_ativa) = false;
           id(g_cal_wait_type) = 0;
           if (id(g_cal_serp_vazia_clicado) && !id(g_cal_cancelar_etapa_req)) {
             float p_s = (id(g_cal_purga_ts_ini) > 0) ? (millis() - id(g_cal_purga_ts_ini)) / 1000.0f : 0.0f;
@@ -3554,6 +3535,10 @@ script:
       - text_sensor.template.publish: { id: ultimo_alerta, state: "Esvaziando tanque para Carga 2..." }
       - script.execute: { id: script_fluxo_descarga, com_extra: false, salvar_emp: false }
       - script.wait: script_fluxo_descarga
+      - lambda: |- #cpp
+          if (id(g_med_last_desc_s) > 2.0f && id(boia_nivel_baixo).state) {
+            id(g_cal_td_s) = id(g_med_last_desc_s);
+          }
 
       - if:
           condition: { binary_sensor.is_off: boia_nivel_alto }
@@ -3595,8 +3580,8 @@ script:
                     id(g_cal_st_ze) = 1;
 
                     float zn_ref = id(cal_fonte_torneira).state
-                      ? ((id(g_emp_zn_torneira_l_min) > 0.0f) ? id(g_emp_zn_torneira_l_min) : id(g_zn_torneira_l_min))
-                      : ((id(g_emp_zn_balde_l_min) > 0.0f) ? id(g_emp_zn_balde_l_min) : id(g_zn_l_min));
+                      ? id(g_zn_torneira_l_min)
+                      : id(g_zn_l_min);
                     if (zn_ref > ze_l_min && zn_ref > 0.5f) {
                       float pa_real = 1.0f - (ze_l_min / zn_ref);
                       if (pa_real >= 0.0f && pa_real <= 0.85f) {
@@ -3678,17 +3663,21 @@ script:
             id(g_div_qa) = id(g_cal_div_qa);
             algum_atualizado = true;
           }
+          if (id(g_cal_td_s) > 2.0f) {
+            id(g_emp_td_base_s) = id(g_cal_td_s);
+            algum_atualizado = true;
+          }
 
           auto now_t = id(sntp_time).now();
           if (algum_atualizado) {
             uint32_t ts_val = now_t.is_valid() ? (uint32_t)now_t.timestamp : 1UL;
             if (id(cal_fonte_torneira).state) id(g_cal_ts_torneira) = ts_val;
             else id(g_cal_ts_balde) = ts_val;
+            id(g_fw_flash_ts) = ts_val;
           }
 
           id(g_ciclo_ativo) = 0;
           id(g_cal_wait_type) = 0;
-          id(g_cal_purga_ativa) = false;
           id(g_cal_serp_vazia_clicado) = false;
       - switch.template.publish: { id: cmd_auto_calibrar, state: OFF }
       - script.execute: script_publicar_parametros_ui
