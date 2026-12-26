@@ -292,7 +292,7 @@ text_sensor:
   - { platform: template, id: ultimo_alerta, name: "Status", web_server: { sorting_group_id: grp_estado, sorting_weight: 4 } }
 
   # --- 3. MANUTENÇÃO > FIRMEWARE (Topo: Última Atualização Flash + Constantes Somente Leitura) ---
-  - { platform: template, id: fw_ultima_data, name: "Última Calibração [FW]", web_server: { sorting_group_id: grp_firmware, sorting_weight: 0 } }
+  - { platform: template, id: fw_ultima_data, name: "Última Atualização", web_server: { sorting_group_id: grp_firmware, sorting_weight: 0 } }
   - { platform: template, id: fw_vtt_l, name: "Volume Trecho Torneira", web_server: { sorting_group_id: grp_firmware, sorting_weight: 28 } }
   - { platform: template, id: fw_vtb_l, name: "Volume Trecho Bomba | Bypass", web_server: { sorting_group_id: grp_firmware, sorting_weight: 29 } }
   - { platform: template, id: fw_vtd_l, name: "Volume Trecho Retorno-Descarte", web_server: { sorting_group_id: grp_firmware, sorting_weight: 30 } }

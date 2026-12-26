@@ -1,4 +1,4 @@
-// BChope@ v62 - Item "Última Calibração" + botão "Inicializar" no topo da guia Firmeware (atualização da memória Flash com valores iniciais cravados no código + feedback Inicializando.../Inicializado ✓) + Atualização de nomenclatura/links/tooltips (Pulso Bomba na Diluição substituindo Volume do Dispenser, Tempo Expulsão Balde [ TeB ] direto na EOL, Tc teórico via Ze com serpentina, Td bypass x serpentina) + Cálculo dinâmico exato de largura nas 2 colunas de 2. Sensores & Feedback (zero corte nos labels, folga mínima de 2ch até valores/checklists, 1ª coluna alinhada aos demais grupos, 2ª coluna com indentação de 3ch aproveitando espaço extra) + Layout responsivo em 2 colunas por categoria no grupo 2. Sensores & Feedback (Sensores à esquerda, Feedback à direita quando largura >= 640px) + Correção definitiva da ordem numérica 1..10 (suporte a ShadowRoot, cards por grupo, siblings planos, tabela rows e hosts Shadow DOM + CSS order + dedup wrapper) + Fix ordem estrita dos grupos (1. Estado sempre no topo + ordem numérica 1..10 imune à ordem de chegada SSE) + Troca posição/numeração dos grupos 1. Estado (topo) e 2. Sensores & Feedback (abaixo, recolhível/expansível iniciando expandido) + Push-button condicional "Apagar" (somente quando há calibração EC/CC=1, feedback Apagando.../Apagado ✓) + Calibração "Informar" meramente informativo idêntico à EOL + Todos os 8 itens de Calibração vinculados bidirecionalmente aos Grupos 6 e 9 + Fix links Firmeware + Delegação global em fase de captura imune a reciclagem Lit/tempo + Botão "Desligar Tudo" restrito exclusivamente aos 9 dispositivos da guia Testes + Emergência "Desligar Tudo" (amarelo) no topo de Testes + Calibração reordenada sem 1º separador + Status "Aguardando Calibração..." em âmbar + Link "Última Calibração ( Apagar )" em EOL e Calibração + Exclusividade Utilidades/Ciclos/EOL/Calibração + Bloqueio de edição de parâmetros durante operações + Blindagem anti-travamento de comandos (retry POST + Digest 401 + watchdog SSE /events c/ preservação de abas/grupos + cache de compactação anti-reflow) + "fluxo de água para descarte parou" + Configuração estilo Última Calibração (valor à direita amarelo) + EOL ordem (Configuração, Fonte Externa, Última Calibração, separador) + "fluxo de descarte parou" + Fix scroll centralizado na área livre abaixo dos grupos 1 e 2 + pulso de destaque + Fix links calibrável Grupo 6/Firmeware (normalização de espaços) + Nova ordem abas 3. Manutenção (Firmeware, EOL, Testes, Utilidades, Calibração) + Visibilidade/Bloqueio Local vs Remoto (modo=teste vs demais modos) + Taxa de Aquecimento (s/°C) substituindo Pr+Et+c_agua + Diâmetro Interno das Mangueiras (mm) e Comprimentos dos 3 trechos (cm) com volumes derivados informativos + Aba Calibração com rótulo fixo "Configuração: Com Serpentina" em amarelo (igual à EOL) + EOL Config em amarelo após Última Calibração + Zn Bomba & Torneira juntos na EOL + Fix separador Firmeware + Tips apenas por clique + Defaults (calibrável) com links + Fix estabilidade das tips (ignora auto-scroll de logs/cliques sintéticos; tip permanece aberto com mouse parado) + Aba Firmeware (10 físicas editáveis + 24 informativas) + Fix ordem abas Dev + Tips detalhadas e disparo por clique + Sem cabeçalho ESPHome + Estado fixo no topo + Calibração por Fonte/Serpentina + (opaco + separador) + Grupo Dev com abas horizontais + largura dos títulos sincronizada com o corpo + grupos recolhíveis empilhados + bloqueio remoto (ESPHome Web Server v3)
+// BChope@ v63 - Inversão/troca de tamanhos de fonte nos parâmetros numéricos (valor atual maior e em destaque vs. limites mínimo/máximo menores e discretos) + Renomeado "Última Calibração" para "Última Atualização" na guia Firmeware + Item "Última Calibração" + botão "Inicializar" no topo da guia Firmeware (atualização da memória Flash com valores iniciais cravados no código + feedback Inicializando.../Inicializado ✓) + Atualização de nomenclatura/links/tooltips (Pulso Bomba na Diluição substituindo Volume do Dispenser, Tempo Expulsão Balde [ TeB ] direto na EOL, Tc teórico via Ze com serpentina, Td bypass x serpentina) + Cálculo dinâmico exato de largura nas 2 colunas de 2. Sensores & Feedback (zero corte nos labels, folga mínima de 2ch até valores/checklists, 1ª coluna alinhada aos demais grupos, 2ª coluna com indentação de 3ch aproveitando espaço extra) + Layout responsivo em 2 colunas por categoria no grupo 2. Sensores & Feedback (Sensores à esquerda, Feedback à direita quando largura >= 640px) + Correção definitiva da ordem numérica 1..10 (suporte a ShadowRoot, cards por grupo, siblings planos, tabela rows e hosts Shadow DOM + CSS order + dedup wrapper) + Fix ordem estrita dos grupos (1. Estado sempre no topo + ordem numérica 1..10 imune à ordem de chegada SSE) + Troca posição/numeração dos grupos 1. Estado (topo) e 2. Sensores & Feedback (abaixo, recolhível/expansível iniciando expandido) + Push-button condicional "Apagar" (somente quando há calibração EC/CC=1, feedback Apagando.../Apagado ✓) + Calibração "Informar" meramente informativo idêntico à EOL + Todos os 8 itens de Calibração vinculados bidirecionalmente aos Grupos 6 e 9 + Fix links Firmeware + Delegação global em fase de captura imune a reciclagem Lit/tempo + Botão "Desligar Tudo" restrito exclusivamente aos 9 dispositivos da guia Testes + Emergência "Desligar Tudo" (amarelo) no topo de Testes + Calibração reordenada sem 1º separador + Status "Aguardando Calibração..." em âmbar + Link "Última Calibração ( Apagar )" em EOL e Calibração + Exclusividade Utilidades/Ciclos/EOL/Calibração + Bloqueio de edição de parâmetros durante operações + Blindagem anti-travamento de comandos (retry POST + Digest 401 + watchdog SSE /events c/ preservação de abas/grupos + cache de compactação anti-reflow) + "fluxo de água para descarte parou" + Configuração estilo Última Calibração (valor à direita amarelo) + EOL ordem (Configuração, Fonte Externa, Última Calibração, separador) + "fluxo de descarte parou" + Fix scroll centralizado na área livre abaixo dos grupos 1 e 2 + pulso de destaque + Fix links calibrável Grupo 6/Firmeware (normalização de espaços) + Nova ordem abas 3. Manutenção (Firmeware, EOL, Testes, Utilidades, Calibração) + Visibilidade/Bloqueio Local vs Remoto (modo=teste vs demais modos) + Taxa de Aquecimento (s/°C) substituindo Pr+Et+c_agua + Diâmetro Interno das Mangueiras (mm) e Comprimentos dos 3 trechos (cm) com volumes derivados informativos + Aba Calibração com rótulo fixo "Configuração: Com Serpentina" em amarelo (igual à EOL) + EOL Config em amarelo após Última Calibração + Zn Bomba & Torneira juntos na EOL + Fix separador Firmeware + Tips apenas por clique + Defaults (calibrável) com links + Fix estabilidade das tips (ignora auto-scroll de logs/cliques sintéticos; tip permanece aberto com mouse parado) + Aba Firmeware (10 físicas editáveis + 24 informativas) + Fix ordem abas Dev + Tips detalhadas e disparo por clique + Sem cabeçalho ESPHome + Estado fixo no topo + Calibração por Fonte/Serpentina + (opaco + separador) + Grupo Dev com abas horizontais + largura dos títulos sincronizada com o corpo + grupos recolhíveis empilhados + bloqueio remoto (ESPHome Web Server v3)
 (function() {
   const LOCAL_HOSTS = new Set(['192.168.31.86', 'localhost', '127.0.0.1', 'bchope.local']);
   const isRemoteAccess = !LOCAL_HOSTS.has((window.location.hostname || '').toLowerCase());
@@ -917,7 +917,7 @@
 
   function resolveTooltipForRow(row, txt, rawText) {
     const normRaw = normalizeSpaces(rawText);
-    if (row.dataset.bchopeFwUltima === '1' || normRaw.includes('Última Calibração [FW]')) {
+    if (row.dataset.bchopeFwUltima === '1' || normRaw.includes('Última Atualização') || normRaw.includes('Última Calibração [FW]')) {
       return 'Data e hora da última atualização ou inicialização da memória Flash. Clique em "Inicializar" ao lado para gravar na Flash todos os valores iniciais cravados no código após uma nova recompilação.';
     }
     if (row.dataset.bchopeEolUltima === '1' || normRaw.includes('Última Calibração [EOL]')) {
@@ -1527,14 +1527,15 @@
     if (!el.dataset || el.dataset.bchopeCompacted !== '1') {
       const tag = (el.tagName || '').toLowerCase();
       if (tag === 'input') {
-        el.style.setProperty('height', '20px', 'important');
-        el.style.setProperty('min-height', '20px', 'important');
-        el.style.setProperty('max-height', '22px', 'important');
+        const isNumBox = (el.type === 'number') || (el.type === 'text' && (el.hasAttribute('min') || el.hasAttribute('max')));
+        el.style.setProperty('height', isNumBox ? '23px' : '20px', 'important');
+        el.style.setProperty('min-height', isNumBox ? '23px' : '20px', 'important');
+        el.style.setProperty('max-height', isNumBox ? '24px' : '22px', 'important');
         el.style.setProperty('padding-top', '0', 'important');
         el.style.setProperty('padding-bottom', '0', 'important');
         el.style.setProperty('margin-top', '0', 'important');
         el.style.setProperty('margin-bottom', '0', 'important');
-        el.style.setProperty('line-height', '20px', 'important');
+        el.style.setProperty('line-height', isNumBox ? '21px' : '20px', 'important');
         el.style.setProperty('box-sizing', 'border-box', 'important');
       } else if (tag === 'button') {
         el.style.setProperty('height', '20px', 'important');
@@ -1594,6 +1595,147 @@
     // Também compacta custom elements filhos que possuam shadowRoot (ex: esp-switch, esp-number, esp-button)
     Array.from(row.querySelectorAll('*')).forEach(el => {
       if (el.shadowRoot) compactInnerControl(el);
+    });
+  }
+
+  // Troca os tamanhos de fonte entre o valor atual (<input>) e os limites mín/máx dos parâmetros numéricos:
+  // o valor atual assume o tamanho maior (com destaque) e os limites mínimo/máximo assumem o tamanho menor.
+  function swapNumericParamFontSizes(row) {
+    if (!row || row.nodeType !== 1) return;
+    const cells = Array.from(row.children || []);
+    const ctrlCell = cells.length >= 2 ? cells[cells.length - 1] : row;
+    if (!ctrlCell) return;
+
+    const numInputs = [];
+    const visitedScopes = new Set();
+
+    function scanForNumInputs(node, scopeRoot) {
+      if (!node || !node.querySelectorAll) return;
+      node.querySelectorAll('input').forEach(inp => {
+        if (inp.classList && inp.classList.contains('bchope-cal-chk')) return;
+        const t = (inp.type || '').toLowerCase();
+        const isNum = (t === 'number') || (t === 'text' && (inp.hasAttribute('min') || inp.hasAttribute('max') || inp.hasAttribute('step')));
+        if (isNum) {
+          numInputs.push({ input: inp, scope: scopeRoot });
+        }
+      });
+      node.querySelectorAll('*').forEach(el => {
+        if (el.shadowRoot) {
+          scanForNumInputs(el.shadowRoot, el.shadowRoot);
+        }
+      });
+    }
+
+    scanForNumInputs(ctrlCell, ctrlCell);
+    if (!numInputs.length) return;
+
+    numInputs.forEach(({ input, scope }) => {
+      // Captura os tamanhos originais apenas uma vez (evita alternância a cada ciclo de 300ms)
+      let origInputFs = parseFloat(input.dataset.bchopeOrigInputFs || '');
+      let origLimitFs = parseFloat(input.dataset.bchopeOrigLimitFs || '');
+
+      if (!(origInputFs > 0) || !(origLimitFs > 0)) {
+        origInputFs = parseFloat(getComputedStyle(input).fontSize) || 12;
+
+        // Procura o tamanho original dos rótulos de limites (elementos com dígitos dentro do escopo, fora do <input>)
+        let maxLimitFs = 0;
+        const measureScope = (sc) => {
+          if (!sc || !sc.querySelectorAll) return;
+          sc.querySelectorAll('*').forEach(el => {
+            if (el === input || el.contains(input)) return;
+            const tg = (el.tagName || '').toLowerCase();
+            if (tg === 'style' || tg === 'script' || tg === 'svg' || tg === 'button') return;
+            const txt = (el.textContent || '').trim();
+            if (txt && /\d/.test(txt)) {
+              const fs = parseFloat(getComputedStyle(el).fontSize) || 0;
+              if (fs > maxLimitFs) maxLimitFs = fs;
+            }
+          });
+        };
+        measureScope(scope);
+        if (scope !== ctrlCell) measureScope(ctrlCell);
+
+        if (!(maxLimitFs > 0)) {
+          const refEl = (input.parentElement && input.parentElement !== row) ? input.parentElement : ctrlCell;
+          maxLimitFs = parseFloat(getComputedStyle(refEl).fontSize) || 14;
+        }
+        origLimitFs = maxLimitFs;
+
+        input.dataset.bchopeOrigInputFs = String(origInputFs);
+        input.dataset.bchopeOrigLimitFs = String(origLimitFs);
+      }
+
+      // Captura largura original do <input> quando estiver visível
+      if (!input.dataset.bchopeOrigInputW) {
+        const r = input.getBoundingClientRect();
+        if (r && r.width > 20) {
+          input.dataset.bchopeOrigInputW = String(Math.round(r.width));
+        }
+      }
+
+      // Troca direta quando os limites já são claramente maiores (>= 2px); senão garante contraste limpo
+      let targetInputFs;
+      let targetLimitFs;
+      if ((origLimitFs - origInputFs) >= 2.0) {
+        targetInputFs = origLimitFs;
+        targetLimitFs = origInputFs;
+      } else {
+        const hi = Math.max(origLimitFs, origInputFs);
+        const lo = Math.min(origLimitFs, origInputFs);
+        targetInputFs = Math.min(16, Math.round((hi + 1.5) * 10) / 10);
+        targetLimitFs = Math.max(10, Math.round((lo - 2.0) * 10) / 10);
+      }
+
+      const limitOpacity = isRemoteAccess ? '0.38' : '0.72';
+
+      // Aplica o tamanho menor aos limites (contêineres herdam para text nodes puros; opacidade apenas em folhas sem <input>)
+      const styleLimitsInScope = (sc) => {
+        if (!sc || visitedScopes.has(sc)) return;
+        visitedScopes.add(sc);
+        if (sc.nodeType === 1) {
+          sc.style.setProperty('font-size', `${targetLimitFs}px`, 'important');
+          sc.style.setProperty('font-weight', '400', 'important');
+        }
+        if (!sc.querySelectorAll) return;
+        sc.querySelectorAll('*').forEach(el => {
+          if (el === input) return;
+          const tg = (el.tagName || '').toLowerCase();
+          if (tg === 'style' || tg === 'script' || tg === 'svg' || tg === 'button') return;
+          el.style.setProperty('font-size', `${targetLimitFs}px`, 'important');
+          el.style.setProperty('font-weight', '400', 'important');
+          if (!el.contains(input)) {
+            el.style.setProperty('opacity', limitOpacity, 'important');
+          }
+        });
+      };
+
+      styleLimitsInScope(scope);
+      if (scope !== ctrlCell) styleLimitsInScope(ctrlCell);
+
+      // Aplica o tamanho maior e destaque ao valor atual no <input>
+      input.style.setProperty('font-size', `${targetInputFs}px`, 'important');
+      input.style.setProperty('font-weight', '600', 'important');
+      input.style.setProperty('height', '23px', 'important');
+      input.style.setProperty('min-height', '23px', 'important');
+      input.style.setProperty('max-height', '24px', 'important');
+      input.style.setProperty('line-height', '21px', 'important');
+      input.style.setProperty('padding-left', '4px', 'important');
+      input.style.setProperty('padding-right', '4px', 'important');
+      input.style.setProperty('box-sizing', 'border-box', 'important');
+      if (!isRemoteAccess) {
+        input.style.setProperty('opacity', '1', 'important');
+      }
+
+      // Garante largura horizontal confortável para o valor maior não cortar dígitos
+      const origW = parseFloat(input.dataset.bchopeOrigInputW || '0') || 0;
+      const scale = (origInputFs > 0) ? (targetInputFs / origInputFs) : 1;
+      if (origW > 20 && scale > 1.05) {
+        const scaledW = Math.min(104, Math.max(68, Math.ceil(origW * scale)));
+        input.style.setProperty('min-width', `${scaledW}px`, 'important');
+      } else {
+        input.style.setProperty('min-width', '5.2em', 'important');
+      }
+      input.dataset.bchopeNumValSwapped = '1';
     });
   }
 
@@ -2604,13 +2746,14 @@
         prevRow.dataset.bchopeFwUltima === '1' ||
         prevRow.dataset.bchopeEolUltima === '1' ||
         prevRow.dataset.bchopeCalUltima === '1' ||
+        prevRowTxt.startsWith('Última Atualização') ||
         prevRowTxt.startsWith('Última Calibração')
       ));
       const isAfterDesligarTudo = prevRowTxt.startsWith('Desligar Tudo');
       const isFwReadonlyStart = txt.startsWith('Volume Trecho Torneira');
 
       // Aplica a mesma altura uniforme dos grupos 1 e 2 em todos os grupos,
-      // com separação visual idêntica abaixo de "Desligar Tudo" (Testes), abaixo de "Última Calibração" (EOL e Calibração),
+      // com separação visual idêntica abaixo de "Desligar Tudo" (Testes), abaixo de "Última Atualização" / "Última Calibração" (Firmeware, EOL e Calibração),
       // acima de "Auto-Calibrar" (EOL e Calibração) e entre físicas editáveis e teóricas informativas em Firmeware
       if (isAutoCalCmd || isAfterUltimaCal || isAfterDesligarTudo || isFwReadonlyStart) {
         applyUniformRowHeight(row, 8);
@@ -2619,7 +2762,7 @@
         row.style.setProperty('padding-top', '8px', 'important');
       } else {
         applyUniformRowHeight(row, 0);
-        if (txt.startsWith('Última Calibração') || isConfigInfoRow) {
+        if (txt.startsWith('Última Atualização') || txt.startsWith('Última Calibração') || isConfigInfoRow) {
           Array.from(row.children).forEach(cell => {
             cell.style.setProperty('padding-top', '0', 'important');
             cell.style.setProperty('padding-bottom', '0', 'important');
@@ -2630,6 +2773,8 @@
           });
         }
       }
+
+      swapNumericParamFontSizes(row);
 
       if (isDesligarTudo) {
         row.style.setProperty('color', COLOR_CAL_AUTO, 'important');
@@ -3255,7 +3400,7 @@
       let tn;
       while ((tn = walker.nextNode())) {
         if (tn.parentElement && tn.parentElement.classList.contains('bchope-apagar-btn')) continue;
-        if (tn.nodeValue && tn.nodeValue.includes('Última Calibração')) {
+        if (tn.nodeValue && (tn.nodeValue.includes('Última Atualização') || tn.nodeValue.includes('Última Calibração'))) {
           anchorTextNode = tn;
           targetParent = tn.parentElement;
           break;
@@ -3401,7 +3546,7 @@
         const m = raw.match(/\([^)]+\)/);
         if (m) calEstText = m[0];
         row.style.setProperty('display', 'none', 'important');
-      } else if (raw.startsWith('Última Calibração [FW]') || row.dataset.bchopeFwUltima === '1') {
+      } else if (raw.startsWith('Última Atualização') || raw.startsWith('Última Calibração [FW]') || row.dataset.bchopeFwUltima === '1') {
         row.dataset.bchopeFwUltima = '1';
         fwUltimaRow = row;
         stripTagFromRowText(row, '[FW]');
