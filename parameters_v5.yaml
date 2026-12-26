@@ -1,0 +1,25 @@
+# ==============================================================================
+# BChope@ - Parâmetros Primários Exclusivos (Produção)
+# Compatível com bchope_core_v51.yaml
+# ==============================================================================
+
+substitutions:
+  ls_m: "26.0"                        # Comprimento da Serpentina (Produção: 26.0 m)
+  f_renovacao: "3"                    # Fator de Renovação de Água (Produção: 3)
+  td_extra_pos_boia_s: "10"           # Espera Pós-Boia na Descarga (Produção: 10 s)
+  trb_pausa_bomba_s: "5"              # Pausa Bomba na Diluição (Produção: 5 s)
+  t_limp_circ1_s: "180"               # Limpeza: Circulação Inicial (Produção: 180 s)
+  t_limp_molho_s: "120"               # Limpeza: Tempo de Molho (Produção: 120 s)
+  t_limp_circ_curta_s: "30"           # Limpeza: Circulação Curta (Produção: 30 s)
+  t_enxfinal_total_s: "60"            # Enxágue Final: Duração Total (Produção: 60 s)
+  t_enxfinal_dispenser_s: "10"        # Enxágue Final: Dispenser ON (Produção: 10 s)
+  temp_alvo_c: "50.0"                 # Temperatura Alvo (Produção: 50.0 °C)
+  temp_histerese_c: "1.0"             # Histerese Térmica SW (Produção: 1.0 °C)
+  r_renovacao_ar: "60"                # Fator de Renovação de Ar (Produção: 60)
+  teb_extra_s: "5"                    # Tempo Extra Expulsão Balde (Produção: 5 s)
+  tft_margem_s: "2"                   # Margem Fluxo Torneira (Produção: 2 s)
+  sec_tanque_periodo_s: "75"          # Período Pulso Secagem Tanque (Produção: 75 s)
+  sec_tanque_pulso_disp_s: "20"       # Pulso Dispenser Secagem (Produção: 20 s)
+  sec_tanque_pulso_bomba_s: "10"      # Pulso Bomba Secagem (Produção: 10 s)
+  misturador_pwm_step_ms: "800"       # Degrau Rampa PWM Misturador (Produção: 800 ms)
+  fator_margem_aquecimento: "1.55"    # Fator Margem Aquecimento (Produção: 1.55)
