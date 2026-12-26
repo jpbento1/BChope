@@ -2836,7 +2836,7 @@ script:
                       condition: { lambda: "return !id(g_cal_cancelar_etapa_req);" }
                       then:
                         - lambda: |- #cpp
-                                  id(g_cal_wait_type) = 1;
+                            id(g_cal_wait_type) = 1;
                             id(g_cal_serp_vazia_clicado) = false;
                             int t_s = (int)((id(g_tft_sec_torneira_ms) * 2) / 1000);
                             if (t_s < 45) t_s = 45;
