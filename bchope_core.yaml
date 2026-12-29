@@ -107,6 +107,7 @@ globals:
   - { id: g_cal_valv_cur_idx, type: int, restore_value: false, initial_value: "0" }
   - { id: g_cal_valv_start_state, type: bool, restore_value: false, initial_value: "false" }
   - { id: g_espera_valvula_ms, type: uint32_t, restore_value: false, initial_value: "0" }
+  - { id: g_espera_valvula_uncal, type: bool, restore_value: false, initial_value: "false" }
   - { id: g_pulso_idx, type: int, restore_value: false, initial_value: "0" }
   - { id: g_rodada_idx, type: int, restore_value: false, initial_value: "0" }
   - { id: g_ts_bomba_on, type: uint32_t, restore_value: false, initial_value: "0" }
@@ -529,7 +530,7 @@ button:
     name: "Cal Continuar Teste"
     on_press:
       - lambda: |- #cpp
-          if ((id(g_ciclo_ativo) == 6 || id(g_ciclo_ativo) == 7) && (id(g_cal_wait_type) == 4 || id(g_cal_wait_type) == 7)) {
+          if (id(g_cal_wait_type) == 7 || ((id(g_ciclo_ativo) == 6 || id(g_ciclo_ativo) == 7) && id(g_cal_wait_type) == 4)) {
             id(g_cal_continuar_clicado) = true;
           }
     web_server: { sorting_group_id: grp_calibracao, sorting_weight: 93 }
@@ -547,14 +548,14 @@ button:
                 then: [ script.execute: { id: script_encerrar_procedimento, msg: "Calibração cancelada", parar_seguro: true } ]
                 else:
                   - if:
-                      condition: { lambda: "return id(g_cal_wait_type) != 0;" }
+                      condition: { lambda: "return id(g_cal_wait_type) >= 1 && id(g_cal_wait_type) <= 6;" }
                       then: [ script.execute: { id: script_encerrar_procedimento, msg: "Calibração cancelada", parar_seguro: true } ]
     web_server: { sorting_group_id: grp_calibracao, sorting_weight: 94 }
 
   - platform: template
     id: btn_reset_todos_params
     name: "Restaurar TODOS os Parâmetros"
-    on_press: [ script.execute: script_reset_todos_parametros ]
+    on_press: [ script.execute: { id: script_reset_todos_parametros, marcar_flash: true } ]
     web_server: { sorting_group_id: grp_p_geral, sorting_weight: 1 }
 
   # --- Restaurar individual: Firmeware (Constantes Primárias Físicas da Máquina) ---
@@ -744,7 +745,7 @@ switch:
       - if:
           condition:
             lambda: |-
-              uint32_t app = id(eol_fonte_torneira).state ? (8191UL & ~((1UL << 4) | (1UL << 5))) : (8191UL & ~(1UL << 6));
+              uint32_t app = id(eol_fonte_torneira).state ? (1UL << 6) : (8191UL & ~(1UL << 6));
               return (bchope::bloq_inicio(id(g_params_validos), id(g_ciclo_ativo), false) == bchope::BLOQ_OK) && ((id(g_eol_sel_mask) & app) != 0UL);
           then:
             - lambda: |- #cpp
@@ -762,7 +763,7 @@ switch:
             - script.execute: script_eol_calibrar
           else:
             - lambda: |- #cpp
-                uint32_t app = id(eol_fonte_torneira).state ? (8191UL & ~((1UL << 4) | (1UL << 5))) : (8191UL & ~(1UL << 6));
+                uint32_t app = id(eol_fonte_torneira).state ? (1UL << 6) : (8191UL & ~(1UL << 6));
                 if (id(g_ciclo_ativo) == 0 && (id(g_eol_sel_mask) & app) == 0UL) {
                   id(ultimo_alerta).publish_state("Selecione ao menos 1 parâmetro");
                 } else {
@@ -771,7 +772,7 @@ switch:
             - switch.template.publish: { id: cmd_eol_auto_calibrar, state: OFF }
     turn_off_action:
       - if:
-          condition: { lambda: "return id(g_ciclo_ativo) == 7 || id(g_cal_wait_type) != 0;" }
+          condition: { lambda: "return id(g_ciclo_ativo) == 7;" }
           then: [ script.execute: { id: script_encerrar_procedimento, msg: "Calibração EOL interrompida", parar_seguro: true } ]
           else: [ switch.template.publish: { id: cmd_eol_auto_calibrar, state: OFF } ]
     web_server: { sorting_group_id: grp_eol, sorting_weight: 7 }
@@ -809,7 +810,10 @@ switch:
     restore_mode: ALWAYS_OFF
     turn_on_action:
       - if:
-          condition: { lambda: "return (bchope::bloq_inicio(id(g_params_validos), id(g_ciclo_ativo), false) == bchope::BLOQ_OK) && ((id(g_cal_sel_mask) & 15UL) != 0UL);" }
+          condition:
+            lambda: |-
+              uint32_t app = id(cal_fonte_torneira).state ? (1UL << 0) : 15UL;
+              return (bchope::bloq_inicio(id(g_params_validos), id(g_ciclo_ativo), false) == bchope::BLOQ_OK) && ((id(g_cal_sel_mask) & app) != 0UL);
           then:
             - lambda: |- #cpp
                 id(g_ciclo_ativo) = 6;
@@ -824,7 +828,8 @@ switch:
             - script.execute: script_auto_calibrar
           else:
             - lambda: |- #cpp
-                if (id(g_ciclo_ativo) == 0 && (id(g_cal_sel_mask) & 15UL) == 0UL) {
+                uint32_t app = id(cal_fonte_torneira).state ? (1UL << 0) : 15UL;
+                if (id(g_ciclo_ativo) == 0 && (id(g_cal_sel_mask) & app) == 0UL) {
                   id(ultimo_alerta).publish_state("Selecione ao menos 1 parâmetro");
                 } else {
                   id(ultimo_alerta).publish_state("Ocupado");
@@ -832,7 +837,7 @@ switch:
             - switch.template.publish: { id: cmd_auto_calibrar, state: OFF }
     turn_off_action:
       - if:
-          condition: { lambda: "return id(g_ciclo_ativo) == 6 || id(g_cal_wait_type) != 0;" }
+          condition: { lambda: "return id(g_ciclo_ativo) == 6;" }
           then: [ script.execute: { id: script_encerrar_procedimento, msg: "Calibração interrompida", parar_seguro: true } ]
           else: [ switch.template.publish: { id: cmd_auto_calibrar, state: OFF } ]
     web_server: { sorting_group_id: grp_calibracao, sorting_weight: 5 }
@@ -930,51 +935,17 @@ switch:
     web_server: { sorting_group_id: grp_ciclos, sorting_weight: 17 }
 
   # D. TESTES INDIVIDUAIS (Grupo Dev > Testes — espelhamento real do relé + limpeza de Status ao acionar)
-  - { platform: template, id: teste_bomba, name: "Bomba", optimistic: false, restore_mode: ALWAYS_OFF, turn_on_action: [ lambda: 'if (id(g_ciclo_ativo) == 0) { id(ultimo_alerta).publish_state("—"); }', switch.turn_on: rele_bomba, switch.template.publish: { id: teste_bomba, state: ON } ], turn_off_action: [ switch.turn_off: rele_bomba, switch.template.publish: { id: teste_bomba, state: OFF } ], web_server: { sorting_group_id: grp_testes, sorting_weight: 1 } }
-  - { platform: template, id: teste_resistencia, name: "Resistência", optimistic: false, restore_mode: ALWAYS_OFF, turn_on_action: [ lambda: 'if (id(g_ciclo_ativo) == 0) { id(ultimo_alerta).publish_state("—"); }', switch.turn_on: rele_resistencia, switch.template.publish: { id: teste_resistencia, state: ON } ], turn_off_action: [ switch.turn_off: rele_resistencia, switch.template.publish: { id: teste_resistencia, state: OFF } ], web_server: { sorting_group_id: grp_testes, sorting_weight: 2 } }
-  - { platform: template, id: teste_compressor, name: "Compressor", optimistic: false, restore_mode: ALWAYS_OFF, turn_on_action: [ lambda: 'if (id(g_ciclo_ativo) == 0) { id(ultimo_alerta).publish_state("—"); }', switch.turn_on: rele_compressor, switch.template.publish: { id: teste_compressor, state: ON } ], turn_off_action: [ switch.turn_off: rele_compressor, switch.template.publish: { id: teste_compressor, state: OFF } ], web_server: { sorting_group_id: grp_testes, sorting_weight: 3 } }
-  - { platform: template, id: teste_valvula_torneira, name: "Válvula Torneira", optimistic: false, restore_mode: ALWAYS_OFF, turn_on_action: [ lambda: 'if (id(g_ciclo_ativo) == 0) { id(ultimo_alerta).publish_state("—"); }', switch.turn_on: rele_valvula_torneira, lambda: "id(g_vt_pos_ok) = false;", switch.template.publish: { id: teste_valvula_torneira, state: ON } ], turn_off_action: [ switch.turn_off: rele_valvula_torneira, lambda: "id(g_vt_pos_ok) = false;", switch.template.publish: { id: teste_valvula_torneira, state: OFF } ], web_server: { sorting_group_id: grp_testes, sorting_weight: 4 } }
-  - { platform: template, id: teste_valvula_bomba, name: "Válvula Bomba ( Balde x Tanque )", optimistic: false, restore_mode: ALWAYS_OFF, turn_on_action: [ lambda: 'if (id(g_ciclo_ativo) == 0) { id(ultimo_alerta).publish_state("—"); }', switch.turn_on: rele_valvula_bomba, lambda: "id(g_vb_pos_ok) = false;", switch.template.publish: { id: teste_valvula_bomba, state: ON } ], turn_off_action: [ switch.turn_off: rele_valvula_bomba, lambda: "id(g_vb_pos_ok) = false;", switch.template.publish: { id: teste_valvula_bomba, state: OFF } ], web_server: { sorting_group_id: grp_testes, sorting_weight: 5 } }
-  - { platform: template, id: teste_valvula_retorno, name: "Válvula Retorno ( Descarte x Tanque )", optimistic: false, restore_mode: ALWAYS_OFF, turn_on_action: [ lambda: 'if (id(g_ciclo_ativo) == 0) { id(ultimo_alerta).publish_state("—"); }', switch.turn_on: rele_valvula_retorno, lambda: "id(g_vr_pos_ok) = false;", switch.template.publish: { id: teste_valvula_retorno, state: ON } ], turn_off_action: [ switch.turn_off: rele_valvula_retorno, lambda: "id(g_vr_pos_ok) = false;", switch.template.publish: { id: teste_valvula_retorno, state: OFF } ], web_server: { sorting_group_id: grp_testes, sorting_weight: 6 } }
-  - { platform: template, id: teste_valvula_dispenser, name: "Válvula Dispenser", optimistic: false, restore_mode: ALWAYS_OFF, turn_on_action: [ lambda: 'if (id(g_ciclo_ativo) == 0) { id(ultimo_alerta).publish_state("—"); }', switch.turn_on: rele_valvula_dispenser, switch.template.publish: { id: teste_valvula_dispenser, state: ON } ], turn_off_action: [ switch.turn_off: rele_valvula_dispenser, switch.template.publish: { id: teste_valvula_dispenser, state: OFF } ], web_server: { sorting_group_id: grp_testes, sorting_weight: 7 } }
-  - { platform: template, id: teste_valvula_ar, name: "Válvula Ar ( Torneira x Balde )", optimistic: false, restore_mode: ALWAYS_OFF, turn_on_action: [ lambda: 'if (id(g_ciclo_ativo) == 0) { id(ultimo_alerta).publish_state("—"); }', switch.turn_on: rele_valvula_ar, lambda: "id(g_va_pos_ok) = false;", switch.template.publish: { id: teste_valvula_ar, state: ON } ], turn_off_action: [ switch.turn_off: rele_valvula_ar, lambda: "id(g_va_pos_ok) = false;", switch.template.publish: { id: teste_valvula_ar, state: OFF } ], web_server: { sorting_group_id: grp_testes, sorting_weight: 8 } }
+  - { platform: template, id: teste_bomba, name: "Bomba", optimistic: false, restore_mode: ALWAYS_OFF, turn_on_action: [ lambda: 'if (id(g_ciclo_ativo) == 0 && id(g_cal_wait_type) == 0) { id(ultimo_alerta).publish_state("—"); }', switch.turn_on: rele_bomba, switch.template.publish: { id: teste_bomba, state: ON } ], turn_off_action: [ switch.turn_off: rele_bomba, switch.template.publish: { id: teste_bomba, state: OFF } ], web_server: { sorting_group_id: grp_testes, sorting_weight: 1 } }
+  - { platform: template, id: teste_resistencia, name: "Resistência", optimistic: false, restore_mode: ALWAYS_OFF, turn_on_action: [ lambda: 'if (id(g_ciclo_ativo) == 0 && id(g_cal_wait_type) == 0) { id(ultimo_alerta).publish_state("—"); }', switch.turn_on: rele_resistencia, switch.template.publish: { id: teste_resistencia, state: ON } ], turn_off_action: [ switch.turn_off: rele_resistencia, switch.template.publish: { id: teste_resistencia, state: OFF } ], web_server: { sorting_group_id: grp_testes, sorting_weight: 2 } }
+  - { platform: template, id: teste_compressor, name: "Compressor", optimistic: false, restore_mode: ALWAYS_OFF, turn_on_action: [ lambda: 'if (id(g_ciclo_ativo) == 0 && id(g_cal_wait_type) == 0) { id(ultimo_alerta).publish_state("—"); }', switch.turn_on: rele_compressor, switch.template.publish: { id: teste_compressor, state: ON } ], turn_off_action: [ switch.turn_off: rele_compressor, switch.template.publish: { id: teste_compressor, state: OFF } ], web_server: { sorting_group_id: grp_testes, sorting_weight: 3 } }
+  - { platform: template, id: teste_valvula_torneira, name: "Válvula Torneira", optimistic: false, restore_mode: ALWAYS_OFF, turn_on_action: [ lambda: 'if (id(g_ciclo_ativo) == 0 && id(g_cal_wait_type) == 0) { id(ultimo_alerta).publish_state("—"); }', switch.turn_on: rele_valvula_torneira, lambda: "id(g_vt_pos_ok) = false;", switch.template.publish: { id: teste_valvula_torneira, state: ON } ], turn_off_action: [ switch.turn_off: rele_valvula_torneira, lambda: "id(g_vt_pos_ok) = false;", switch.template.publish: { id: teste_valvula_torneira, state: OFF } ], web_server: { sorting_group_id: grp_testes, sorting_weight: 4 } }
+  - { platform: template, id: teste_valvula_bomba, name: "Válvula Bomba ( Balde x Tanque )", optimistic: false, restore_mode: ALWAYS_OFF, turn_on_action: [ lambda: 'if (id(g_ciclo_ativo) == 0 && id(g_cal_wait_type) == 0) { id(ultimo_alerta).publish_state("—"); }', switch.turn_on: rele_valvula_bomba, lambda: "id(g_vb_pos_ok) = false;", switch.template.publish: { id: teste_valvula_bomba, state: ON } ], turn_off_action: [ switch.turn_off: rele_valvula_bomba, lambda: "id(g_vb_pos_ok) = false;", switch.template.publish: { id: teste_valvula_bomba, state: OFF } ], web_server: { sorting_group_id: grp_testes, sorting_weight: 5 } }
+  - { platform: template, id: teste_valvula_retorno, name: "Válvula Retorno ( Descarte x Tanque )", optimistic: false, restore_mode: ALWAYS_OFF, turn_on_action: [ lambda: 'if (id(g_ciclo_ativo) == 0 && id(g_cal_wait_type) == 0) { id(ultimo_alerta).publish_state("—"); }', switch.turn_on: rele_valvula_retorno, lambda: "id(g_vr_pos_ok) = false;", switch.template.publish: { id: teste_valvula_retorno, state: ON } ], turn_off_action: [ switch.turn_off: rele_valvula_retorno, lambda: "id(g_vr_pos_ok) = false;", switch.template.publish: { id: teste_valvula_retorno, state: OFF } ], web_server: { sorting_group_id: grp_testes, sorting_weight: 6 } }
+  - { platform: template, id: teste_valvula_dispenser, name: "Válvula Dispenser", optimistic: false, restore_mode: ALWAYS_OFF, turn_on_action: [ lambda: 'if (id(g_ciclo_ativo) == 0 && id(g_cal_wait_type) == 0) { id(ultimo_alerta).publish_state("—"); }', switch.turn_on: rele_valvula_dispenser, switch.template.publish: { id: teste_valvula_dispenser, state: ON } ], turn_off_action: [ switch.turn_off: rele_valvula_dispenser, switch.template.publish: { id: teste_valvula_dispenser, state: OFF } ], web_server: { sorting_group_id: grp_testes, sorting_weight: 7 } }
+  - { platform: template, id: teste_valvula_ar, name: "Válvula Ar ( Torneira x Balde )", optimistic: false, restore_mode: ALWAYS_OFF, turn_on_action: [ lambda: 'if (id(g_ciclo_ativo) == 0 && id(g_cal_wait_type) == 0) { id(ultimo_alerta).publish_state("—"); }', switch.turn_on: rele_valvula_ar, lambda: "id(g_va_pos_ok) = false;", switch.template.publish: { id: teste_valvula_ar, state: ON } ], turn_off_action: [ switch.turn_off: rele_valvula_ar, lambda: "id(g_va_pos_ok) = false;", switch.template.publish: { id: teste_valvula_ar, state: OFF } ], web_server: { sorting_group_id: grp_testes, sorting_weight: 8 } }
   - { platform: template, id: teste_misturador, name: "Misturador", optimistic: false, restore_mode: ALWAYS_OFF, turn_on_action: [ lambda: 'if (id(g_ciclo_ativo) == 0) { id(ultimo_alerta).publish_state("—"); }', script.execute: script_misturador_ligar, switch.template.publish: { id: teste_misturador, state: ON } ], turn_off_action: [ script.execute: script_misturador_desligar, switch.template.publish: { id: teste_misturador, state: OFF } ], web_server: { sorting_group_id: grp_testes, sorting_weight: 9 } }
 
   # E. UTILIDADES (Grupo Dev > Utilidades)
-  - platform: template
-    id: util_esvaziar_tanque
-    name: "Esvaziar Tanque"
-    optimistic: true
-    restore_mode: ALWAYS_OFF
-    turn_on_action:
-      - if:
-          condition: { lambda: "return id(g_ciclo_ativo) == 0 && !id(util_esvaziar_tudo).state && !id(util_encher_tanque).state && !id(util_circ_tanque).state && !id(util_circ_dispenser).state;" }
-          then: [ lambda: "id(g_ciclo_ativo) = 10;", script.execute: script_publicar_cal_ui_flags, script.execute: { id: script_util_esvaziar, com_serpentina: false } ]
-          else: [ lambda: 'id(ultimo_alerta).publish_state("Ocupado");', switch.template.publish: { id: util_esvaziar_tanque, state: OFF } ]
-    turn_off_action:
-      - if:
-          condition: { lambda: "return id(g_ciclo_ativo) == 10;" }
-          then: [ script.execute: { id: script_encerrar_procedimento, msg: "Esvaziar Tanque interrompido", parar_seguro: true } ]
-          else: [ switch.template.publish: { id: util_esvaziar_tanque, state: OFF } ]
-    web_server: { sorting_group_id: grp_utilidades, sorting_weight: 1 }
-
-  - platform: template
-    id: util_esvaziar_tudo
-    name: "Esvaziar Tanque & Serpentina"
-    optimistic: true
-    restore_mode: ALWAYS_OFF
-    turn_on_action:
-      - if:
-          condition: { lambda: "return id(g_ciclo_ativo) == 0 && !id(util_esvaziar_tanque).state && !id(util_encher_tanque).state && !id(util_circ_tanque).state && !id(util_circ_dispenser).state;" }
-          then: [ lambda: "id(g_ciclo_ativo) = 11;", script.execute: script_publicar_cal_ui_flags, script.execute: { id: script_util_esvaziar, com_serpentina: true } ]
-          else: [ lambda: 'id(ultimo_alerta).publish_state("Ocupado");', switch.template.publish: { id: util_esvaziar_tudo, state: OFF } ]
-    turn_off_action:
-      - if:
-          condition: { lambda: "return id(g_ciclo_ativo) == 11;" }
-          then: [ script.execute: { id: script_encerrar_procedimento, msg: "Esvaziar tudo interrompido", parar_seguro: true } ]
-          else: [ switch.template.publish: { id: util_esvaziar_tudo, state: OFF } ]
-    web_server: { sorting_group_id: grp_utilidades, sorting_weight: 2 }
-
   - platform: template
     id: util_encher_tanque
     name: "Encher Tanque"
@@ -990,7 +961,7 @@ switch:
           condition: { lambda: "return id(g_ciclo_ativo) == 12;" }
           then: [ script.execute: { id: script_encerrar_procedimento, msg: "Encher Tanque interrompido", parar_seguro: true } ]
           else: [ switch.template.publish: { id: util_encher_tanque, state: OFF } ]
-    web_server: { sorting_group_id: grp_utilidades, sorting_weight: 3 }
+    web_server: { sorting_group_id: grp_utilidades, sorting_weight: 1 }
 
   - platform: template
     id: util_circ_tanque
@@ -1007,7 +978,7 @@ switch:
           condition: { lambda: "return id(g_ciclo_ativo) == 13;" }
           then: [ script.execute: { id: script_encerrar_procedimento, msg: "Circulação no Tanque encerrada", parar_seguro: true } ]
           else: [ switch.template.publish: { id: util_circ_tanque, state: OFF } ]
-    web_server: { sorting_group_id: grp_utilidades, sorting_weight: 4 }
+    web_server: { sorting_group_id: grp_utilidades, sorting_weight: 2 }
 
   - platform: template
     id: util_circ_dispenser
@@ -1024,6 +995,40 @@ switch:
           condition: { lambda: "return id(g_ciclo_ativo) == 14;" }
           then: [ script.execute: { id: script_encerrar_procedimento, msg: "Circulação no Dispenser encerrada", parar_seguro: true } ]
           else: [ switch.template.publish: { id: util_circ_dispenser, state: OFF } ]
+    web_server: { sorting_group_id: grp_utilidades, sorting_weight: 3 }
+
+  - platform: template
+    id: util_esvaziar_tanque
+    name: "Esvaziar Tanque"
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    turn_on_action:
+      - if:
+          condition: { lambda: "return id(g_ciclo_ativo) == 0 && !id(util_esvaziar_tudo).state && !id(util_encher_tanque).state && !id(util_circ_tanque).state && !id(util_circ_dispenser).state;" }
+          then: [ lambda: "id(g_ciclo_ativo) = 10;", script.execute: script_publicar_cal_ui_flags, script.execute: { id: script_util_esvaziar, com_serpentina: false } ]
+          else: [ lambda: 'id(ultimo_alerta).publish_state("Ocupado");', switch.template.publish: { id: util_esvaziar_tanque, state: OFF } ]
+    turn_off_action:
+      - if:
+          condition: { lambda: "return id(g_ciclo_ativo) == 10;" }
+          then: [ script.execute: { id: script_encerrar_procedimento, msg: "Esvaziar Tanque interrompido", parar_seguro: true } ]
+          else: [ switch.template.publish: { id: util_esvaziar_tanque, state: OFF } ]
+    web_server: { sorting_group_id: grp_utilidades, sorting_weight: 4 }
+
+  - platform: template
+    id: util_esvaziar_tudo
+    name: "Esvaziar Tanque & Serpentina"
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    turn_on_action:
+      - if:
+          condition: { lambda: "return id(g_ciclo_ativo) == 0 && !id(util_esvaziar_tanque).state && !id(util_encher_tanque).state && !id(util_circ_tanque).state && !id(util_circ_dispenser).state;" }
+          then: [ lambda: "id(g_ciclo_ativo) = 11;", script.execute: script_publicar_cal_ui_flags, script.execute: { id: script_util_esvaziar, com_serpentina: true } ]
+          else: [ lambda: 'id(ultimo_alerta).publish_state("Ocupado");', switch.template.publish: { id: util_esvaziar_tudo, state: OFF } ]
+    turn_off_action:
+      - if:
+          condition: { lambda: "return id(g_ciclo_ativo) == 11;" }
+          then: [ script.execute: { id: script_encerrar_procedimento, msg: "Esvaziar tudo interrompido", parar_seguro: true } ]
+          else: [ switch.template.publish: { id: util_esvaziar_tudo, state: OFF } ]
     web_server: { sorting_group_id: grp_utilidades, sorting_weight: 5 }
 
 interval:
@@ -1314,12 +1319,14 @@ script:
           id(g_timeout_feedback_fisico_ms) = ${timeout_feedback_fisico_ms};
           id(g_fator_margem_aquecimento) = ${fator_margem_aquecimento};
           id(g_fator_margem_hidr) = ${fator_margem_hidr};
-      - script.execute: script_reset_todos_parametros
+          id(g_fw_flash_ts) = 0;
+      - script.execute: { id: script_reset_todos_parametros, marcar_flash: false }
 
   # 0C. RESTAURAR PARÂMETROS DOS GRUPOS 6 A 10 (Grupo 5: restaura apenas os 20 parâmetros editáveis dos Grupos 6 a 10,
   #     os coeficientes de atrito, medições empíricas e históricos EOL/Calibração; PRESERVA intactas as dimensões físicas e constantes da guia Firmeware)
   - id: script_reset_todos_parametros
     mode: restart
+    parameters: { marcar_flash: bool }
     then:
       - if:
           condition: { lambda: "return id(g_ciclo_ativo) != 0;" }
@@ -1370,7 +1377,10 @@ script:
           id(g_eol_last_changed_torneira) = 0;
           id(g_cal_last_changed_balde) = 0;
           id(g_cal_last_changed_torneira) = 0;
-      - script.execute: script_marcar_flash_atualizada
+      - if:
+          condition: { lambda: "return marcar_flash;" }
+          then: [ script.execute: script_marcar_flash_atualizada ]
+          else: [ lambda: "id(g_fw_flash_ts) = 0;" ]
       - script.execute: script_reset_eol_status_flags
       - script.execute: script_reset_cal_status_flags
       - script.execute: script_publicar_parametros_ui
@@ -1409,7 +1419,7 @@ script:
           id(g_cal_st_div_qa) = 0;
           id(g_cal_st_esv_serp) = 0;
 
-  # 0C2. PUBLICA FLAGS DE CONTROLE DA UI (FÁBRICA | EOL + CALIBRAÇÃO + MODO)
+  # 0C2. PUBLICA FLAGS DE CONTROLE DA UI (FÁBRICA | EOL + CALIBRAÇÃO + MODO + TEMPO RESTANTE RM)
   - id: script_publicar_cal_ui_flags
     mode: restart
     then:
@@ -1417,12 +1427,81 @@ script:
           std::string m = id(cfg_modo).state;
           for (auto &c : m) c = (char)tolower((unsigned char)c);
           bool is_teste = (m == "teste");
-          char buf[192];
+          char buf[224];
           bool eol_cal_ok = id(eol_fonte_torneira).state ? (id(g_eol_ts_torneira) > 0) : (id(g_eol_ts_balde) > 0);
           bool cal_cal_ok = id(cal_fonte_torneira).state ? (id(g_cal_ts_torneira) > 0) : (id(g_cal_ts_balde) > 0);
           uint32_t eol_done = id(eol_fonte_torneira).state ? id(g_eol_last_changed_torneira) : id(g_eol_last_changed_balde);
           uint32_t cal_done = id(cal_fonte_torneira).state ? id(g_cal_last_changed_torneira) : id(g_cal_last_changed_balde);
-          snprintf(buf, sizeof(buf), "M:%d|F:%d|S:%d|I1:%d|EF:%d|R:%d|ER:%d|W:%d|CA:%d|EC:%d|CC:%d|FI:%d|ES:%u|EL:%u|ED:%u|CS:%u|CL:%u|CD:%u|ST:%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d",
+          // Calcula tempo restante dinâmico (s) durante EOL (7) ou Calibração Doméstica (6)
+          int rem_s = 0;
+          if (id(g_ciclo_ativo) == 7 || id(g_ciclo_ativo) == 6) {
+            float zn_b = id(g_zn_l_min);
+            float zn_t = id(g_zn_torneira_l_min);
+            float ze_b = (id(g_emp_ze_balde_l_min) > 0.0f) ? id(g_emp_ze_balde_l_min) : (zn_b * (1.0f - id(g_pa_atrito)));
+            float ze_t = (id(g_emp_ze_torneira_l_min) > 0.0f) ? id(g_emp_ze_torneira_l_min) : (zn_t * (1.0f - id(g_pa_atrito_torneira)));
+            int tc_byp_b = (zn_b > 0.0f) ? (int)ceilf((id(g_vt_u_l) / zn_b) * 60.0f) : 0;
+            int tc_byp_t = (zn_t > 0.0f) ? (int)ceilf((id(g_vt_u_l) / zn_t) * 60.0f) : 0;
+            int tc_serp_b = (id(g_emp_tc_balde_s) > 0.0f) ? (int)ceilf(id(g_emp_tc_balde_s)) : ((ze_b > 0.0f) ? (int)ceilf((id(g_vt_u_l) / ze_b) * 60.0f) : 0);
+            int tc_serp_t = (id(g_emp_tc_torneira_s) > 0.0f) ? (int)ceilf(id(g_emp_tc_torneira_s)) : ((ze_t > 0.0f) ? (int)ceilf((id(g_vt_u_l) / ze_t) * 60.0f) : 0);
+            int td_eol_base = (id(g_emp_td_eol_s) > 0.0f) ? (int)ceilf(id(g_emp_td_eol_s)) : tc_byp_b;
+            int td_eol_s = td_eol_base + id(g_td_extra_pos_boia_s);
+            int td_serp_s = ((id(g_emp_td_base_s) > 0.0f) ? (int)ceilf(id(g_emp_td_base_s)) : tc_serp_b) + id(g_td_extra_pos_boia_s);
+            int tv_max_s = id(g_tv_bomba_s);
+            if (id(g_tv_retorno_s) > tv_max_s) tv_max_s = id(g_tv_retorno_s);
+            if (id(g_tv_torneira_s) > tv_max_s) tv_max_s = id(g_tv_torneira_s);
+            if (id(g_tv_ar_s) > tv_max_s) tv_max_s = id(g_tv_ar_s);
+            if (id(g_cal_wait_type) == 7 && id(g_cal_cnt_s) > 0) {
+              rem_s += id(g_cal_cnt_s);
+            } else if (!id(g_vb_pos_ok) && id(g_eol_locked_mask) == 0UL && id(g_cal_locked_mask) == 0UL) {
+              rem_s += tv_max_s;
+            }
+            if (id(g_ciclo_ativo) == 7) {
+              uint32_t es = id(g_eol_sel_mask);
+              if (id(eol_fonte_torneira).state) {
+                if ((es & (1UL << 6)) && id(g_cal_st_zn_t) == 0) rem_s += tc_byp_t;
+              } else {
+                int t_aq_2c_s = (id(g_taxa_aquec_s_c) > 0.0f) ? (int)ceilf(id(g_taxa_aquec_s_c) * 2.0f) : 0;
+                if ((es & (1UL << 0)) && id(g_cal_st_tvb) == 0) rem_s += id(g_tv_bomba_s) + 3;
+                if ((es & (1UL << 1)) && id(g_cal_st_tvr) == 0) rem_s += id(g_tv_retorno_s) + 3;
+                if ((es & (1UL << 2)) && id(g_cal_st_tvt) == 0) rem_s += (id(g_tv_torneira_s) * 2) + 3;
+                if ((es & (1UL << 3)) && id(g_cal_st_tva) == 0) rem_s += id(g_tv_ar_s) + 3;
+                if ((es & (1UL << 4)) && id(g_cal_st_teb) == 0) rem_s += id(g_teb_expulsao_s) + 8;
+                bool pend_zn = ((es & (1UL << 5)) != 0UL) && (id(g_cal_st_zn_b) == 0);
+                bool pend_full = (((es & (1UL << 7)) && id(g_cal_st_pwm_max) == 0) ||
+                                  ((es & (1UL << 8)) && id(g_cal_st_pwm) == 0) ||
+                                  ((es & (1UL << 9)) && id(g_cal_st_taxa) == 0) ||
+                                  ((es & (1UL << 10)) && id(g_cal_st_hist) == 0) ||
+                                  ((es & (1UL << 11)) && id(g_cal_st_td) == 0) ||
+                                  ((es & (1UL << 12)) && id(g_cal_st_td_extra) == 0));
+                if (pend_zn || (pend_full && !id(boia_nivel_alto).state && id(g_cal_st_zn_b) == 0)) rem_s += tc_byp_b;
+                if ((es & (1UL << 7)) && id(g_cal_st_pwm_max) == 0) rem_s += 45;
+                if ((es & (1UL << 8)) && id(g_cal_st_pwm) == 0) rem_s += 50;
+                if (((es & (1UL << 9)) && id(g_cal_st_taxa) == 0) || ((es & (1UL << 10)) && id(g_cal_st_hist) == 0 && !id(g_cal_aq_ok))) rem_s += t_aq_2c_s;
+                if ((es & (1UL << 10)) && id(g_cal_st_hist) == 0) rem_s += 15;
+                if ((es & (1UL << 11)) && id(g_cal_st_td) == 0) rem_s += td_eol_base;
+                if ((es & (1UL << 12)) && id(g_cal_st_td_extra) == 0) {
+                  rem_s += ((es & (1UL << 11)) && id(g_cal_st_td) == 0) ? id(g_td_extra_pos_boia_s) : ((id(g_cal_st_td) != 0) ? id(g_td_extra_pos_boia_s) : td_eol_s);
+                }
+              }
+            } else {
+              uint32_t cs = id(g_cal_sel_mask);
+              bool c_torn = id(cal_fonte_torneira).state;
+              int tc_cal_s = c_torn ? tc_serp_t : tc_serp_b;
+              if (!c_torn && ((cs & ((1UL << 1) | (1UL << 2))) != 0UL) && !id(g_cal_vs_habilitado) && ((id(g_cal_locked_mask) & ((1UL << 1) | (1UL << 2))) == 0UL)) {
+                rem_s += (int)(id(g_tft_sec_torneira_ms) / 1000UL) + 25;
+              }
+              bool pend_carga = ((cs & (1UL << 0)) && id(g_cal_st_tc) == 0) || (!c_torn && (cs & (1UL << 1)) && id(g_cal_st_vs) == 0);
+              if (pend_carga) {
+                if (id(g_cal_t1_s) <= 0.0f) rem_s += tc_cal_s + td_serp_s + tc_cal_s;
+                else if (id(g_cal_td_s) <= 0.0f) rem_s += td_serp_s + tc_cal_s;
+                else rem_s += tc_cal_s;
+              }
+              if (!c_torn && (cs & (1UL << 3)) && id(g_cal_st_esv_serp) == 0) {
+                rem_s += id(g_t_esvaziar_serp_bomba_s) + 10 + (pend_carga ? 0 : td_serp_s);
+              }
+            }
+          }
+          snprintf(buf, sizeof(buf), "M:%d|F:%d|S:%d|I1:%d|EF:%d|R:%d|ER:%d|W:%d|CA:%d|EC:%d|CC:%d|FI:%d|ES:%u|EL:%u|ED:%u|CS:%u|CL:%u|CD:%u|RM:%d|ST:%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d",
             is_teste ? 1 : 0,
             id(cal_fonte_torneira).state ? 1 : 0,
             1,
@@ -1441,6 +1520,7 @@ script:
             (unsigned)id(g_cal_sel_mask),
             (unsigned)id(g_cal_locked_mask),
             (unsigned)cal_done,
+            rem_s,
             id(g_cal_st_tvb),
             id(g_cal_st_tvr),
             id(g_cal_st_tvt),
@@ -1482,7 +1562,7 @@ script:
             id(ultimo_alerta).publish_state("Pronta");
           }
 
-  # 0C4. APAGA CALIBRAÇÃO EOL DA FONTE SELECIONADA (Balde ou Torneira) E RESTAURA DEFAULTS ENVOLVIDOS
+  # 0C4. APAGA CALIBRAÇÃO EOL DA FONTE SELECIONADA (Balde = Principal: Balde + comuns; Torneira = somente específicos de Torneira)
   - id: script_eol_apagar_calibracao
     mode: restart
     then:
@@ -1490,21 +1570,21 @@ script:
           condition: { lambda: "return id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7;" }
           then: [ script.stop: script_eol_apagar_calibracao ]
       - lambda: |- #cpp
-          id(g_tv_bomba_s) = ${tv_bomba_s};
-          id(g_tv_retorno_s) = ${tv_retorno_s};
-          id(g_tv_torneira_s) = ${tv_torneira_s};
-          id(g_tv_ar_s) = ${tv_ar_s};
-          id(g_misturador_pwm_max_pct) = ${misturador_pwm_max_pct};
-          id(g_misturador_pwm_step_ms) = ${misturador_pwm_step_ms};
-          id(g_emp_td_eol_s) = 0.0f;
-          id(g_td_extra_pos_boia_s) = ${td_extra_pos_boia_s};
-          id(g_taxa_aquec_s_c) = ${taxa_aquec_s_c};
-          id(g_temp_histerese_c) = ${temp_histerese_c};
           if (id(eol_fonte_torneira).state) {
             id(g_zn_torneira_l_min) = ${zn_torneira_l_min};
             id(g_eol_ts_torneira) = 0;
             id(g_eol_last_changed_torneira) = 0;
           } else {
+            id(g_tv_bomba_s) = ${tv_bomba_s};
+            id(g_tv_retorno_s) = ${tv_retorno_s};
+            id(g_tv_torneira_s) = ${tv_torneira_s};
+            id(g_tv_ar_s) = ${tv_ar_s};
+            id(g_misturador_pwm_max_pct) = ${misturador_pwm_max_pct};
+            id(g_misturador_pwm_step_ms) = ${misturador_pwm_step_ms};
+            id(g_emp_td_eol_s) = 0.0f;
+            id(g_td_extra_pos_boia_s) = ${td_extra_pos_boia_s};
+            id(g_taxa_aquec_s_c) = ${taxa_aquec_s_c};
+            id(g_temp_histerese_c) = ${temp_histerese_c};
             id(g_zn_l_min) = ${zn_l_min};
             id(g_teb_expulsao_s) = ${teb_expulsao_s};
             id(g_eol_ts_balde) = 0;
@@ -1516,7 +1596,7 @@ script:
       - script.execute: script_recalcular_parametros
       - script.execute: script_publicar_status_idle
 
-  # 0C5. APAGA CALIBRAÇÃO DOMÉSTICA DA FONTE SELECIONADA (Balde ou Torneira) E RESTAURA DEFAULTS ENVOLVIDOS
+  # 0C5. APAGA CALIBRAÇÃO DOMÉSTICA DA FONTE SELECIONADA (Balde = Principal: Balde + comuns; Torneira = somente específicos de Torneira)
   - id: script_cal_apagar_calibracao
     mode: restart
     then:
@@ -1524,10 +1604,6 @@ script:
           condition: { lambda: "return id(g_ciclo_ativo) >= 2 && id(g_ciclo_ativo) <= 7;" }
           then: [ script.stop: script_cal_apagar_calibracao ]
       - lambda: |- #cpp
-          id(g_emp_vs_l) = 0.0f;
-          id(g_emp_td_base_s) = 0.0f;
-          id(g_div_qa) = ${div_qa};
-          id(g_t_esvaziar_serp_bomba_s) = ${t_esvaziar_serp_bomba_s};
           if (id(cal_fonte_torneira).state) {
             id(g_emp_tc_torneira_s) = 0.0f;
             id(g_emp_ze_torneira_l_min) = 0.0f;
@@ -1535,6 +1611,10 @@ script:
             id(g_cal_ts_torneira) = 0;
             id(g_cal_last_changed_torneira) = 0;
           } else {
+            id(g_emp_vs_l) = 0.0f;
+            id(g_emp_td_base_s) = 0.0f;
+            id(g_div_qa) = ${div_qa};
+            id(g_t_esvaziar_serp_bomba_s) = ${t_esvaziar_serp_bomba_s};
             id(g_emp_tc_balde_s) = 0.0f;
             id(g_emp_ze_balde_l_min) = 0.0f;
             id(g_pa_atrito) = ${pa_atrito};
@@ -1568,6 +1648,9 @@ script:
           id(g_vr_pos_ok) = false;
           id(g_vt_pos_ok) = false;
           id(g_va_pos_ok) = false;
+          id(g_cal_wait_type) = 0;
+          id(g_cal_continuar_clicado) = false;
+      - script.execute: script_publicar_cal_ui_flags
       - switch.template.publish: { id: teste_bomba, state: OFF }
       - switch.template.publish: { id: teste_resistencia, state: OFF }
       - switch.template.publish: { id: teste_compressor, state: OFF }
@@ -1815,25 +1898,35 @@ script:
           id(eol_info_valvula).publish_state("");
           id(eol_info_misturador).publish_state("");
 
-          // Tempo estimado dinâmico da Calibração Fábrica | EOL conforme itens selecionados
+          // Tempo estimado dinâmico da Calibração Fábrica | EOL conforme itens selecionados (Balde = Principal; Torneira = só específicos)
+          int tv_init_max_s = id(g_tv_bomba_s);
+          if (id(g_tv_retorno_s) > tv_init_max_s) tv_init_max_s = id(g_tv_retorno_s);
+          if (id(g_tv_torneira_s) > tv_init_max_s) tv_init_max_s = id(g_tv_torneira_s);
+          if (id(g_tv_ar_s) > tv_init_max_s) tv_init_max_s = id(g_tv_ar_s);
           int tc_eol_s = eol_torneira ? tc_bypass_t : tc_bypass_b;
           int t_aq_2c_s = (taxa_ef > 0.0f) ? (int)ceilf(taxa_ef * 2.0f) : 0;
           uint32_t es = id(g_eol_sel_mask);
           int t_eol_est_s = 0;
-          if (es & (1UL << 0)) t_eol_est_s += id(g_tv_bomba_s) + 3;
-          if (es & (1UL << 1)) t_eol_est_s += id(g_tv_retorno_s) + 3;
-          if (es & (1UL << 2)) t_eol_est_s += (id(g_tv_torneira_s) * 2) + 3;
-          if (es & (1UL << 3)) t_eol_est_s += id(g_tv_ar_s) + 3;
-          if (!eol_torneira && (es & (1UL << 4))) t_eol_est_s += (int)(id(g_tfb_sec_balde_ms) / 1000);
-          bool eol_want_zn = eol_torneira ? ((es & (1UL << 6)) != 0UL) : ((es & (1UL << 5)) != 0UL);
-          bool eol_need_full = ((es & ((1UL << 7) | (1UL << 8) | (1UL << 9) | (1UL << 10) | (1UL << 11) | (1UL << 12))) != 0UL);
-          if (eol_want_zn || eol_need_full) t_eol_est_s += tc_eol_s;
-          if (es & (1UL << 7)) t_eol_est_s += 45;
-          if (es & (1UL << 8)) t_eol_est_s += 50;
-          if (es & ((1UL << 9) | (1UL << 10))) t_eol_est_s += t_aq_2c_s;
-          if (es & (1UL << 10)) t_eol_est_s += 15;
-          if (es & (1UL << 11)) t_eol_est_s += td_eol_base;
-          if (es & (1UL << 12)) t_eol_est_s += (es & (1UL << 11)) ? id(g_td_extra_pos_boia_s) : td_eol_s;
+          if (eol_torneira) {
+            if (es & (1UL << 6)) t_eol_est_s += tv_init_max_s + tc_eol_s;
+          } else {
+            uint32_t es_app = es & (8191UL & ~(1UL << 6));
+            if (es_app != 0UL) t_eol_est_s += tv_init_max_s;
+            if (es_app & (1UL << 0)) t_eol_est_s += id(g_tv_bomba_s) + 3;
+            if (es_app & (1UL << 1)) t_eol_est_s += id(g_tv_retorno_s) + 3;
+            if (es_app & (1UL << 2)) t_eol_est_s += (id(g_tv_torneira_s) * 2) + 3;
+            if (es_app & (1UL << 3)) t_eol_est_s += id(g_tv_ar_s) + 3;
+            if (es_app & (1UL << 4)) t_eol_est_s += id(g_teb_expulsao_s) + 8;
+            bool eol_want_zn = ((es_app & (1UL << 5)) != 0UL);
+            bool eol_need_full = ((es_app & ((1UL << 7) | (1UL << 8) | (1UL << 9) | (1UL << 10) | (1UL << 11) | (1UL << 12))) != 0UL);
+            if (eol_want_zn || eol_need_full) t_eol_est_s += tc_eol_s;
+            if (es_app & (1UL << 7)) t_eol_est_s += 45;
+            if (es_app & (1UL << 8)) t_eol_est_s += 50;
+            if (es_app & ((1UL << 9) | (1UL << 10))) t_eol_est_s += t_aq_2c_s;
+            if (es_app & (1UL << 10)) t_eol_est_s += 15;
+            if (es_app & (1UL << 11)) t_eol_est_s += td_eol_base;
+            if (es_app & (1UL << 12)) t_eol_est_s += (es_app & (1UL << 11)) ? id(g_td_extra_pos_boia_s) : td_eol_s;
+          }
           snprintf(b, sizeof(b), "( %d:%02d min )", t_eol_est_s / 60, t_eol_est_s % 60);
           id(eol_tempo_estimado).publish_state(b);
 
@@ -1854,12 +1947,17 @@ script:
           id(cal_info_header).publish_state("");
           id(cal_info_sem_fluxo).publish_state("");
 
-          // Tempo estimado dinâmico da Calibração (Camada 3: Com Serpentina) conforme itens selecionados
+          // Tempo estimado dinâmico da Calibração (Camada 3: Com Serpentina) conforme itens selecionados (Balde = Principal; Torneira = só específicos)
           uint32_t cs = id(g_cal_sel_mask);
           int t_cal_est_s = 0;
-          if (cs & ((1UL << 1) | (1UL << 2))) t_cal_est_s += (int)(id(g_tft_sec_torneira_ms) / 1000) + 25;
-          if (cs & ((1UL << 0) | (1UL << 1))) t_cal_est_s += tc_cal_s + td_s + tc_cal_s;
-          if (cs & (1UL << 3)) t_cal_est_s += td_s + id(g_t_esvaziar_serp_bomba_s) + 10;
+          if (cal_torneira) {
+            if (cs & (1UL << 0)) t_cal_est_s += tv_init_max_s + tc_cal_s + td_s + tc_cal_s;
+          } else {
+            if (cs & 15UL) t_cal_est_s += tv_init_max_s;
+            if (cs & ((1UL << 1) | (1UL << 2))) t_cal_est_s += (int)(id(g_tft_sec_torneira_ms) / 1000) + 25;
+            if (cs & ((1UL << 0) | (1UL << 1))) t_cal_est_s += tc_cal_s + td_s + tc_cal_s;
+            if (cs & (1UL << 3)) t_cal_est_s += ((cs & ((1UL << 0) | (1UL << 1))) ? 0 : td_s) + id(g_t_esvaziar_serp_bomba_s) + 10;
+          }
           snprintf(b, sizeof(b), "( %d:%02d min )", t_cal_est_s / 60, t_cal_est_s % 60);
           id(cal_tempo_estimado).publish_state(b);
 
@@ -2005,13 +2103,19 @@ script:
           }
       - script.execute: script_publicar_cal_ui_flags
 
-  # 2. MISTURADOR (rampa suave de 10% até g_misturador_pwm_max_pct)
+  # 2. MISTURADOR (rampa suave de 10% até g_misturador_pwm_max_pct; na guia Testes com degrau ainda no padrão de fábrica, libera "( Feito )")
   - id: script_misturador_ligar
     mode: restart
     then:
       - lambda: |- #cpp
           id(g_ts_misturador_on) = millis();
           id(g_mist_lvl_pct) = 10;
+          bool allow_skip = (id(g_ciclo_ativo) == 0) && (id(g_misturador_pwm_step_ms) == ${misturador_pwm_step_ms}) && (id(g_misturador_pwm_max_pct) > 10);
+          id(g_cal_continuar_clicado) = false;
+          if (allow_skip) {
+            id(g_cal_wait_type) = 7;
+            id(script_publicar_cal_ui_flags).execute();
+          }
       - while:
           condition: { lambda: "return id(g_mist_lvl_pct) <= id(g_misturador_pwm_max_pct);" }
           then:
@@ -2020,17 +2124,54 @@ script:
                 level: !lambda "return (float)id(g_mist_lvl_pct) / 100.0f;"
             - if:
                 condition: { lambda: "return id(g_mist_lvl_pct) < id(g_misturador_pwm_max_pct);" }
-                then: [ delay: !lambda "return (uint32_t)id(g_misturador_pwm_step_ms);" ]
-            - lambda: "id(g_mist_lvl_pct) += 10;"
+                then:
+                  - if:
+                      condition: { lambda: "return id(g_ciclo_ativo) == 0 && id(g_cal_wait_type) == 7;" }
+                      then:
+                        - text_sensor.template.publish:
+                            id: ultimo_alerta
+                            state: !lambda |-
+                              char buf[64];
+                              snprintf(buf, sizeof(buf), "Rampa misturador: %d%% → %d%%", id(g_mist_lvl_pct), id(g_misturador_pwm_max_pct));
+                              return std::string(buf);
+                        - wait_until:
+                            condition: { lambda: "return id(g_ciclo_ativo) != 0 || id(g_cal_continuar_clicado);" }
+                            timeout: !lambda "return (uint32_t)id(g_misturador_pwm_step_ms);"
+                      else:
+                        - delay: !lambda "return (uint32_t)id(g_misturador_pwm_step_ms);"
+            - lambda: |- #cpp
+                if (id(g_ciclo_ativo) == 0 && id(g_cal_wait_type) == 7 && id(g_cal_continuar_clicado)) {
+                  id(g_mist_lvl_pct) = id(g_misturador_pwm_max_pct);
+                  id(g_cal_continuar_clicado) = false;
+                  id(g_cal_wait_type) = 0;
+                  id(ultimo_alerta).publish_state("—");
+                  id(script_publicar_cal_ui_flags).execute();
+                } else {
+                  id(g_mist_lvl_pct) += 10;
+                }
+      - lambda: |- #cpp
+          if (id(g_ciclo_ativo) == 0 && id(g_cal_wait_type) == 7) {
+            id(g_cal_wait_type) = 0;
+            id(g_cal_continuar_clicado) = false;
+            id(ultimo_alerta).publish_state("—");
+            id(script_publicar_cal_ui_flags).execute();
+          }
 
   - id: script_misturador_desligar
     mode: restart
     then:
       - script.stop: script_misturador_ligar
       - output.turn_off: pwm_misturador
-      - lambda: "id(g_ts_misturador_on) = 0;"
+      - lambda: |- #cpp
+          id(g_ts_misturador_on) = 0;
+          if (id(g_ciclo_ativo) == 0 && id(g_cal_wait_type) == 7) {
+            id(g_cal_wait_type) = 0;
+            id(g_cal_continuar_clicado) = false;
+            id(ultimo_alerta).publish_state("—");
+            id(script_publicar_cal_ui_flags).execute();
+          }
 
-  # 3. PREPARAÇÃO INTELIGENTE DE VÁLVULAS (individual por válvula + espera interruptível por cancelamento)
+  # 3. PREPARAÇÃO INTELIGENTE DE VÁLVULAS (individual por válvula + espera interruptível por cancelamento + "( Feito )" em Utilidades se não calibrada)
   # Verifica o estado atual e se a válvula já atingiu o batente (g_v*_pos_ok); só espera o tempo das válvulas que realmente mudarem.
   - id: script_prepara_valvulas
     mode: single
@@ -2038,37 +2179,75 @@ script:
     then:
       - lambda: |- #cpp
           uint32_t wait_ms = 0;
+          uint32_t cal_max_ms = 0;
+          uint32_t uncal_max_ms = 0;
           if (!id(g_vb_pos_ok) || id(rele_valvula_bomba).state != v_bomba) {
             if (v_bomba) id(rele_valvula_bomba).turn_on(); else id(rele_valvula_bomba).turn_off();
             id(g_vb_pos_ok) = false;
             uint32_t t_ms = (uint32_t)id(g_tv_bomba_s) * 1000UL;
             if (t_ms > wait_ms) wait_ms = t_ms;
+            if (id(g_tv_bomba_s) == ${tv_bomba_s}) { if (t_ms > uncal_max_ms) uncal_max_ms = t_ms; }
+            else { if (t_ms > cal_max_ms) cal_max_ms = t_ms; }
           }
           if (!id(g_vr_pos_ok) || id(rele_valvula_retorno).state != v_retorno) {
             if (v_retorno) id(rele_valvula_retorno).turn_on(); else id(rele_valvula_retorno).turn_off();
             id(g_vr_pos_ok) = false;
             uint32_t t_ms = (uint32_t)id(g_tv_retorno_s) * 1000UL;
             if (t_ms > wait_ms) wait_ms = t_ms;
+            if (id(g_tv_retorno_s) == ${tv_retorno_s}) { if (t_ms > uncal_max_ms) uncal_max_ms = t_ms; }
+            else { if (t_ms > cal_max_ms) cal_max_ms = t_ms; }
           }
           if (v_ar_alterar && (!id(g_va_pos_ok) || id(rele_valvula_ar).state != v_ar)) {
             if (v_ar) id(rele_valvula_ar).turn_on(); else id(rele_valvula_ar).turn_off();
             id(g_va_pos_ok) = false;
             uint32_t t_ms = (uint32_t)id(g_tv_ar_s) * 1000UL;
             if (t_ms > wait_ms) wait_ms = t_ms;
+            if (id(g_tv_ar_s) == ${tv_ar_s}) { if (t_ms > uncal_max_ms) uncal_max_ms = t_ms; }
+            else { if (t_ms > cal_max_ms) cal_max_ms = t_ms; }
           }
           if (!id(g_vt_pos_ok) || id(rele_valvula_torneira).state != v_torneira) {
             if (v_torneira) id(rele_valvula_torneira).turn_on(); else id(rele_valvula_torneira).turn_off();
             id(g_vt_pos_ok) = false;
             uint32_t t_ms = (uint32_t)id(g_tv_torneira_s) * 1000UL;
             if (t_ms > wait_ms) wait_ms = t_ms;
+            if (id(g_tv_torneira_s) == ${tv_torneira_s}) { if (t_ms > uncal_max_ms) uncal_max_ms = t_ms; }
+            else { if (t_ms > cal_max_ms) cal_max_ms = t_ms; }
           }
           id(g_espera_valvula_ms) = wait_ms;
+          id(g_espera_valvula_uncal) = (uncal_max_ms > 0 && uncal_max_ms >= cal_max_ms);
       - if:
           condition: { lambda: "return id(g_espera_valvula_ms) > 0 && id(g_ciclo_ativo) != 0;" }
           then:
-            - wait_until:
-                condition: { lambda: "return id(g_ciclo_ativo) == 0;" }
-                timeout: !lambda "return id(g_espera_valvula_ms);"
+            - if:
+                condition: { lambda: "return id(g_ciclo_ativo) >= 10 && id(g_ciclo_ativo) <= 14 && id(g_espera_valvula_uncal);" }
+                then:
+                  - lambda: |- #cpp
+                      int w_s = (int)((id(g_espera_valvula_ms) + 999UL) / 1000UL);
+                      if (w_s < 1) w_s = 1;
+                      id(g_cal_cnt_s) = w_s;
+                      id(g_cal_continuar_clicado) = false;
+                      id(g_cal_wait_type) = 7;
+                  - script.execute: script_publicar_cal_ui_flags
+                  - while:
+                      condition: { lambda: "return id(g_ciclo_ativo) >= 10 && id(g_ciclo_ativo) <= 14 && id(g_cal_cnt_s) > 0 && !id(g_cal_continuar_clicado);" }
+                      then:
+                        - text_sensor.template.publish:
+                            id: ultimo_alerta
+                            state: !lambda |-
+                              char buf[64];
+                              snprintf(buf, sizeof(buf), "Posicionando válvulas ( %02ds )", id(g_cal_cnt_s));
+                              return std::string(buf);
+                        - wait_until: { condition: { lambda: "return id(g_ciclo_ativo) == 0 || id(g_cal_continuar_clicado);" }, timeout: 1s }
+                        - lambda: "id(g_cal_cnt_s) -= 1;"
+                  - lambda: |- #cpp
+                      id(g_cal_wait_type) = 0;
+                      id(g_cal_continuar_clicado) = false;
+                      if (id(g_ciclo_ativo) != 0) id(ultimo_alerta).publish_state("—");
+                  - script.execute: script_publicar_cal_ui_flags
+                else:
+                  - wait_until:
+                      condition: { lambda: "return id(g_ciclo_ativo) == 0;" }
+                      timeout: !lambda "return id(g_espera_valvula_ms);"
       - lambda: |- #cpp
           // Só confirma posições assentadas se concluiu sem cancelamento
           if (id(g_ciclo_ativo) != 0) {
@@ -2138,9 +2317,34 @@ script:
                                   }
                               - text_sensor.template.publish: { id: subpasso_corrente, state: "Carga ( Torneira ): Fechando válvula..." }
                               - lambda: "id(g_vt_pos_ok) = false;"
-                              - wait_until:
-                                  condition: { lambda: "return id(g_ciclo_ativo) == 0;" }
-                                  timeout: !lambda "return (uint32_t)id(g_tv_torneira_s) * 1000UL;"
+                              - if:
+                                  condition: { lambda: "return id(g_ciclo_ativo) >= 10 && id(g_ciclo_ativo) <= 14 && id(g_tv_torneira_s) == ${tv_torneira_s} && id(g_tv_torneira_s) > 0;" }
+                                  then:
+                                    - lambda: |- #cpp
+                                        id(g_cal_cnt_s) = id(g_tv_torneira_s);
+                                        id(g_cal_continuar_clicado) = false;
+                                        id(g_cal_wait_type) = 7;
+                                    - script.execute: script_publicar_cal_ui_flags
+                                    - while:
+                                        condition: { lambda: "return id(g_ciclo_ativo) >= 10 && id(g_ciclo_ativo) <= 14 && id(g_cal_cnt_s) > 0 && !id(g_cal_continuar_clicado);" }
+                                        then:
+                                          - text_sensor.template.publish:
+                                              id: ultimo_alerta
+                                              state: !lambda |-
+                                                char buf[64];
+                                                snprintf(buf, sizeof(buf), "Fechando Válvula Torneira ( %02ds )", id(g_cal_cnt_s));
+                                                return std::string(buf);
+                                          - wait_until: { condition: { lambda: "return id(g_ciclo_ativo) == 0 || id(g_cal_continuar_clicado);" }, timeout: 1s }
+                                          - lambda: "id(g_cal_cnt_s) -= 1;"
+                                    - lambda: |- #cpp
+                                        id(g_cal_wait_type) = 0;
+                                        id(g_cal_continuar_clicado) = false;
+                                        if (id(g_ciclo_ativo) != 0) id(ultimo_alerta).publish_state("—");
+                                    - script.execute: script_publicar_cal_ui_flags
+                                  else:
+                                    - wait_until:
+                                        condition: { lambda: "return id(g_ciclo_ativo) == 0;" }
+                                        timeout: !lambda "return (uint32_t)id(g_tv_torneira_s) * 1000UL;"
                               - lambda: "if (id(g_ciclo_ativo) != 0) id(g_vt_pos_ok) = true;"
           else:
             - script.execute: { id: script_prepara_valvulas, v_bomba: false, v_retorno: true, v_ar_alterar: true, v_ar: false, v_torneira: false }
@@ -2270,7 +2474,7 @@ script:
                   - script.execute: { id: script_encerrar_procedimento, msg: "ABORTADO: Timeout na Descarga", parar_seguro: true }
                   - text_sensor.template.publish: { id: ultimo_alerta, state: "Timeout: Nível Baixo" }
                   - script.stop: script_esvaziar_tanque
-      # Passo 3: sempre executa tempo extra pós-boia obedecendo ao parâmetro atual g_td_extra_pos_boia_s (com teto seguro SW a seco)
+      # Passo 3: sempre executa tempo extra pós-boia obedecendo ao parâmetro atual g_td_extra_pos_boia_s (em Utilidades c/ valor original, libera "( Feito )")
       - if:
           condition: { lambda: "return com_extra && id(g_ciclo_ativo) != 0 && id(boia_nivel_baixo).state && id(g_td_extra_pos_boia_s) > 0;" }
           then:
@@ -2285,6 +2489,11 @@ script:
                 if (ex < 0) ex = 0;
                 id(g_bomba_esv_rem_s) = ex;
                 id(g_bomba_esv_seg_s) = 0;
+                if (id(g_ciclo_ativo) == 10 && id(g_td_extra_pos_boia_s) == ${td_extra_pos_boia_s} && ex > 0) {
+                  id(g_cal_continuar_clicado) = false;
+                  id(g_cal_wait_type) = 7;
+                  id(script_publicar_cal_ui_flags).execute();
+                }
             - while:
                 condition:
                   lambda: |-
@@ -2293,17 +2502,20 @@ script:
                     if (id(g_timeout_bomba_seco_s) > 0 && id(g_timeout_bomba_seco_s) < lim_sw) lim_sw = id(g_timeout_bomba_seco_s);
                     int lim_op = lim_sw - 1;
                     if (lim_op < 5) lim_op = 5;
-                    return id(g_ciclo_ativo) != 0 && id(g_bomba_esv_rem_s) > 0 && id(g_bomba_esv_seg_s) < lim_op;
+                    bool skip_now = (id(g_ciclo_ativo) == 10 && id(g_cal_wait_type) == 7 && id(g_cal_continuar_clicado));
+                    return id(g_ciclo_ativo) != 0 && id(g_bomba_esv_rem_s) > 0 && id(g_bomba_esv_seg_s) < lim_op && !skip_now;
                 then:
-                  - text_sensor.template.publish:
-                      id: subpasso_corrente
-                      state: !lambda |-
-                        char buf[64];
-                        snprintf(buf, sizeof(buf), "Esvaziar Tanque: Pós-boia ( %02ds )", id(g_bomba_esv_rem_s));
-                        return std::string(buf);
-                  - wait_until: { condition: { lambda: "return id(g_ciclo_ativo) == 0;" }, timeout: 1s }
+                  - lambda: |- #cpp
+                      char buf[64];
+                      snprintf(buf, sizeof(buf), "Esvaziar Tanque: Pós-boia ( %02ds )", id(g_bomba_esv_rem_s));
+                      id(subpasso_corrente).publish_state(buf);
+                      if (id(g_ciclo_ativo) == 10 && id(g_cal_wait_type) == 7) {
+                        snprintf(buf, sizeof(buf), "Aguardando pós-boia ( %02ds )", id(g_bomba_esv_rem_s));
+                        id(ultimo_alerta).publish_state(buf);
+                      }
+                  - wait_until: { condition: { lambda: "return id(g_ciclo_ativo) == 0 || (id(g_ciclo_ativo) == 10 && id(g_cal_wait_type) == 7 && id(g_cal_continuar_clicado));" }, timeout: 1s }
                   - if:
-                      condition: { lambda: "return id(g_ciclo_ativo) != 0;" }
+                      condition: { lambda: "return id(g_ciclo_ativo) != 0 && !(id(g_ciclo_ativo) == 10 && id(g_cal_wait_type) == 7 && id(g_cal_continuar_clicado));" }
                       then:
                         - lambda: |- #cpp
                             id(g_bomba_esv_rem_s) -= 1;
@@ -2313,6 +2525,13 @@ script:
                               id(g_bomba_esv_seg_s) += 1;
                             }
       - switch.turn_off: rele_bomba
+      - lambda: |- #cpp
+          if (id(g_ciclo_ativo) == 10 && id(g_cal_wait_type) == 7) {
+            id(g_cal_wait_type) = 0;
+            id(g_cal_continuar_clicado) = false;
+            id(ultimo_alerta).publish_state("—");
+            id(script_publicar_cal_ui_flags).execute();
+          }
       - lambda: |- #cpp
           if (id(g_ciclo_ativo) != 0 && com_extra && id(boia_nivel_baixo).state) {
             id(g_tanque_esvaziado_sessao) = true;
@@ -3851,33 +4070,33 @@ script:
       - script.execute: script_cal_init_valvulas
       - script.wait: script_cal_init_valvulas
 
-      # Passo 1/6: Válvulas Motorizadas (TvB=0, TvR=1, TvT=2, TvA=3)
+      # Passo 1/6: Válvulas Motorizadas (TvB=0, TvR=1, TvT=2, TvA=3 — comuns: coletados na calibração principal BALDE)
       - if: { condition: { lambda: "return id(g_ciclo_ativo) != 7;" }, then: [ script.stop: script_eol_calibrar ] }
       - lambda: "id(g_eol_locked_mask) |= (1UL << 0);"
       - script.execute: script_publicar_cal_ui_flags
       - if:
-          condition: { lambda: "return id(g_ciclo_ativo) == 7 && ((id(g_eol_sel_mask) & (1UL << 0)) != 0UL);" }
+          condition: { lambda: "return id(g_ciclo_ativo) == 7 && !id(eol_fonte_torneira).state && ((id(g_eol_sel_mask) & (1UL << 0)) != 0UL);" }
           then: [ script.execute: { id: script_eol_op_valvula, valv_idx: 0 }, script.wait: script_eol_op_valvula ]
 
       - if: { condition: { lambda: "return id(g_ciclo_ativo) != 7;" }, then: [ script.stop: script_eol_calibrar ] }
       - lambda: "id(g_eol_locked_mask) |= (1UL << 1);"
       - script.execute: script_publicar_cal_ui_flags
       - if:
-          condition: { lambda: "return id(g_ciclo_ativo) == 7 && ((id(g_eol_sel_mask) & (1UL << 1)) != 0UL);" }
+          condition: { lambda: "return id(g_ciclo_ativo) == 7 && !id(eol_fonte_torneira).state && ((id(g_eol_sel_mask) & (1UL << 1)) != 0UL);" }
           then: [ script.execute: { id: script_eol_op_valvula, valv_idx: 1 }, script.wait: script_eol_op_valvula ]
 
       - if: { condition: { lambda: "return id(g_ciclo_ativo) != 7;" }, then: [ script.stop: script_eol_calibrar ] }
       - lambda: "id(g_eol_locked_mask) |= (1UL << 2);"
       - script.execute: script_publicar_cal_ui_flags
       - if:
-          condition: { lambda: "return id(g_ciclo_ativo) == 7 && ((id(g_eol_sel_mask) & (1UL << 2)) != 0UL);" }
+          condition: { lambda: "return id(g_ciclo_ativo) == 7 && !id(eol_fonte_torneira).state && ((id(g_eol_sel_mask) & (1UL << 2)) != 0UL);" }
           then: [ script.execute: { id: script_eol_op_valvula, valv_idx: 2 }, script.wait: script_eol_op_valvula ]
 
       - if: { condition: { lambda: "return id(g_ciclo_ativo) != 7;" }, then: [ script.stop: script_eol_calibrar ] }
       - lambda: "id(g_eol_locked_mask) |= (1UL << 3);"
       - script.execute: script_publicar_cal_ui_flags
       - if:
-          condition: { lambda: "return id(g_ciclo_ativo) == 7 && ((id(g_eol_sel_mask) & (1UL << 3)) != 0UL);" }
+          condition: { lambda: "return id(g_ciclo_ativo) == 7 && !id(eol_fonte_torneira).state && ((id(g_eol_sel_mask) & (1UL << 3)) != 0UL);" }
           then: [ script.execute: { id: script_eol_op_valvula, valv_idx: 3 }, script.wait: script_eol_op_valvula ]
 
       # Passo 2/6: Expulsão Balde [ TeB ] (bit 4, somente Balde)
@@ -3888,7 +4107,7 @@ script:
           condition: { lambda: "return id(g_ciclo_ativo) == 7 && !id(eol_fonte_torneira).state && ((id(g_eol_sel_mask) & (1UL << 4)) != 0UL);" }
           then: [ script.execute: script_eol_op_teb, script.wait: script_eol_op_teb ]
 
-      # Passo 3/6: Vazão Livre [ Zn ] — Bomba (bit 5) ou Torneira (bit 6)
+      # Passo 3/6: Vazão Livre [ Zn ] — Bomba (bit 5, Balde) ou Torneira (bit 6, único específico em Torneira)
       - if: { condition: { lambda: "return id(g_ciclo_ativo) != 7;" }, then: [ script.stop: script_eol_calibrar ] }
       - lambda: "id(g_eol_locked_mask) |= ((1UL << 5) | (1UL << 6));"
       - script.execute: script_publicar_cal_ui_flags
@@ -3896,38 +4115,38 @@ script:
           condition: { lambda: "return id(g_ciclo_ativo) == 7 && (id(eol_fonte_torneira).state ? ((id(g_eol_sel_mask) & (1UL << 6)) != 0UL) : ((id(g_eol_sel_mask) & (1UL << 5)) != 0UL));" }
           then: [ script.execute: script_eol_op_zn, script.wait: script_eol_op_zn ]
 
-      # Passo 4/6: Misturador — Fase 1 PWM Máximo (bit 7) + Fase 2 Degrau Rampa (bit 8)
+      # Passo 4/6: Misturador — Fase 1 PWM Máximo (bit 7) + Fase 2 Degrau Rampa (bit 8) (comuns: somente BALDE)
       - if: { condition: { lambda: "return id(g_ciclo_ativo) != 7;" }, then: [ script.stop: script_eol_calibrar ] }
       - lambda: "id(g_eol_locked_mask) |= (1UL << 7);"
       - script.execute: script_publicar_cal_ui_flags
       - if:
-          condition: { lambda: "return id(g_ciclo_ativo) == 7 && ((id(g_eol_sel_mask) & (1UL << 7)) != 0UL);" }
+          condition: { lambda: "return id(g_ciclo_ativo) == 7 && !id(eol_fonte_torneira).state && ((id(g_eol_sel_mask) & (1UL << 7)) != 0UL);" }
           then: [ script.execute: script_eol_op_misturador_max, script.wait: script_eol_op_misturador_max ]
 
       - if: { condition: { lambda: "return id(g_ciclo_ativo) != 7;" }, then: [ script.stop: script_eol_calibrar ] }
       - lambda: "id(g_eol_locked_mask) |= (1UL << 8);"
       - script.execute: script_publicar_cal_ui_flags
       - if:
-          condition: { lambda: "return id(g_ciclo_ativo) == 7 && ((id(g_eol_sel_mask) & (1UL << 8)) != 0UL);" }
+          condition: { lambda: "return id(g_ciclo_ativo) == 7 && !id(eol_fonte_torneira).state && ((id(g_eol_sel_mask) & (1UL << 8)) != 0UL);" }
           then: [ script.execute: script_eol_op_misturador_rampa, script.wait: script_eol_op_misturador_rampa ]
 
-      # Passo 5/6: Aquecimento — Taxa + Tempo [ t ] (bit 9) + Histerese SW (bit 10)
+      # Passo 5/6: Aquecimento — Taxa + Tempo [ t ] (bit 9) + Histerese SW (bit 10) (comuns: somente BALDE)
       - if: { condition: { lambda: "return id(g_ciclo_ativo) != 7;" }, then: [ script.stop: script_eol_calibrar ] }
       - lambda: "id(g_eol_locked_mask) |= (1UL << 9); id(g_cal_aq_ok) = false;"
       - script.execute: script_publicar_cal_ui_flags
       - if:
-          condition: { lambda: "return id(g_ciclo_ativo) == 7 && ((id(g_eol_sel_mask) & ((1UL << 9) | (1UL << 10))) != 0UL);" }
+          condition: { lambda: "return id(g_ciclo_ativo) == 7 && !id(eol_fonte_torneira).state && ((id(g_eol_sel_mask) & ((1UL << 9) | (1UL << 10))) != 0UL);" }
           then: [ script.execute: script_eol_op_aquecimento, script.wait: script_eol_op_aquecimento ]
           else:
             - lambda: "id(g_eol_locked_mask) |= (1UL << 10);"
             - script.execute: script_publicar_cal_ui_flags
 
-      # Passo 6/6: Descarga — [ Td ] (bit 11) + Espera Pós-Boia (bit 12)
+      # Passo 6/6: Descarga — [ Td ] (bit 11) + Espera Pós-Boia (bit 12) (comuns: somente BALDE)
       - if: { condition: { lambda: "return id(g_ciclo_ativo) != 7;" }, then: [ script.stop: script_eol_calibrar ] }
       - lambda: "id(g_eol_locked_mask) |= (1UL << 11);"
       - script.execute: script_publicar_cal_ui_flags
       - if:
-          condition: { lambda: "return id(g_ciclo_ativo) == 7 && ((id(g_eol_sel_mask) & ((1UL << 11) | (1UL << 12))) != 0UL);" }
+          condition: { lambda: "return id(g_ciclo_ativo) == 7 && !id(eol_fonte_torneira).state && ((id(g_eol_sel_mask) & ((1UL << 11) | (1UL << 12))) != 0UL);" }
           then: [ script.execute: script_eol_op_descarga, script.wait: script_eol_op_descarga ]
           else:
             - lambda: "id(g_eol_locked_mask) |= (1UL << 12);"
@@ -3944,40 +4163,41 @@ script:
             id(g_cal_st_taxa) == 2 || id(g_cal_st_hist) == 2 ||
             id(g_cal_st_td) == 2 || id(g_cal_st_td_extra) == 2
           );
-          if (id(g_cal_st_tvb) == 1 && id(g_cal_tvb_s) > 0) { id(g_tv_bomba_s) = id(g_cal_tvb_s); changed_mask |= (1UL << 0); }
-          if (id(g_cal_st_tvr) == 1 && id(g_cal_tvr_s) > 0) { id(g_tv_retorno_s) = id(g_cal_tvr_s); changed_mask |= (1UL << 1); }
-          if (id(g_cal_st_tvt) == 1 && id(g_cal_tvt_s) > 0) { id(g_tv_torneira_s) = id(g_cal_tvt_s); changed_mask |= (1UL << 2); }
-          if (id(g_cal_st_tva) == 1 && id(g_cal_tva_s) > 0) { id(g_tv_ar_s) = id(g_cal_tva_s); changed_mask |= (1UL << 3); }
-          if (!id(eol_fonte_torneira).state && id(g_cal_st_teb) == 1 && id(g_cal_teb_expulsao_s) >= 1) {
+          bool is_torn = id(eol_fonte_torneira).state;
+          if (!is_torn && id(g_cal_st_tvb) == 1 && id(g_cal_tvb_s) > 0) { id(g_tv_bomba_s) = id(g_cal_tvb_s); changed_mask |= (1UL << 0); }
+          if (!is_torn && id(g_cal_st_tvr) == 1 && id(g_cal_tvr_s) > 0) { id(g_tv_retorno_s) = id(g_cal_tvr_s); changed_mask |= (1UL << 1); }
+          if (!is_torn && id(g_cal_st_tvt) == 1 && id(g_cal_tvt_s) > 0) { id(g_tv_torneira_s) = id(g_cal_tvt_s); changed_mask |= (1UL << 2); }
+          if (!is_torn && id(g_cal_st_tva) == 1 && id(g_cal_tva_s) > 0) { id(g_tv_ar_s) = id(g_cal_tva_s); changed_mask |= (1UL << 3); }
+          if (!is_torn && id(g_cal_st_teb) == 1 && id(g_cal_teb_expulsao_s) >= 1) {
             id(g_teb_expulsao_s) = id(g_cal_teb_expulsao_s);
             changed_mask |= (1UL << 4);
           }
-          if (!id(eol_fonte_torneira).state && id(g_cal_st_zn_b) == 1 && id(g_cal_zn_l_min) > 0.0f) {
+          if (!is_torn && id(g_cal_st_zn_b) == 1 && id(g_cal_zn_l_min) > 0.0f) {
             id(g_zn_l_min) = id(g_cal_zn_l_min);
             changed_mask |= (1UL << 5);
           }
-          if (id(eol_fonte_torneira).state && id(g_cal_st_zn_t) == 1 && id(g_cal_zn_l_min) > 0.0f) {
+          if (is_torn && id(g_cal_st_zn_t) == 1 && id(g_cal_zn_l_min) > 0.0f) {
             id(g_zn_torneira_l_min) = id(g_cal_zn_l_min);
             changed_mask |= (1UL << 6);
           }
-          if (id(g_cal_st_pwm_max) == 1 && id(g_cal_pwm_max_pct) >= 30) { id(g_misturador_pwm_max_pct) = id(g_cal_pwm_max_pct); changed_mask |= (1UL << 7); }
-          if (id(g_cal_st_pwm) == 1 && id(g_cal_pwm_step_ms) >= 100) { id(g_misturador_pwm_step_ms) = id(g_cal_pwm_step_ms); changed_mask |= (1UL << 8); }
-          if (id(g_cal_st_taxa) == 1 && id(g_cal_taxa_aquec_s_c) >= 1.0f) {
+          if (!is_torn && id(g_cal_st_pwm_max) == 1 && id(g_cal_pwm_max_pct) >= 30) { id(g_misturador_pwm_max_pct) = id(g_cal_pwm_max_pct); changed_mask |= (1UL << 7); }
+          if (!is_torn && id(g_cal_st_pwm) == 1 && id(g_cal_pwm_step_ms) >= 100) { id(g_misturador_pwm_step_ms) = id(g_cal_pwm_step_ms); changed_mask |= (1UL << 8); }
+          if (!is_torn && id(g_cal_st_taxa) == 1 && id(g_cal_taxa_aquec_s_c) >= 1.0f) {
             id(g_taxa_aquec_s_c) = id(g_cal_taxa_aquec_s_c);
             changed_mask |= (1UL << 9);
           }
-          if (id(g_cal_st_hist) == 1 && id(g_cal_histerese_c) >= 0.2f) {
+          if (!is_torn && id(g_cal_st_hist) == 1 && id(g_cal_histerese_c) >= 0.2f) {
             id(g_temp_histerese_c) = id(g_cal_histerese_c);
             changed_mask |= (1UL << 10);
           }
           if (id(g_cal_ta_c) >= 5.0f && id(g_cal_ta_c) <= 45.0f) {
             id(g_ta_c) = id(g_cal_ta_c);
           }
-          if (id(g_cal_st_td) == 1 && id(g_cal_td_s) > 0.0f) {
+          if (!is_torn && id(g_cal_st_td) == 1 && id(g_cal_td_s) > 0.0f) {
             id(g_emp_td_eol_s) = id(g_cal_td_s);
             changed_mask |= (1UL << 11);
           }
-          if (id(g_cal_st_td_extra) == 1 && id(g_cal_td_extra_s) >= 0) {
+          if (!is_torn && id(g_cal_st_td_extra) == 1 && id(g_cal_td_extra_s) >= 0) {
             id(g_td_extra_pos_boia_s) = id(g_cal_td_extra_s);
             changed_mask |= (1UL << 12);
           }
@@ -4476,36 +4696,37 @@ script:
       - script.execute: script_cal_init_valvulas
       - script.wait: script_cal_init_valvulas
 
-      # Passo 1/5: Purga Pneumática (somente se Vs bit 1 ou Divisor Qa bit 2 selecionados)
+      # Passo 1/5: Purga Pneumática (comuns Vs bit 1 / Divisor Qa bit 2: coletados somente na calibração principal BALDE)
       - if: { condition: { lambda: "return id(g_ciclo_ativo) != 6;" }, then: [ script.stop: script_auto_calibrar ] }
       - if:
-          condition: { lambda: "return id(g_ciclo_ativo) == 6 && ((id(g_cal_sel_mask) & ((1UL << 1) | (1UL << 2))) != 0UL);" }
+          condition: { lambda: "return id(g_ciclo_ativo) == 6 && !id(cal_fonte_torneira).state && ((id(g_cal_sel_mask) & ((1UL << 1) | (1UL << 2))) != 0UL);" }
           then: [ script.execute: script_cal_op_purga, script.wait: script_cal_op_purga ]
           else:
             - lambda: "id(g_cal_vs_habilitado) = false; id(g_cal_locked_mask) |= ((1UL << 1) | (1UL << 2));"
             - script.execute: script_publicar_cal_ui_flags
 
-      # Passos 2/5, 3/5 e 4/5: Carga 1 + Descarga + Carga 2 (Tc, Ze, Pa, Vs, Qa)
+      # Passos 2/5, 3/5 e 4/5: Carga 1 + Descarga + Carga 2 (Balde: Tc/Ze/Pa + Vs/Qa; Torneira: somente Tc/Ze/Pa Torneira)
       - if: { condition: { lambda: "return id(g_ciclo_ativo) != 6;" }, then: [ script.stop: script_auto_calibrar ] }
       - if:
-          condition: { lambda: "return id(g_ciclo_ativo) == 6 && (((id(g_cal_sel_mask) & (1UL << 0)) != 0UL) || (id(g_cal_vs_habilitado) && ((id(g_cal_sel_mask) & (1UL << 1)) != 0UL)));" }
+          condition: { lambda: "return id(g_ciclo_ativo) == 6 && (((id(g_cal_sel_mask) & (1UL << 0)) != 0UL) || (!id(cal_fonte_torneira).state && id(g_cal_vs_habilitado) && ((id(g_cal_sel_mask) & (1UL << 1)) != 0UL)));" }
           then: [ script.execute: script_cal_op_carga_serpentina, script.wait: script_cal_op_carga_serpentina ]
           else:
             - lambda: "id(g_cal_locked_mask) |= 7UL;"
             - script.execute: script_publicar_cal_ui_flags
 
-      # Passo 5/5: Tempo Esvaziar Serpentina (Bomba) — bit 3
+      # Passo 5/5: Tempo Esvaziar Serpentina (Bomba) — bit 3 (comum: coletado somente na calibração principal BALDE)
       - if: { condition: { lambda: "return id(g_ciclo_ativo) != 6;" }, then: [ script.stop: script_auto_calibrar ] }
       - lambda: "id(g_cal_locked_mask) |= (1UL << 3);"
       - script.execute: script_publicar_cal_ui_flags
       - if:
-          condition: { lambda: "return id(g_ciclo_ativo) == 6 && ((id(g_cal_sel_mask) & (1UL << 3)) != 0UL);" }
+          condition: { lambda: "return id(g_ciclo_ativo) == 6 && !id(cal_fonte_torneira).state && ((id(g_cal_sel_mask) & (1UL << 3)) != 0UL);" }
           then: [ script.execute: script_cal_op_esvaziar_serpentina, script.wait: script_cal_op_esvaziar_serpentina ]
 
       # COMMIT FINAL CALIBRAÇÃO DOMÉSTICA
       - if: { condition: { lambda: "return id(g_ciclo_ativo) != 6;" }, then: [ script.stop: script_auto_calibrar ] }
       - lambda: |- #cpp
           uint32_t changed_mask = 0;
+          bool is_torn = id(cal_fonte_torneira).state;
           bool algum_falhou = (
             id(g_cal_st_tc) == 2 || id(g_cal_st_ze) == 2 || id(g_cal_st_pa) == 2 ||
             id(g_cal_st_vs) == 2 || id(g_cal_st_div_qa) == 2 || id(g_cal_st_esv_serp) == 2
@@ -4514,7 +4735,7 @@ script:
             id(g_ta_c) = id(g_cal_ta_c);
           }
           if (id(g_cal_st_tc) == 1 && id(g_cal_st_ze) == 1 && id(g_cal_tc_s) > 0.0f) {
-            if (id(cal_fonte_torneira).state) {
+            if (is_torn) {
               id(g_emp_tc_torneira_s) = id(g_cal_tc_s);
               id(g_emp_ze_torneira_l_min) = id(g_cal_ze_l_min);
             } else {
@@ -4524,26 +4745,26 @@ script:
             changed_mask |= ((1UL << 0) | (1UL << 1));
           }
           if (id(g_cal_st_pa) == 1 && id(g_cal_pa_atrito) >= 0.0f) {
-            if (id(cal_fonte_torneira).state) {
+            if (is_torn) {
               id(g_pa_atrito_torneira) = id(g_cal_pa_atrito);
             } else {
               id(g_pa_atrito) = id(g_cal_pa_atrito);
             }
             changed_mask |= (1UL << 2);
           }
-          if (id(g_cal_st_vs) == 1 && id(g_cal_vs_l) > 0.05f) {
+          if (!is_torn && id(g_cal_st_vs) == 1 && id(g_cal_vs_l) > 0.05f) {
             id(g_emp_vs_l) = id(g_cal_vs_l);
             changed_mask |= (1UL << 3);
           }
-          if (id(g_cal_st_div_qa) == 1 && id(g_cal_div_qa) >= 1.0f) {
+          if (!is_torn && id(g_cal_st_div_qa) == 1 && id(g_cal_div_qa) >= 1.0f) {
             id(g_div_qa) = id(g_cal_div_qa);
             changed_mask |= (1UL << 4);
           }
-          if (id(g_cal_st_esv_serp) == 1 && id(g_cal_t_esvaziar_serp_s) >= 2) {
+          if (!is_torn && id(g_cal_st_esv_serp) == 1 && id(g_cal_t_esvaziar_serp_s) >= 2) {
             id(g_t_esvaziar_serp_bomba_s) = id(g_cal_t_esvaziar_serp_s);
             changed_mask |= (1UL << 5);
           }
-          if (id(g_cal_td_s) > 2.0f && ((id(g_cal_sel_mask) & (1UL << 0)) != 0UL)) {
+          if (!is_torn && id(g_cal_td_s) > 2.0f && ((id(g_cal_sel_mask) & (1UL << 0)) != 0UL)) {
             id(g_emp_td_base_s) = id(g_cal_td_s);
           }
 
@@ -4644,22 +4865,33 @@ script:
                 id(g_bomba_esv_rem_s) = alvo;
                 id(g_bomba_esv_seg_s) = 0;
                 id(g_bomba_esv_acum_s) = max_b;
+                id(g_cal_continuar_clicado) = false;
+                if (id(g_t_esvaziar_serp_bomba_s) == ${t_esvaziar_serp_bomba_s}) {
+                  id(g_cal_wait_type) = 7;
+                  id(script_publicar_cal_ui_flags).execute();
+                }
             - while:
-                condition: { lambda: "return id(g_ciclo_ativo) == 11 && id(g_bomba_esv_rem_s) > 0 && id(g_bomba_esv_acum_s) > 0;" }
+                condition: { lambda: "return id(g_ciclo_ativo) == 11 && id(g_bomba_esv_rem_s) > 0 && id(g_bomba_esv_acum_s) > 0 && !(id(g_cal_wait_type) == 7 && id(g_cal_continuar_clicado));" }
                 then:
-                  - text_sensor.template.publish:
-                      id: subpasso_corrente
-                      state: !lambda |-
-                        char buf[64];
-                        if (id(fluxostato_bomba).state) {
-                          snprintf(buf, sizeof(buf), "Bomba ON: drenando fundo do tanque...");
-                        } else {
-                          snprintf(buf, sizeof(buf), "Bomba ON: esvaziando serpentina ( %02ds )", id(g_bomba_esv_rem_s));
+                  - lambda: |- #cpp
+                      char buf[64];
+                      if (id(fluxostato_bomba).state) {
+                        id(subpasso_corrente).publish_state("Bomba ON: drenando fundo do tanque...");
+                        if (id(g_cal_wait_type) == 7) {
+                          snprintf(buf, sizeof(buf), "Drenando fundo / serpentina ( %02ds )", id(g_bomba_esv_rem_s));
+                          id(ultimo_alerta).publish_state(buf);
                         }
-                        return std::string(buf);
-                  - wait_until: { condition: { lambda: "return id(g_ciclo_ativo) != 11;" }, timeout: 1s }
+                      } else {
+                        snprintf(buf, sizeof(buf), "Bomba ON: esvaziando serpentina ( %02ds )", id(g_bomba_esv_rem_s));
+                        id(subpasso_corrente).publish_state(buf);
+                        if (id(g_cal_wait_type) == 7) {
+                          snprintf(buf, sizeof(buf), "Esvaziando serpentina ( %02ds )", id(g_bomba_esv_rem_s));
+                          id(ultimo_alerta).publish_state(buf);
+                        }
+                      }
+                  - wait_until: { condition: { lambda: "return id(g_ciclo_ativo) != 11 || (id(g_cal_wait_type) == 7 && id(g_cal_continuar_clicado));" }, timeout: 1s }
                   - if:
-                      condition: { lambda: "return id(g_ciclo_ativo) == 11;" }
+                      condition: { lambda: "return id(g_ciclo_ativo) == 11 && !(id(g_cal_wait_type) == 7 && id(g_cal_continuar_clicado));" }
                       then:
                         - lambda: |- #cpp
                             id(g_bomba_esv_acum_s) -= 1;
@@ -4670,6 +4902,13 @@ script:
                               id(g_bomba_esv_rem_s) -= 1;
                             }
             - switch.turn_off: rele_bomba
+            - lambda: |- #cpp
+                if (id(g_cal_wait_type) == 7) {
+                  id(g_cal_wait_type) = 0;
+                  id(g_cal_continuar_clicado) = false;
+                  id(ultimo_alerta).publish_state("—");
+                  id(script_publicar_cal_ui_flags).execute();
+                }
             - lambda: "if (id(g_ciclo_ativo) == 11 && id(boia_nivel_baixo).state) id(g_tanque_esvaziado_sessao) = true;"
       - if:
           condition: { lambda: "return id(g_ciclo_ativo) != 10 && id(g_ciclo_ativo) != 11;" }
