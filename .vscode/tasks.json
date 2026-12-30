@@ -1,6 +1,22 @@
+
 {
   "version": "2.0.0",
   "tasks": [
+    {
+      "label": "Monitorar Build e Copiar para Google Drive",
+      "type": "shell",
+      "command": "powershell -ExecutionPolicy Bypass -File \"${workspaceFolder}\\.vscode\\watch_bchope_sync.ps1\"",
+      "isBackground": true,
+      "runOptions": {
+        "runOn": "folderOpen"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent",
+        "panel": "dedicated"
+      }
+    }
+    ,
     {
       "label": "todos",
       "dependsOrder": "parallel",
@@ -10,7 +26,8 @@
         "abrir_paginas"
       ],
       "problemMatcher": []
-    },
+    }
+    ,
     {
       "label": "ngrok",
       "type": "shell",
@@ -22,7 +39,8 @@
         "panel": "dedicated",
         "clear": true
       }
-    },
+    }
+    ,
     {
       "label": "builder",
       "type": "shell",
@@ -34,7 +52,8 @@
         "panel": "dedicated",
         "clear": true
       }
-    },
+    }
+    ,
     {
       "label": "abrir_paginas",
       "type": "shell",
@@ -45,7 +64,8 @@
         "panel": "shared",
         "close": true
       }
-    },
+    }
+    ,
     {
       "label": "abrir_pagina_builder",
       "type": "shell",
@@ -56,7 +76,8 @@
         "panel": "shared",
         "close": true
       }
-    },
+    }
+    ,
     {
       "label": "abrir_pagina_esp32",
       "type": "shell",
@@ -67,7 +88,8 @@
         "panel": "shared",
         "close": true
       }
-    },
+    }
+    ,
     {
       "label": "abrir_pagina_esp32_remota",
       "type": "shell",
