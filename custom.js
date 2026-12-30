@@ -1,4 +1,4 @@
-// BChope@ v93 - Parágrafo adicional na seção "Obtenção" das dicas (tips) detalhando fórmulas, critérios teóricos e formas de obtenção de todas as variáveis de Firmeware (constantes, teóricas e calculadas) e parâmetros derivados dos Grupos 6 a 10 (mantendo intacta a estrutura de 3 seções) + renderização multiparágrafo limpa + clamp vertical do tooltip + Renomeado botão "Inicializar" na guia Firmeware para "Resetar Flash" (feedback Resetando.../Resetada ✓ e dicas atualizadas) + espaçamento extra de +2 caracteres (+2ch) em relação ao texto "Última Atualização" + Desativa automaticamente o switch "Auto-Calibrar" (EOL e Calibração Doméstica) quando nenhum parâmetro aplicável à Fonte Externa selecionada está ativo (mantendo-o habilitado apenas se já estiver em execução) + Dicas (tips) de todos os parâmetros (EOL, Calibração, Firmeware e Grupos 6 a 10) estruturadas em 3 seções visuais com linha horizontal divisória e títulos destacados: "Descrição", "Obtenção" e "Utilidade" + Alinhamento pixel-exato de HIDRÁULICA e PNEUMÁTICO com a borda visual pintada do switch Auto-Calibrar (ignorando wrappers transparentes do Shadow DOM + cache do offset em OFF) + Remoção de todas as siglas de parâmetros na tela, mensagens e tooltips + Revisão completa das dicas (tips) dos parâmetros de calibração com parágrafo dedicado à sua utilidade (cálculos e processos: ciclos, utilidades, testes e calibrações) + Grupos 6 a 10 com parâmetros calibráveis estritamente informativos (sem edição/Restaurar) + Editáveis sempre no TOPO de cada grupo (incluindo os 7 parâmetros físicos que mudam na troca de dispositivos e afetam cálculos/execução: mangueiras, comprimentos de trechos, Temp. Máx. HW e Delays Bomba/Compressor HW; excluindo parâmetros físicos que não afetam execução) + Separador visual entre editáveis e informativos nos Grupos 6, 8, 9, 10 e Firmeware + Tempo de Descarga [ Td ] movido da EOL (bypass) para Calibração Doméstica (com serpentina, bit 2, 6 itens / mask 63; EOL 13 itens / mask 8191) + Grupo 6 Tempo de Descarga exibindo Td real com serpentina com link bidirecional para Calibração + Renomeado "fluxo de água para descarte parou" para "fluxo no descarte parou" em EOL e Calibração + Alinhamento pixel-exato de HIDRÁULICA e PNEUMÁTICO com o switch/checkbox de Auto-Calibrar + Alinhamento dos itens de parâmetros de EOL e Calibração com os itens padrão dos Grupos 1 e 2 + Ordem cronológica 100% espelhada na Calibração Doméstica (PNEUMÁTICO -> HIDRÁULICA) + Auditoria estrita Primários vs Indiretos nas Calibrações: Calibração Doméstica enxuta com apenas 5 parâmetros primários efetivamente medidos (Tc Bomba/Torneira, Esvaziar Serpentina, Tes, Tfs_ar; bits 0..4, mask 31), movendo Ze Bomba/Torneira e Vs exclusivamente para o Grupo 6 (calculados automaticamente) + Novo item Tempo de Descarga no Grupo 6 fechando 100% dos links bidirecionais da EOL (14/14) e Calibração (5/5) + Links completos em todos os parâmetros indiretos (Ze, Pa, Vs, Pulsos de Diluição, Ls/Ds Default) + Abordagem 2 para Redução de Vazão por Atrito (Pa): removida da Flash, da aba Firmeware e da aba Calibração (8 itens individuais bits 0..7, mask 255), mantida somente como telemetria calculada de diagnóstico (1 - Ze/Zn) somente leitura no Grupo 6 + Bits individuais independentes (0..9, mask 1023) para TODOS os 10 itens de Calibração (fim do acoplamento Tc/Ze/Pa) + Alinhamento pixel-exato à esquerda dos títulos HIDRÁULICA e PNEUMÁTICO com os checkboxes dos parâmetros + Separador superior idêntico acima de HIDRÁULICA e PNEUMÁTICO em EOL e Calibração + Títulos "HIDRÁULICA" e "PNEUMÁTICO" em amarelo (#ffd54f) alinhados à esquerda (16px) com os checkboxes dos parâmetros, checkbox mestre à direita do título + tooltips dedicados + remoção robusta de [EOL]/[Cal] + proteção anti-reciclagem Lit em Restaurar e seções + Secagem pneumática orientada a tempos calibrados (TeB via compressor, Tsq por blocos acumulativos c/ "( +1 Bloco )" waitType=8, Tes e Tfs_ar em passada única de 2 cliques) + Remoção de Qn/Divisores/Fator Renovação Ar/Margem Fluxo Torneira + Títulos "Hidráulica" e "Pneumático" com checkboxes mestre tri-state (respeitando Fonte Externa e travamento progressivo) em EOL e Calibração Doméstica + Remoção da telemetria dinâmica "Tempo de Aquecimento [ t ]" da aba EOL (confirmando também remoção de "Variação Térmica Necessária") + Fix definitivo de corte em 1. Estado (Operação, Passo e Processo ou Ciclo com a mesma solução Grid/no-clip de Status) + "( Feito )" global para esperas de válvulas não calibradas em todas as operações (waitType=7) + Remoção da tip de Variação Térmica Necessária + Calibração BALDE como principal (específicos Balde + comuns) e TORNEIRA exclusiva (somente específicos Torneira) em EOL e Calibração Doméstica + Tempo restante em amarelo alinhado à direita do item Auto-Calibrar somente durante calibração em andamento + Link "( Feito )" em Status também para operações das guias Testes e Utilidades quando algum parâmetro de espera ainda estiver no valor original de fábrica (waitType=7) + Fix corte de mensagens no grupo 1. Estado (todas as informações alinhadas à direita com extensão livre até 4 caracteres de "Processo ou Ciclo", suporte completo a table/tbody e descendentes aninhados/Shadow DOM) + Atualização da tip de Inicializar (zera data/hora Última Atualização) + Diferenciação clara (lógica e tooltips) entre "Inicializar" (Firmeware: reset TOTAL da Flash) e "Restaurar TODOS os Parâmetros" (Grupo 5: apenas Grupos 6 a 10 e calibrações, preservando Firmeware) + Item "Auto-Calibrar" (EOL e Calibração) iniciado pelo botão alinhado aos checkboxes antes do rótulo + Respeito integral ao limite físico da bomba a seco (<= DelayBomba HW - 2 s = 28 s, zero pausas de reset) + Atualização dos tooltips + Calibração EOL Passo 2 (TeB) usando Bomba (zero compressor na EOL) + Espera Pós-Boia 30s pré-calibração (EOL e Esvaziar Tanque) com confirmação do calibrador + Coloração/limpeza de Status em conclusões de ciclos e utilidades + Utilidade "Esvaziar Tanque & Serpentina" usando Bomba (sem compressor) + Novo parâmetro calibrável "Tempo Esvaziar Serpentina ( Bomba )" na aba Calibração (bit 3) e Grupo 7 + Link "( Feito )" para antecipar espera conservadora (30s) de inicialização das válvulas em EOL e Calibração (waitType=7) + Espera Pós-Boia na Descarga como calibração assistida por confirmação do calibrador (rosa COLOR_CHK1) + Atualização de tooltips de Descarga/Utilidades + Fix definitivo dos checkboxes em EOL e Calibração dentro do Shadow DOM (listener change/click direto no checkbox + remoção do stopPropagation em fase de captura + fallback no input oculto) + Layout expandido de 1. Estado (mensagens alinhadas à direita ocupando até 6ch do fim de "Processo ou Ciclo", sem quebra de linha) + Alinhamento pixel-exato à esquerda de 2. Sensores & Feedback com 1. Estado + Checkboxes de pré-seleção e alteração em tempo real nos parâmetros de EOL e Calibração (substituindo ↳, desabilitando após conclusão, mantendo futuros editáveis durante execução) + Ordenação cronológica dos parâmetros EOL + Coloração imediata de TODOS os parâmetros coletados + Símbolo ✓ (+2 espaços) persistente nos parâmetros alterados na última calibração + Cancelamento imediato global no Status (( Reiniciar ) primeiro, ( Cancelar ) sempre depois e visível em 100% da EOL/Calibração) + POST direto /button/.../press com fallback + stopImmediatePropagation (sem abrir tooltip ao clicar Status piscante) + trava anti-pisca pós-cancelamento + Inversão/troca de tamanhos de fonte nos parâmetros numéricos (valor atual maior e em destaque vs. limites mínimo/máximo menores e discretos) + Renomeado "Última Calibração" para "Última Atualização" na guia Firmeware + Item "Última Calibração" + botão "Inicializar" no topo da guia Firmeware (atualização da memória Flash com valores iniciais cravados no código + feedback Inicializando.../Inicializado ✓) + Atualização de nomenclatura/links/tooltips (Pulso Bomba na Diluição substituindo Volume do Dispenser, Tempo Expulsão Balde [ TeB ] direto na EOL, Tc teórico via Ze com serpentina, Td bypass x serpentina) + Cálculo dinâmico exato de largura nas 2 colunas de 2. Sensores & Feedback (zero corte nos labels, folga mínima de 2ch até valores/checklists, 1ª coluna alinhada aos demais grupos, 2ª coluna com indentação de 3ch aproveitando espaço extra) + Layout responsivo em 2 colunas por categoria no grupo 2. Sensores & Feedback (Sensores à esquerda, Feedback à direita quando largura >= 640px) + Correção definitiva da ordem numérica 1..10 (suporte a ShadowRoot, cards por grupo, siblings planos, tabela rows e hosts Shadow DOM + CSS order + dedup wrapper) + Fix ordem estrita dos grupos (1. Estado sempre no topo + ordem numérica 1..10 imune à ordem de chegada SSE) + Troca posição/numeração dos grupos 1. Estado (topo) e 2. Sensores & Feedback (abaixo, recolhível/expansível iniciando expandido) + Push-button condicional "Apagar" (somente quando há calibração EC/CC=1, feedback Apagando.../Apagado ✓) + Calibração "Informar" meramente informativo idêntico à EOL + Todos os 8 itens de Calibração vinculados bidirecionalmente aos Grupos 6 e 9 + Fix links Firmeware + Delegação global em fase de captura imune a reciclagem Lit/tempo + Botão "Desligar Tudo" restrito exclusivamente aos 9 dispositivos da guia Testes + Emergência "Desligar Tudo" (amarelo) no topo de Testes + Calibração reordenada sem 1º separador + Status "Aguardando Calibração..." em âmbar + Link "Última Calibração ( Apagar )" em EOL e Calibração + Exclusividade Utilidades/Ciclos/EOL/Calibração + Bloqueio de edição de parâmetros durante operações + Blindagem anti-travamento de comandos (retry POST + Digest 401 + watchdog SSE /events c/ preservação de abas/grupos + cache de compactação anti-reflow) + "fluxo de água para descarte parou" + Configuração estilo Última Calibração (valor à direita amarelo) + EOL ordem (Configuração, Fonte Externa, Última Calibração, separador) + "fluxo de descarte parou" + Fix scroll centralizado na área livre abaixo dos grupos 1 e 2 + pulso de destaque + Fix links calibrável Grupo 6/Firmeware (normalização de espaços) + Nova ordem abas 3. Manutenção (Firmeware, EOL, Testes, Utilidades, Calibração) + Visibilidade/Bloqueio Local vs Remoto (modo=teste vs demais modos) + Taxa de Aquecimento (s/°C) substituindo Pr+Et+c_agua + Diâmetro Interno das Mangueiras (mm) e Comprimentos dos 3 trechos (cm) com volumes derivados informativos + Aba Calibração com rótulo fixo "Configuração: Com Serpentina" em amarelo (igual à EOL) + EOL Config em amarelo após Última Calibração + Zn Bomba & Torneira juntos na EOL + Fix separador Firmeware + Tips apenas por clique + Defaults (calibrável) com links + Fix estabilidade das tips (ignora auto-scroll de logs/cliques sintéticos; tip permanece aberto com mouse parado) + Aba Firmeware (10 físicas editáveis + 24 informativas) + Fix ordem abas Dev + Tips detalhadas e disparo por clique + Sem cabeçalho ESPHome + Estado fixo no topo + Calibração por Fonte/Serpentina + (opaco + separador) + Grupo Dev com abas horizontais + largura dos títulos sincronizada com o corpo + grupos recolhíveis empilhados + bloqueio remoto (ESPHome Web Server v3)
+// BChope@ v96 - Expansão padrão global da coluna de nomes de todos os parâmetros (zero cortes com "...") + aumento da fonte do botão "Restaurar" em 5. Params (Flash) + alinhamento tabular à direita dos valores temporários/coletados em EOL e Calibração (coluna uniforme 2ch à esquerda da coluna dos valores da Flash + correção do deslocamento :nth-child(3)) + Exibição em tempo real do valor sendo coletado na cor branca (na mesma posição 2ch à esquerda do valor ainda na Flash, sem riscá-lo enquanto em coleta) antes de virar verde com o valor antigo riscado ao concluir + Pré-visualização imediata dos valores coletados durante EOL e Calibração Doméstica (novo valor em verde à esquerda + 2ch de separação + valor ainda na Flash riscado e justificado à direita até commit ou cancelamento) + tooltip genérico de "( Feito )" para válvulas, pós-boia e enchimento pré-purga + Parágrafo adicional na seção "Obtenção" das dicas (tips) detalhando fórmulas, critérios teóricos e formas de obtenção de todas as variáveis de Firmeware (constantes, teóricas e calculadas) e parâmetros derivados dos Grupos 6 a 10 (mantendo intacta a estrutura de 3 seções) + renderização multiparágrafo limpa + clamp vertical do tooltip + Renomeado botão "Inicializar" na guia Firmeware para "Resetar Flash" (feedback Resetando.../Resetada ✓ e dicas atualizadas) + espaçamento extra de +2 caracteres (+2ch) em relação ao texto "Última Atualização" + Desativa automaticamente o switch "Auto-Calibrar" (EOL e Calibração Doméstica) quando nenhum parâmetro aplicável à Fonte Externa selecionada está ativo (mantendo-o habilitado apenas se já estiver em execução) + Dicas (tips) de todos os parâmetros (EOL, Calibração, Firmeware e Grupos 6 a 10) estruturadas em 3 seções visuais com linha horizontal divisória e títulos destacados: "Descrição", "Obtenção" e "Utilidade" + Alinhamento pixel-exato de HIDRÁULICA e PNEUMÁTICO com a borda visual pintada do switch Auto-Calibrar (ignorando wrappers transparentes do Shadow DOM + cache do offset em OFF) + Remoção de todas as siglas de parâmetros na tela, mensagens e tooltips + Revisão completa das dicas (tips) dos parâmetros de calibração com parágrafo dedicado à sua utilidade (cálculos e processos: ciclos, utilidades, testes e calibrações) + Grupos 6 a 10 com parâmetros calibráveis estritamente informativos (sem edição/Restaurar) + Editáveis sempre no TOPO de cada grupo (incluindo os 7 parâmetros físicos que mudam na troca de dispositivos e afetam cálculos/execução: mangueiras, comprimentos de trechos, Temp. Máx. HW e Delays Bomba/Compressor HW; excluindo parâmetros físicos que não afetam execução) + Separador visual entre editáveis e informativos nos Grupos 6, 8, 9, 10 e Firmeware + Tempo de Descarga [ Td ] movido da EOL (bypass) para Calibração Doméstica (com serpentina, bit 2, 6 itens / mask 63; EOL 13 itens / mask 8191) + Grupo 6 Tempo de Descarga exibindo Td real com serpentina com link bidirecional para Calibração + Renomeado "fluxo de água para descarte parou" para "fluxo no descarte parou" em EOL e Calibração + Alinhamento pixel-exato de HIDRÁULICA e PNEUMÁTICO com o switch/checkbox de Auto-Calibrar + Alinhamento dos itens de parâmetros de EOL e Calibração com os itens padrão dos Grupos 1 e 2 + Ordem cronológica 100% espelhada na Calibração Doméstica (PNEUMÁTICO -> HIDRÁULICA) + Auditoria estrita Primários vs Indiretos nas Calibrações: Calibração Doméstica enxuta com apenas 5 parâmetros primários efetivamente medidos (Tc Bomba/Torneira, Esvaziar Serpentina, Tes, Tfs_ar; bits 0..4, mask 31), movendo Ze Bomba/Torneira e Vs exclusivamente para o Grupo 6 (calculados automaticamente) + Novo item Tempo de Descarga no Grupo 6 fechando 100% dos links bidirecionais da EOL (14/14) e Calibração (5/5) + Links completos em todos os parâmetros indiretos (Ze, Pa, Vs, Pulsos de Diluição, Ls/Ds Default) + Abordagem 2 para Redução de Vazão por Atrito (Pa): removida da Flash, da aba Firmeware e da aba Calibração (8 itens individuais bits 0..7, mask 255), mantida somente como telemetria calculada de diagnóstico (1 - Ze/Zn) somente leitura no Grupo 6 + Bits individuais independentes (0..9, mask 1023) para TODOS os 10 itens de Calibração (fim do acoplamento Tc/Ze/Pa) + Alinhamento pixel-exato à esquerda dos títulos HIDRÁULICA e PNEUMÁTICO com os checkboxes dos parâmetros + Separador superior idêntico acima de HIDRÁULICA e PNEUMÁTICO em EOL e Calibração + Títulos "HIDRÁULICA" e "PNEUMÁTICO" em amarelo (#ffd54f) alinhados à esquerda (16px) com os checkboxes dos parâmetros, checkbox mestre à direita do título + tooltips dedicados + remoção robusta de [EOL]/[Cal] + proteção anti-reciclagem Lit em Restaurar e seções + Secagem pneumática orientada a tempos calibrados (TeB via compressor, Tsq por blocos acumulativos c/ "( +1 Bloco )" waitType=8, Tes e Tfs_ar em passada única de 2 cliques) + Remoção de Qn/Divisores/Fator Renovação Ar/Margem Fluxo Torneira + Títulos "Hidráulica" e "Pneumático" com checkboxes mestre tri-state (respeitando Fonte Externa e travamento progressivo) em EOL e Calibração Doméstica + Remoção da telemetria dinâmica "Tempo de Aquecimento [ t ]" da aba EOL (confirmando também remoção de "Variação Térmica Necessária") + Fix definitivo de corte em 1. Estado (Operação, Passo e Processo ou Ciclo com a mesma solução Grid/no-clip de Status) + "( Feito )" global para esperas de válvulas não calibradas em todas as operações (waitType=7) + Remoção da tip de Variação Térmica Necessária + Calibração BALDE como principal (específicos Balde + comuns) e TORNEIRA exclusiva (somente específicos Torneira) em EOL e Calibração Doméstica + Tempo restante em amarelo alinhado à direita do item Auto-Calibrar somente durante calibração em andamento + Link "( Feito )" em Status também para operações das guias Testes e Utilidades quando algum parâmetro de espera ainda estiver no valor original de fábrica (waitType=7) + Fix corte de mensagens no grupo 1. Estado (todas as informações alinhadas à direita com extensão livre até 4 caracteres de "Processo ou Ciclo", suporte completo a table/tbody e descendentes aninhados/Shadow DOM) + Atualização da tip de Inicializar (zera data/hora Última Atualização) + Diferenciação clara (lógica e tooltips) entre "Inicializar" (Firmeware: reset TOTAL da Flash) e "Restaurar TODOS os Parâmetros" (Grupo 5: apenas Grupos 6 a 10 e calibrações, preservando Firmeware) + Item "Auto-Calibrar" (EOL e Calibração) iniciado pelo botão alinhado aos checkboxes antes do rótulo + Respeito integral ao limite físico da bomba a seco (<= DelayBomba HW - 2 s = 28 s, zero pausas de reset) + Atualização dos tooltips + Calibração EOL Passo 2 (TeB) usando Bomba (zero compressor na EOL) + Espera Pós-Boia 30s pré-calibração (EOL e Esvaziar Tanque) com confirmação do calibrador + Coloração/limpeza de Status em conclusões de ciclos e utilidades + Utilidade "Esvaziar Tanque & Serpentina" usando Bomba (sem compressor) + Novo parâmetro calibrável "Tempo Esvaziar Serpentina ( Bomba )" na aba Calibração (bit 3) e Grupo 7 + Link "( Feito )" para antecipar espera conservadora (30s) de inicialização das válvulas em EOL e Calibração (waitType=7) + Espera Pós-Boia na Descarga como calibração assistida por confirmação do calibrador (rosa COLOR_CHK1) + Atualização de tooltips de Descarga/Utilidades + Fix definitivo dos checkboxes em EOL e Calibração dentro do Shadow DOM (listener change/click direto no checkbox + remoção do stopPropagation em fase de captura + fallback no input oculto) + Layout expandido de 1. Estado (mensagens alinhadas à direita ocupando até 6ch do fim de "Processo ou Ciclo", sem quebra de linha) + Alinhamento pixel-exato à esquerda de 2. Sensores & Feedback com 1. Estado + Checkboxes de pré-seleção e alteração em tempo real nos parâmetros de EOL e Calibração (substituindo ↳, desabilitando após conclusão, mantendo futuros editáveis durante execução) + Ordenação cronológica dos parâmetros EOL + Coloração imediata de TODOS os parâmetros coletados + Símbolo ✓ (+2 espaços) persistente nos parâmetros alterados na última calibração + Cancelamento imediato global no Status (( Reiniciar ) primeiro, ( Cancelar ) sempre depois e visível em 100% da EOL/Calibração) + POST direto /button/.../press com fallback + stopImmediatePropagation (sem abrir tooltip ao clicar Status piscante) + trava anti-pisca pós-cancelamento + Inversão/troca de tamanhos de fonte nos parâmetros numéricos (valor atual maior e em destaque vs. limites mínimo/máximo menores e discretos) + Renomeado "Última Calibração" para "Última Atualização" na guia Firmeware + Item "Última Calibração" + botão "Inicializar" no topo da guia Firmeware (atualização da memória Flash com valores iniciais cravados no código + feedback Inicializando.../Inicializado ✓) + Atualização de nomenclatura/links/tooltips (Pulso Bomba na Diluição substituindo Volume do Dispenser, Tempo Expulsão Balde [ TeB ] direto na EOL, Tc teórico via Ze com serpentina, Td bypass x serpentina) + Cálculo dinâmico exato de largura nas 2 colunas de 2. Sensores & Feedback (zero corte nos labels, folga mínima de 2ch até valores/checklists, 1ª coluna alinhada aos demais grupos, 2ª coluna com indentação de 3ch aproveitando espaço extra) + Layout responsivo em 2 colunas por categoria no grupo 2. Sensores & Feedback (Sensores à esquerda, Feedback à direita quando largura >= 640px) + Correção definitiva da ordem numérica 1..10 (suporte a ShadowRoot, cards por grupo, siblings planos, tabela rows e hosts Shadow DOM + CSS order + dedup wrapper) + Fix ordem estrita dos grupos (1. Estado sempre no topo + ordem numérica 1..10 imune à ordem de chegada SSE) + Troca posição/numeração dos grupos 1. Estado (topo) e 2. Sensores & Feedback (abaixo, recolhível/expansível iniciando expandido) + Push-button condicional "Apagar" (somente quando há calibração EC/CC=1, feedback Apagando.../Apagado ✓) + Calibração "Informar" meramente informativo idêntico à EOL + Todos os 8 itens de Calibração vinculados bidirecionalmente aos Grupos 6 e 9 + Fix links Firmeware + Delegação global em fase de captura imune a reciclagem Lit/tempo + Botão "Desligar Tudo" restrito exclusivamente aos 9 dispositivos da guia Testes + Emergência "Desligar Tudo" (amarelo) no topo de Testes + Calibração reordenada sem 1º separador + Status "Aguardando Calibração..." em âmbar + Link "Última Calibração ( Apagar )" em EOL e Calibração + Exclusividade Utilidades/Ciclos/EOL/Calibração + Bloqueio de edição de parâmetros durante operações + Blindagem anti-travamento de comandos (retry POST + Digest 401 + watchdog SSE /events c/ preservação de abas/grupos + cache de compactação anti-reflow) + "fluxo de água para descarte parou" + Configuração estilo Última Calibração (valor à direita amarelo) + EOL ordem (Configuração, Fonte Externa, Última Calibração, separador) + "fluxo de descarte parou" + Fix scroll centralizado na área livre abaixo dos grupos 1 e 2 + pulso de destaque + Fix links calibrável Grupo 6/Firmeware (normalização de espaços) + Nova ordem abas 3. Manutenção (Firmeware, EOL, Testes, Utilidades, Calibração) + Visibilidade/Bloqueio Local vs Remoto (modo=teste vs demais modos) + Taxa de Aquecimento (s/°C) substituindo Pr+Et+c_agua + Diâmetro Interno das Mangueiras (mm) e Comprimentos dos 3 trechos (cm) com volumes derivados informativos + Aba Calibração com rótulo fixo "Configuração: Com Serpentina" em amarelo (igual à EOL) + EOL Config em amarelo após Última Calibração + Zn Bomba & Torneira juntos na EOL + Fix separador Firmeware + Tips apenas por clique + Defaults (calibrável) com links + Fix estabilidade das tips (ignora auto-scroll de logs/cliques sintéticos; tip permanece aberto com mouse parado) + Aba Firmeware (10 físicas editáveis + 24 informativas) + Fix ordem abas Dev + Tips detalhadas e disparo por clique + Sem cabeçalho ESPHome + Estado fixo no topo + Calibração por Fonte/Serpentina + (opaco + separador) + Grupo Dev com abas horizontais + largura dos títulos sincronizada com o corpo + grupos recolhíveis empilhados + bloqueio remoto (ESPHome Web Server v3)
 (function() {
   const LOCAL_HOSTS = new Set(['192.168.31.86', 'localhost', '127.0.0.1', 'bchope.local']);
   const isRemoteAccess = !LOCAL_HOSTS.has((window.location.hostname || '').toLowerCase());
@@ -459,6 +459,16 @@
       '.bchope-param-ok { ' +
         'display: inline !important; white-space: pre !important; font-weight: 700 !important; ' +
         'color: #81c784 !important; user-select: none !important; pointer-events: none !important; ' +
+      '} ' +
+      '.bchope-cal-new { ' +
+        'display: inline !important; margin-left: auto !important; margin-right: 2ch !important; ' +
+        'padding-left: 8px !important; padding-right: 0 !important; flex: 0 0 auto !important; ' +
+        'white-space: nowrap !important; text-align: right !important; color: #81c784 !important; ' +
+        'font-weight: 600 !important; text-decoration: none !important; ' +
+        'user-select: none !important; pointer-events: none !important; ' +
+      '} ' +
+      '.bchope-cal-new[data-mode="live"] { ' +
+        'color: #ffffff !important; ' +
       '}';
     container.appendChild(st);
   }
@@ -2117,6 +2127,7 @@
         el.style.setProperty('line-height', isNumBox ? '21px' : '20px', 'important');
         el.style.setProperty('box-sizing', 'border-box', 'important');
       } else if (tag === 'button') {
+        if (el.dataset && el.dataset.bchopeBigBtn === '1') return;
         el.style.setProperty('height', '20px', 'important');
         el.style.setProperty('min-height', '20px', 'important');
         el.style.setProperty('max-height', '22px', 'important');
@@ -2168,7 +2179,7 @@
     row.style.setProperty('align-items', 'center', 'important');
 
     row.querySelectorAll('td, th, div, span, label, input, button').forEach(el => {
-      if (el.classList && (el.classList.contains('bchope-cal-date') || el.classList.contains('bchope-caret') || el.classList.contains('bchope-calibravel-tag') || el.classList.contains('bchope-calibravel-word') || el.classList.contains('bchope-informar-u') || el.classList.contains('bchope-done-link') || el.classList.contains('bchope-restart-link') || el.classList.contains('bchope-cancel-link') || el.classList.contains('bchope-op-timer') || el.classList.contains('bchope-eol-cfg-hi') || el.classList.contains('bchope-apagar-tag') || el.classList.contains('bchope-apagar-link') || el.classList.contains('bchope-apagar-btn') || el.classList.contains('bchope-param-chk') || el.classList.contains('bchope-sec-chk') || el.classList.contains('bchope-more-block-link') || el.classList.contains('bchope-param-ok') || el.classList.contains('bchope-cal-rem'))) return;
+      if (el.classList && (el.classList.contains('bchope-cal-date') || el.classList.contains('bchope-caret') || el.classList.contains('bchope-calibravel-tag') || el.classList.contains('bchope-calibravel-word') || el.classList.contains('bchope-informar-u') || el.classList.contains('bchope-done-link') || el.classList.contains('bchope-restart-link') || el.classList.contains('bchope-cancel-link') || el.classList.contains('bchope-op-timer') || el.classList.contains('bchope-eol-cfg-hi') || el.classList.contains('bchope-apagar-tag') || el.classList.contains('bchope-apagar-link') || el.classList.contains('bchope-apagar-btn') || el.classList.contains('bchope-param-chk') || el.classList.contains('bchope-sec-chk') || el.classList.contains('bchope-more-block-link') || el.classList.contains('bchope-param-ok') || el.classList.contains('bchope-cal-rem') || el.classList.contains('bchope-cal-new'))) return;
       compactInnerControl(el);
     });
     // Também compacta custom elements filhos que possuam shadowRoot (ex: esp-switch, esp-number, esp-button)
@@ -3515,7 +3526,21 @@
         btn.style.setProperty('text-transform', 'none', 'important');
       }
       if (isResetAll) {
+        btn.dataset.bchopeBigBtn = '1';
         btn.title = 'Restaura apenas os Grupos 6 a 10, medições empíricas e calibrações (EOL/Doméstica), preservando as dimensões físicas e constantes da guia Firmeware.';
+        const lblFs = row ? (parseFloat(getComputedStyle(row).fontSize) || 14) : 14;
+        const targetFs = Math.max(14.5, Math.round(lblFs * 10) / 10);
+        btn.style.setProperty('font-size', `${targetFs}px`, 'important');
+        btn.style.setProperty('font-weight', '500', 'important');
+        btn.style.setProperty('height', '24px', 'important');
+        btn.style.setProperty('min-height', '24px', 'important');
+        btn.style.setProperty('max-height', '25px', 'important');
+        btn.style.setProperty('line-height', '22px', 'important');
+        btn.style.setProperty('padding', '0 8px', 'important');
+        btn.querySelectorAll('span, div').forEach(ch => {
+          ch.style.setProperty('font-size', `${targetFs}px`, 'important');
+          ch.style.setProperty('font-weight', '500', 'important');
+        });
       }
     });
   }
@@ -3594,6 +3619,16 @@
         if (oldChk) oldChk.remove();
         const oldOk = row.querySelector('.bchope-param-ok');
         if (oldOk) oldOk.remove();
+        const oldNew = row.querySelector('.bchope-cal-new');
+        if (oldNew) oldNew.remove();
+        Array.from(row.children || []).forEach(c => {
+          delete c.dataset.bchopeFlashColW;
+          c.style.removeProperty('text-decoration');
+          c.style.removeProperty('text-decoration-thickness');
+          c.style.removeProperty('opacity');
+          c.style.removeProperty('min-width');
+          c.style.removeProperty('margin-right');
+        });
       }
       if (!isReset && row.dataset.bchopeResetRow === '1') {
         delete row.dataset.bchopeResetRow;
@@ -3741,36 +3776,64 @@
         });
       }
 
-      if (isCycleRow) {
-        // Expande a 1ª coluna dos itens do grupo 4. Ciclos para que "( Tempo —  30:17 min )" nunca seja cortado
+      const isTopFixedRow = !!(row.closest && row.closest('.bchope-top-sticky')) || row.classList.contains('bchope-top-sticky-row') ||
+        txt.startsWith('Processo ou Ciclo') || (txt.startsWith('Operação') && !txt.startsWith('Operações')) ||
+        (txt === 'Passo' || txt.startsWith('Passo ')) || (txt.startsWith('Status') && !txt.startsWith('Status &')) ||
+        SENSORS_COL_LEFT.some(k => txt.startsWith(k)) || SENSORS_COL_RIGHT.some(k => txt.startsWith(k));
+
+      if (!isTopFixedRow && !isReset && !isTempo && !isEolInfoSub && !isStatusSub && !isCalSectionHeader && !isAutoCalCmd && !isEolInfoHeader) {
+        // Expande o espaço da coluna de nomes para TODOS os parâmetros/itens (elimina cortes "..." aproveitando o espaço livre)
         const rowDisp = getComputedStyle(row).display;
         const cells = Array.from(row.children);
-        if (rowDisp.includes('grid')) {
-          if (cells.length >= 3) {
-            row.style.setProperty('grid-template-columns', 'auto 1fr auto', 'important');
-          } else if (cells.length === 2) {
-            row.style.setProperty('grid-template-columns', '1fr auto', 'important');
-          }
-        }
-        cells.forEach((cell, idx) => {
-          const hasSwitch = !!cell.querySelector('input, button, [role="switch"], [class*="switch"], [class*="toggle"]') || (idx === cells.length - 1 && cells.length >= 2);
-          if (hasSwitch) {
-            cell.style.setProperty('flex', '0 0 auto', 'important');
-            cell.style.setProperty('width', 'auto', 'important');
-            cell.style.setProperty('min-width', '0', 'important');
-          } else {
-            const cText = (cell.textContent || '').trim();
-            if (cText.length > 0) {
-              cell.style.setProperty('flex', '1 1 auto', 'important');
-              cell.style.setProperty('width', 'auto', 'important');
-              cell.style.setProperty('min-width', '330px', 'important');
-              cell.style.setProperty('max-width', 'none', 'important');
-              cell.style.setProperty('overflow', 'visible', 'important');
-              cell.style.setProperty('text-overflow', 'clip', 'important');
-              cell.style.setProperty('white-space', 'nowrap', 'important');
+        if (cells.length >= 2) {
+          if (rowDisp.includes('grid')) {
+            if (cells.length >= 3) {
+              row.style.setProperty('grid-template-columns', 'auto minmax(0, 1fr) auto', 'important');
+            } else {
+              row.style.setProperty('grid-template-columns', 'minmax(0, 1fr) auto', 'important');
             }
           }
-        });
+          const labelIdx = cells.length >= 3 ? 1 : 0;
+          const ctrlIdx = cells.length - 1;
+          const labelCell = cells[labelIdx];
+          const ctrlCell = cells[ctrlIdx];
+
+          if (labelCell && labelCell !== ctrlCell) {
+            labelCell.style.setProperty('flex', '1 1 auto', 'important');
+            labelCell.style.setProperty('width', 'auto', 'important');
+            labelCell.style.setProperty('min-width', isCycleRow ? '330px' : '0', 'important');
+            labelCell.style.setProperty('max-width', 'none', 'important');
+            labelCell.style.setProperty('overflow', 'visible', 'important');
+            labelCell.style.setProperty('text-overflow', 'clip', 'important');
+            labelCell.style.setProperty('white-space', 'nowrap', 'important');
+            labelCell.style.setProperty('padding-right', '14px', 'important');
+            const unclipLabelDeep = (node) => {
+              if (!node) return;
+              Array.from(node.children || []).forEach(ch => {
+                if (ch.nodeType !== 1) return;
+                if (ch.classList && ch.classList.contains('bchope-apagar-btn')) return;
+                ch.style.setProperty('max-width', 'none', 'important');
+                ch.style.setProperty('overflow', 'visible', 'important');
+                ch.style.setProperty('text-overflow', 'clip', 'important');
+                ch.style.setProperty('white-space', 'nowrap', 'important');
+                unclipLabelDeep(ch);
+                if (ch.shadowRoot) unclipLabelDeep(ch.shadowRoot);
+              });
+            };
+            unclipLabelDeep(labelCell);
+            if (labelCell.shadowRoot) unclipLabelDeep(labelCell.shadowRoot);
+          }
+
+          if (ctrlCell && ctrlCell !== labelCell) {
+            ctrlCell.style.setProperty('flex', '0 0 auto', 'important');
+            ctrlCell.style.setProperty('width', 'auto', 'important');
+            ctrlCell.style.setProperty('min-width', '0', 'important');
+            ctrlCell.style.setProperty('max-width', 'none', 'important');
+            ctrlCell.style.setProperty('justify-self', 'end', 'important');
+            ctrlCell.style.setProperty('text-align', 'right', 'important');
+            ctrlCell.style.setProperty('white-space', 'nowrap', 'important');
+          }
+        }
       }
 
       if (isConfigInfoRow) {
@@ -4034,26 +4097,42 @@
         if (!row.dataset.bchopeParamAlignedPad) {
           row.style.setProperty('padding-left', '44px', 'important');
         }
-        row.style.setProperty('padding-right', '8px', 'important');
-        const cells = Array.from(row.children);
+        row.style.setProperty('padding-right', '16px', 'important');
+        const cells = Array.from(row.children).filter(c => !(c.classList && c.classList.contains('bchope-cal-new')));
+        const hasNewPreview = !!row.querySelector('.bchope-cal-new');
         const paramKeyNorm = normalizeSpaces(row.dataset.bchopeCalParamKey || '');
         const calDef = CAL_TO_PARAM_BY_NORM[paramKeyNorm] || null;
         const labelIdx = cells.length >= 3 ? 1 : 0;
         cells.forEach((cell, idx) => {
-          cell.style.setProperty('width', 'auto', 'important');
           cell.style.setProperty('padding-left', '0', 'important');
           cell.style.setProperty('white-space', 'nowrap', 'important');
           if (idx === cells.length - 1) {
-            cell.style.setProperty('margin-left', 'auto', 'important');
+            cell.style.setProperty('display', 'inline-flex', 'important');
+            cell.style.setProperty('align-items', 'center', 'important');
+            cell.style.setProperty('justify-content', 'flex-end', 'important');
+            cell.style.setProperty('margin-left', hasNewPreview ? '0' : 'auto', 'important');
+            cell.style.setProperty('margin-right', '0', 'important');
             cell.style.setProperty('text-align', 'right', 'important');
-            cell.style.setProperty('padding-left', '8px', 'important');
+            cell.style.setProperty('padding-left', '0', 'important');
             cell.style.setProperty('padding-right', '0', 'important');
+            if (!cell.dataset.bchopeFlashColW) {
+              cell.style.setProperty('width', 'auto', 'important');
+            }
+            Array.from(cell.children || []).forEach(ch => {
+              if (ch.nodeType === 1) {
+                ch.style.setProperty('margin-right', '0', 'important');
+                ch.style.setProperty('padding-right', '0', 'important');
+              }
+            });
           } else if (idx === labelIdx) {
+            cell.style.setProperty('width', 'auto', 'important');
+            cell.style.setProperty('max-width', 'none', 'important');
             cell.style.setProperty('display', 'inline-flex', 'important');
             cell.style.setProperty('align-items', 'center', 'important');
             cell.style.setProperty('margin-left', '0', 'important');
             cell.style.setProperty('text-align', 'left', 'important');
             cell.style.setProperty('overflow', 'visible', 'important');
+            cell.style.setProperty('text-overflow', 'clip', 'important');
             if (calDef) {
               const canNav = !calDef.tab || isTabVisible(calDef.tab);
               cell.dataset.bchopeGroupBound = 'cal-to-param';
@@ -4500,6 +4579,7 @@
     if (!rows.length) return;
 
     let calFlags = null;
+    const calPreviewMap = {};
     let eolEstText = '';
     let calEstText = '';
     let fwUltimaRow = null;
@@ -4598,6 +4678,25 @@
             stStr: stStr,
             st: Array.from(stStr).map(ch => parseInt(ch, 10) || 0)
           };
+        }
+        row.style.setProperty('display', 'none', 'important');
+      } else if (raw.startsWith('Cal UI Preview')) {
+        const pCells = Array.from(row.children || []);
+        const pValTxt = (pCells.length > 1 ? (pCells[pCells.length - 1].textContent || '') : raw.replace(/^Cal UI Preview\s*/, '')).trim();
+        if (pValTxt && pValTxt !== '—' && pValTxt !== 'unknown') {
+          pValTxt.split('|').forEach(pair => {
+            const eq = pair.indexOf('=');
+            const til = pair.indexOf('~');
+            const sep = (eq > 0 && (til < 0 || eq < til)) ? eq : til;
+            if (sep > 0) {
+              const isLive = (pair[sep] === '~');
+              const idxNum = parseInt(pair.slice(0, sep), 10);
+              const valStr = pair.slice(sep + 1).trim();
+              if (!Number.isNaN(idxNum) && valStr) {
+                calPreviewMap[idxNum] = { val: valStr, live: isLive };
+              }
+            }
+          });
         }
         row.style.setProperty('display', 'none', 'important');
       } else if (raw.startsWith('EOL Sel Mask')) {
@@ -4912,7 +5011,7 @@
             valCell.appendChild(doneLink);
           }
           doneLink.title = anyRunning
-            ? 'Clique se as válvulas já pararam de atuar para antecipar o início da calibração'
+            ? 'Parâmetro de espera ainda não calibrado: clique para confirmar que a etapa (válvulas, pós-boia ou enchimento) já concluiu e avançar imediatamente'
             : 'Parâmetro de espera ainda não calibrado (valor original): clique para confirmar que a espera não é mais necessária e avançar imediatamente';
           doneLink.style.setProperty('color', COLOR_UPDATED, 'important');
           doneLink.style.setProperty('cursor', doneJustClicked ? 'wait' : 'pointer', 'important');
@@ -5180,7 +5279,7 @@
     const paintDeepColor = (node, color) => {
       if (!node) return;
       if (node.nodeType === 1) {
-        if (node.classList && (node.classList.contains('bchope-param-ok') || node.classList.contains('bchope-param-chk'))) return;
+        if (node.classList && (node.classList.contains('bchope-param-ok') || node.classList.contains('bchope-param-chk') || node.classList.contains('bchope-cal-new'))) return;
         if (color) node.style.setProperty('color', color, 'important');
         else node.style.removeProperty('color');
       }
@@ -5189,6 +5288,24 @@
         Array.from(node.children).forEach(ch => paintDeepColor(ch, color));
       }
     };
+
+    // Mede a maior largura entre os valores atuais da Flash por guia (EOL / Calibração)
+    // para que TODOS os valores temporários/coletados fiquem rigorosamente alinhados à direita em coluna única (2ch à esquerda)
+    const maxFlashValW = { eol: 0, cal: 0 };
+    rows.forEach(row => {
+      if (row.dataset.bchopeCalParamRow !== '1') return;
+      const keyNorm = normalizeSpaces(row.dataset.bchopeCalParamKey || '');
+      const def = PARAM_DEFS.find(d => normalizeSpaces(d.key) === keyNorm);
+      if (!def) return;
+      const cells = Array.from(row.children).filter(c => !(c.classList && c.classList.contains('bchope-cal-new')));
+      const vc = cells.length >= 2 ? cells[cells.length - 1] : null;
+      if (!vc) return;
+      const vTxt = normalizeSpaces(vc.textContent || '');
+      if (vTxt) {
+        const w = Math.ceil(measureTextPx(vTxt, vc)) + 2;
+        if (w > maxFlashValW[def.kind]) maxFlashValW[def.kind] = w;
+      }
+    });
 
     rows.forEach(row => {
       if (row.dataset.bchopeCalParamRow !== '1') return;
@@ -5209,8 +5326,9 @@
       const showLastOk = !thisRunning && !def.ignored && ((lastChangedMask & (1 << def.okBit)) !== 0);
 
       // 4A. Garante checkbox à esquerda do nome na célula de rótulo (substituindo "↳")
-      const cells = Array.from(row.children);
+      const cells = Array.from(row.children).filter(c => !(c.classList && c.classList.contains('bchope-cal-new')));
       const labelCell = cells.length >= 3 ? cells[1] : (cells[0] || row);
+      const valCell = cells.length >= 2 ? cells[cells.length - 1] : null;
       if (labelCell) {
         let chk = labelCell.querySelector('.bchope-param-chk');
         if (!chk) {
@@ -5294,6 +5412,81 @@
       if (chkEl) {
         const acc = (stVal === 1) ? COLOR_UPDATED : (stVal === 2 ? COLOR_CANCELLED : (def.assistedColor || '#03a9f4'));
         chkEl.style.setProperty('accent-color', acc, 'important');
+      }
+
+      // 4D. Pré-visualização imediata (branco = sendo coletado em tempo real; verde = coletado, riscando o valor ainda na Flash 2ch à direita)
+      const prevEntry = (thisRunning && !def.ignored && Object.prototype.hasOwnProperty.call(calPreviewMap, def.idx))
+        ? calPreviewMap[def.idx]
+        : null;
+      const showDonePrev = !!(prevEntry && !prevEntry.live && stVal === 1);
+      const showLivePrev = !!(prevEntry && prevEntry.live && stVal === 0);
+      if (valCell && (showDonePrev || showLivePrev)) {
+        let newSpan = row.querySelector('.bchope-cal-new');
+        if (!newSpan) {
+          newSpan = document.createElement('span');
+          newSpan.className = 'bchope-cal-new';
+          row.insertBefore(newSpan, valCell);
+        } else if (newSpan.nextElementSibling !== valCell) {
+          row.insertBefore(newSpan, valCell);
+        }
+        newSpan.dataset.mode = showLivePrev ? 'live' : 'done';
+        newSpan.title = showLivePrev
+          ? 'Valor sendo coletado em tempo real'
+          : 'Novo valor coletado (será gravado na Flash ao concluir a calibração)';
+        if (newSpan.textContent !== prevEntry.val) newSpan.textContent = prevEntry.val;
+        valCell.style.setProperty('margin-left', '0', 'important');
+        valCell.style.setProperty('margin-right', '0', 'important');
+        valCell.style.setProperty('padding-left', '0', 'important');
+        valCell.style.setProperty('padding-right', '0', 'important');
+        if (showDonePrev) {
+          valCell.style.setProperty('text-decoration', 'line-through', 'important');
+          valCell.style.setProperty('text-decoration-thickness', '1.5px', 'important');
+          valCell.style.setProperty('color', '#b0bec5', 'important');
+          valCell.style.setProperty('opacity', '0.78', 'important');
+          valCell.querySelectorAll('*').forEach(ch => {
+            ch.style.setProperty('text-decoration', 'line-through', 'important');
+            ch.style.setProperty('text-decoration-thickness', '1.5px', 'important');
+            ch.style.setProperty('color', '#b0bec5', 'important');
+          });
+        } else {
+          valCell.style.removeProperty('text-decoration');
+          valCell.style.removeProperty('text-decoration-thickness');
+          valCell.style.removeProperty('opacity');
+          valCell.querySelectorAll('*').forEach(ch => {
+            ch.style.removeProperty('text-decoration');
+            ch.style.removeProperty('text-decoration-thickness');
+          });
+        }
+      } else {
+        const oldNewSpan = row.querySelector('.bchope-cal-new');
+        if (oldNewSpan) oldNewSpan.remove();
+        if (valCell) {
+          valCell.style.setProperty('margin-left', 'auto', 'important');
+          valCell.style.setProperty('margin-right', '0', 'important');
+          valCell.style.setProperty('padding-left', '0', 'important');
+          valCell.style.setProperty('padding-right', '0', 'important');
+          valCell.style.removeProperty('text-decoration');
+          valCell.style.removeProperty('text-decoration-thickness');
+          valCell.style.removeProperty('opacity');
+          valCell.querySelectorAll('*').forEach(ch => {
+            ch.style.removeProperty('text-decoration');
+            ch.style.removeProperty('text-decoration-thickness');
+          });
+        }
+      }
+      if (valCell) {
+        const colW = maxFlashValW[def.kind] || 0;
+        if (colW > 0) {
+          valCell.dataset.bchopeFlashColW = String(colW);
+          valCell.style.setProperty('display', 'inline-flex', 'important');
+          valCell.style.setProperty('align-items', 'center', 'important');
+          valCell.style.setProperty('justify-content', 'flex-end', 'important');
+          valCell.style.setProperty('flex', `0 0 ${colW}px`, 'important');
+          valCell.style.setProperty('width', `${colW}px`, 'important');
+          valCell.style.setProperty('min-width', `${colW}px`, 'important');
+          valCell.style.setProperty('max-width', 'none', 'important');
+          valCell.style.setProperty('text-align', 'right', 'important');
+        }
       }
     });
 
