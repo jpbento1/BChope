@@ -1,4 +1,4 @@
-// BChope@ v96 - Expansão padrão global da coluna de nomes de todos os parâmetros (zero cortes com "...") + aumento da fonte do botão "Restaurar" em 5. Params (Flash) + alinhamento tabular à direita dos valores temporários/coletados em EOL e Calibração (coluna uniforme 2ch à esquerda da coluna dos valores da Flash + correção do deslocamento :nth-child(3)) + Exibição em tempo real do valor sendo coletado na cor branca (na mesma posição 2ch à esquerda do valor ainda na Flash, sem riscá-lo enquanto em coleta) antes de virar verde com o valor antigo riscado ao concluir + Pré-visualização imediata dos valores coletados durante EOL e Calibração Doméstica (novo valor em verde à esquerda + 2ch de separação + valor ainda na Flash riscado e justificado à direita até commit ou cancelamento) + tooltip genérico de "( Feito )" para válvulas, pós-boia e enchimento pré-purga + Parágrafo adicional na seção "Obtenção" das dicas (tips) detalhando fórmulas, critérios teóricos e formas de obtenção de todas as variáveis de Firmeware (constantes, teóricas e calculadas) e parâmetros derivados dos Grupos 6 a 10 (mantendo intacta a estrutura de 3 seções) + renderização multiparágrafo limpa + clamp vertical do tooltip + Renomeado botão "Inicializar" na guia Firmeware para "Resetar Flash" (feedback Resetando.../Resetada ✓ e dicas atualizadas) + espaçamento extra de +2 caracteres (+2ch) em relação ao texto "Última Atualização" + Desativa automaticamente o switch "Auto-Calibrar" (EOL e Calibração Doméstica) quando nenhum parâmetro aplicável à Fonte Externa selecionada está ativo (mantendo-o habilitado apenas se já estiver em execução) + Dicas (tips) de todos os parâmetros (EOL, Calibração, Firmeware e Grupos 6 a 10) estruturadas em 3 seções visuais com linha horizontal divisória e títulos destacados: "Descrição", "Obtenção" e "Utilidade" + Alinhamento pixel-exato de HIDRÁULICA e PNEUMÁTICO com a borda visual pintada do switch Auto-Calibrar (ignorando wrappers transparentes do Shadow DOM + cache do offset em OFF) + Remoção de todas as siglas de parâmetros na tela, mensagens e tooltips + Revisão completa das dicas (tips) dos parâmetros de calibração com parágrafo dedicado à sua utilidade (cálculos e processos: ciclos, utilidades, testes e calibrações) + Grupos 6 a 10 com parâmetros calibráveis estritamente informativos (sem edição/Restaurar) + Editáveis sempre no TOPO de cada grupo (incluindo os 7 parâmetros físicos que mudam na troca de dispositivos e afetam cálculos/execução: mangueiras, comprimentos de trechos, Temp. Máx. HW e Delays Bomba/Compressor HW; excluindo parâmetros físicos que não afetam execução) + Separador visual entre editáveis e informativos nos Grupos 6, 8, 9, 10 e Firmeware + Tempo de Descarga [ Td ] movido da EOL (bypass) para Calibração Doméstica (com serpentina, bit 2, 6 itens / mask 63; EOL 13 itens / mask 8191) + Grupo 6 Tempo de Descarga exibindo Td real com serpentina com link bidirecional para Calibração + Renomeado "fluxo de água para descarte parou" para "fluxo no descarte parou" em EOL e Calibração + Alinhamento pixel-exato de HIDRÁULICA e PNEUMÁTICO com o switch/checkbox de Auto-Calibrar + Alinhamento dos itens de parâmetros de EOL e Calibração com os itens padrão dos Grupos 1 e 2 + Ordem cronológica 100% espelhada na Calibração Doméstica (PNEUMÁTICO -> HIDRÁULICA) + Auditoria estrita Primários vs Indiretos nas Calibrações: Calibração Doméstica enxuta com apenas 5 parâmetros primários efetivamente medidos (Tc Bomba/Torneira, Esvaziar Serpentina, Tes, Tfs_ar; bits 0..4, mask 31), movendo Ze Bomba/Torneira e Vs exclusivamente para o Grupo 6 (calculados automaticamente) + Novo item Tempo de Descarga no Grupo 6 fechando 100% dos links bidirecionais da EOL (14/14) e Calibração (5/5) + Links completos em todos os parâmetros indiretos (Ze, Pa, Vs, Pulsos de Diluição, Ls/Ds Default) + Abordagem 2 para Redução de Vazão por Atrito (Pa): removida da Flash, da aba Firmeware e da aba Calibração (8 itens individuais bits 0..7, mask 255), mantida somente como telemetria calculada de diagnóstico (1 - Ze/Zn) somente leitura no Grupo 6 + Bits individuais independentes (0..9, mask 1023) para TODOS os 10 itens de Calibração (fim do acoplamento Tc/Ze/Pa) + Alinhamento pixel-exato à esquerda dos títulos HIDRÁULICA e PNEUMÁTICO com os checkboxes dos parâmetros + Separador superior idêntico acima de HIDRÁULICA e PNEUMÁTICO em EOL e Calibração + Títulos "HIDRÁULICA" e "PNEUMÁTICO" em amarelo (#ffd54f) alinhados à esquerda (16px) com os checkboxes dos parâmetros, checkbox mestre à direita do título + tooltips dedicados + remoção robusta de [EOL]/[Cal] + proteção anti-reciclagem Lit em Restaurar e seções + Secagem pneumática orientada a tempos calibrados (TeB via compressor, Tsq por blocos acumulativos c/ "( +1 Bloco )" waitType=8, Tes e Tfs_ar em passada única de 2 cliques) + Remoção de Qn/Divisores/Fator Renovação Ar/Margem Fluxo Torneira + Títulos "Hidráulica" e "Pneumático" com checkboxes mestre tri-state (respeitando Fonte Externa e travamento progressivo) em EOL e Calibração Doméstica + Remoção da telemetria dinâmica "Tempo de Aquecimento [ t ]" da aba EOL (confirmando também remoção de "Variação Térmica Necessária") + Fix definitivo de corte em 1. Estado (Operação, Passo e Processo ou Ciclo com a mesma solução Grid/no-clip de Status) + "( Feito )" global para esperas de válvulas não calibradas em todas as operações (waitType=7) + Remoção da tip de Variação Térmica Necessária + Calibração BALDE como principal (específicos Balde + comuns) e TORNEIRA exclusiva (somente específicos Torneira) em EOL e Calibração Doméstica + Tempo restante em amarelo alinhado à direita do item Auto-Calibrar somente durante calibração em andamento + Link "( Feito )" em Status também para operações das guias Testes e Utilidades quando algum parâmetro de espera ainda estiver no valor original de fábrica (waitType=7) + Fix corte de mensagens no grupo 1. Estado (todas as informações alinhadas à direita com extensão livre até 4 caracteres de "Processo ou Ciclo", suporte completo a table/tbody e descendentes aninhados/Shadow DOM) + Atualização da tip de Inicializar (zera data/hora Última Atualização) + Diferenciação clara (lógica e tooltips) entre "Inicializar" (Firmeware: reset TOTAL da Flash) e "Restaurar TODOS os Parâmetros" (Grupo 5: apenas Grupos 6 a 10 e calibrações, preservando Firmeware) + Item "Auto-Calibrar" (EOL e Calibração) iniciado pelo botão alinhado aos checkboxes antes do rótulo + Respeito integral ao limite físico da bomba a seco (<= DelayBomba HW - 2 s = 28 s, zero pausas de reset) + Atualização dos tooltips + Calibração EOL Passo 2 (TeB) usando Bomba (zero compressor na EOL) + Espera Pós-Boia 30s pré-calibração (EOL e Esvaziar Tanque) com confirmação do calibrador + Coloração/limpeza de Status em conclusões de ciclos e utilidades + Utilidade "Esvaziar Tanque & Serpentina" usando Bomba (sem compressor) + Novo parâmetro calibrável "Tempo Esvaziar Serpentina ( Bomba )" na aba Calibração (bit 3) e Grupo 7 + Link "( Feito )" para antecipar espera conservadora (30s) de inicialização das válvulas em EOL e Calibração (waitType=7) + Espera Pós-Boia na Descarga como calibração assistida por confirmação do calibrador (rosa COLOR_CHK1) + Atualização de tooltips de Descarga/Utilidades + Fix definitivo dos checkboxes em EOL e Calibração dentro do Shadow DOM (listener change/click direto no checkbox + remoção do stopPropagation em fase de captura + fallback no input oculto) + Layout expandido de 1. Estado (mensagens alinhadas à direita ocupando até 6ch do fim de "Processo ou Ciclo", sem quebra de linha) + Alinhamento pixel-exato à esquerda de 2. Sensores & Feedback com 1. Estado + Checkboxes de pré-seleção e alteração em tempo real nos parâmetros de EOL e Calibração (substituindo ↳, desabilitando após conclusão, mantendo futuros editáveis durante execução) + Ordenação cronológica dos parâmetros EOL + Coloração imediata de TODOS os parâmetros coletados + Símbolo ✓ (+2 espaços) persistente nos parâmetros alterados na última calibração + Cancelamento imediato global no Status (( Reiniciar ) primeiro, ( Cancelar ) sempre depois e visível em 100% da EOL/Calibração) + POST direto /button/.../press com fallback + stopImmediatePropagation (sem abrir tooltip ao clicar Status piscante) + trava anti-pisca pós-cancelamento + Inversão/troca de tamanhos de fonte nos parâmetros numéricos (valor atual maior e em destaque vs. limites mínimo/máximo menores e discretos) + Renomeado "Última Calibração" para "Última Atualização" na guia Firmeware + Item "Última Calibração" + botão "Inicializar" no topo da guia Firmeware (atualização da memória Flash com valores iniciais cravados no código + feedback Inicializando.../Inicializado ✓) + Atualização de nomenclatura/links/tooltips (Pulso Bomba na Diluição substituindo Volume do Dispenser, Tempo Expulsão Balde [ TeB ] direto na EOL, Tc teórico via Ze com serpentina, Td bypass x serpentina) + Cálculo dinâmico exato de largura nas 2 colunas de 2. Sensores & Feedback (zero corte nos labels, folga mínima de 2ch até valores/checklists, 1ª coluna alinhada aos demais grupos, 2ª coluna com indentação de 3ch aproveitando espaço extra) + Layout responsivo em 2 colunas por categoria no grupo 2. Sensores & Feedback (Sensores à esquerda, Feedback à direita quando largura >= 640px) + Correção definitiva da ordem numérica 1..10 (suporte a ShadowRoot, cards por grupo, siblings planos, tabela rows e hosts Shadow DOM + CSS order + dedup wrapper) + Fix ordem estrita dos grupos (1. Estado sempre no topo + ordem numérica 1..10 imune à ordem de chegada SSE) + Troca posição/numeração dos grupos 1. Estado (topo) e 2. Sensores & Feedback (abaixo, recolhível/expansível iniciando expandido) + Push-button condicional "Apagar" (somente quando há calibração EC/CC=1, feedback Apagando.../Apagado ✓) + Calibração "Informar" meramente informativo idêntico à EOL + Todos os 8 itens de Calibração vinculados bidirecionalmente aos Grupos 6 e 9 + Fix links Firmeware + Delegação global em fase de captura imune a reciclagem Lit/tempo + Botão "Desligar Tudo" restrito exclusivamente aos 9 dispositivos da guia Testes + Emergência "Desligar Tudo" (amarelo) no topo de Testes + Calibração reordenada sem 1º separador + Status "Aguardando Calibração..." em âmbar + Link "Última Calibração ( Apagar )" em EOL e Calibração + Exclusividade Utilidades/Ciclos/EOL/Calibração + Bloqueio de edição de parâmetros durante operações + Blindagem anti-travamento de comandos (retry POST + Digest 401 + watchdog SSE /events c/ preservação de abas/grupos + cache de compactação anti-reflow) + "fluxo de água para descarte parou" + Configuração estilo Última Calibração (valor à direita amarelo) + EOL ordem (Configuração, Fonte Externa, Última Calibração, separador) + "fluxo de descarte parou" + Fix scroll centralizado na área livre abaixo dos grupos 1 e 2 + pulso de destaque + Fix links calibrável Grupo 6/Firmeware (normalização de espaços) + Nova ordem abas 3. Manutenção (Firmeware, EOL, Testes, Utilidades, Calibração) + Visibilidade/Bloqueio Local vs Remoto (modo=teste vs demais modos) + Taxa de Aquecimento (s/°C) substituindo Pr+Et+c_agua + Diâmetro Interno das Mangueiras (mm) e Comprimentos dos 3 trechos (cm) com volumes derivados informativos + Aba Calibração com rótulo fixo "Configuração: Com Serpentina" em amarelo (igual à EOL) + EOL Config em amarelo após Última Calibração + Zn Bomba & Torneira juntos na EOL + Fix separador Firmeware + Tips apenas por clique + Defaults (calibrável) com links + Fix estabilidade das tips (ignora auto-scroll de logs/cliques sintéticos; tip permanece aberto com mouse parado) + Aba Firmeware (10 físicas editáveis + 24 informativas) + Fix ordem abas Dev + Tips detalhadas e disparo por clique + Sem cabeçalho ESPHome + Estado fixo no topo + Calibração por Fonte/Serpentina + (opaco + separador) + Grupo Dev com abas horizontais + largura dos títulos sincronizada com o corpo + grupos recolhíveis empilhados + bloqueio remoto (ESPHome Web Server v3)
+// BChope@ v97 - Blindagem definitiva de sincronia e stand-by (watchdog SSE via GET /text_sensor/cal_ui_flags com renegociação Digest 401 + verificação de divergência ao retornar da aba em segundo plano + limpeza de caches voláteis na reconexão SSE + fim de retries cegos em POST já despachados + polling adaptativo 300ms ativo / 1200ms stand-by com pausa total quando aba oculta + limpeza segura de travas quando calFlags ausente) + Expansão padrão global da coluna de nomes de todos os parâmetros (zero cortes com "...") + aumento da fonte do botão "Restaurar" em 5. Params (Flash) + alinhamento tabular à direita dos valores temporários/coletados em EOL e Calibração (coluna uniforme 2ch à esquerda da coluna dos valores da Flash + correção do deslocamento :nth-child(3)) + Exibição em tempo real do valor sendo coletado na cor branca (na mesma posição 2ch à esquerda do valor ainda na Flash, sem riscá-lo enquanto em coleta) antes de virar verde com o valor antigo riscado ao concluir + Pré-visualização imediata dos valores coletados durante EOL e Calibração Doméstica (novo valor em verde à esquerda + 2ch de separação + valor ainda na Flash riscado e justificado à direita até commit ou cancelamento) + tooltip genérico de "( Feito )" para válvulas, pós-boia e enchimento pré-purga + Parágrafo adicional na seção "Obtenção" das dicas (tips) detalhando fórmulas, critérios teóricos e formas de obtenção de todas as variáveis de Firmeware (constantes, teóricas e calculadas) e parâmetros derivados dos Grupos 6 a 10 (mantendo intacta a estrutura de 3 seções) + renderização multiparágrafo limpa + clamp vertical do tooltip + Renomeado botão "Inicializar" na guia Firmeware para "Resetar Flash" (feedback Resetando.../Resetada ✓ e dicas atualizadas) + espaçamento extra de +2 caracteres (+2ch) em relação ao texto "Última Atualização" + Desativa automaticamente o switch "Auto-Calibrar" (EOL e Calibração Doméstica) quando nenhum parâmetro aplicável à Fonte Externa selecionada está ativo (mantendo-o habilitado apenas se já estiver em execução) + Dicas (tips) de todos os parâmetros (EOL, Calibração, Firmeware e Grupos 6 a 10) estruturadas em 3 seções visuais com linha horizontal divisória e títulos destacados: "Descrição", "Obtenção" e "Utilidade" + Alinhamento pixel-exato de HIDRÁULICA e PNEUMÁTICO com a borda visual pintada do switch Auto-Calibrar (ignorando wrappers transparentes do Shadow DOM + cache do offset em OFF) + Remoção de todas as siglas de parâmetros na tela, mensagens e tooltips + Revisão completa das dicas (tips) dos parâmetros de calibração com parágrafo dedicado à sua utilidade (cálculos e processos: ciclos, utilidades, testes e calibrações) + Grupos 6 a 10 com parâmetros calibráveis estritamente informativos (sem edição/Restaurar) + Editáveis sempre no TOPO de cada grupo (incluindo os 7 parâmetros físicos que mudam na troca de dispositivos e afetam cálculos/execução: mangueiras, comprimentos de trechos, Temp. Máx. HW e Delays Bomba/Compressor HW; excluindo parâmetros físicos que não afetam execução) + Separador visual entre editáveis e informativos nos Grupos 6, 8, 9, 10 e Firmeware + Tempo de Descarga [ Td ] movido da EOL (bypass) para Calibração Doméstica (com serpentina, bit 2, 6 itens / mask 63; EOL 13 itens / mask 8191) + Grupo 6 Tempo de Descarga exibindo Td real com serpentina com link bidirecional para Calibração + Renomeado "fluxo de água para descarte parou" para "fluxo no descarte parou" em EOL e Calibração + Alinhamento pixel-exato de HIDRÁULICA e PNEUMÁTICO com o switch/checkbox de Auto-Calibrar + Alinhamento dos itens de parâmetros de EOL e Calibração com os itens padrão dos Grupos 1 e 2 + Ordem cronológica 100% espelhada na Calibração Doméstica (PNEUMÁTICO -> HIDRÁULICA) + Auditoria estrita Primários vs Indiretos nas Calibrações: Calibração Doméstica enxuta com apenas 5 parâmetros primários efetivamente medidos (Tc Bomba/Torneira, Esvaziar Serpentina, Tes, Tfs_ar; bits 0..4, mask 31), movendo Ze Bomba/Torneira e Vs exclusivamente para o Grupo 6 (calculados automaticamente) + Novo item Tempo de Descarga no Grupo 6 fechando 100% dos links bidirecionais da EOL (14/14) e Calibração (5/5) + Links completos em todos os parâmetros indiretos (Ze, Pa, Vs, Pulsos de Diluição, Ls/Ds Default) + Abordagem 2 para Redução de Vazão por Atrito (Pa): removida da Flash, da aba Firmeware e da aba Calibração (8 itens individuais bits 0..7, mask 255), mantida somente como telemetria calculada de diagnóstico (1 - Ze/Zn) somente leitura no Grupo 6 + Bits individuais independentes (0..9, mask 1023) para TODOS os 10 itens de Calibração (fim do acoplamento Tc/Ze/Pa) + Alinhamento pixel-exato à esquerda dos títulos HIDRÁULICA e PNEUMÁTICO com os checkboxes dos parâmetros + Separador superior idêntico acima de HIDRÁULICA e PNEUMÁTICO em EOL e Calibração + Títulos "HIDRÁULICA" e "PNEUMÁTICO" em amarelo (#ffd54f) alinhados à esquerda (16px) com os checkboxes dos parâmetros, checkbox mestre à direita do título + tooltips dedicados + remoção robusta de [EOL]/[Cal] + proteção anti-reciclagem Lit em Restaurar e seções + Secagem pneumática orientada a tempos calibrados (TeB via compressor, Tsq por blocos acumulativos c/ "( +1 Bloco )" waitType=8, Tes e Tfs_ar em passada única de 2 cliques) + Remoção de Qn/Divisores/Fator Renovação Ar/Margem Fluxo Torneira + Títulos "Hidráulica" e "Pneumático" com checkboxes mestre tri-state (respeitando Fonte Externa e travamento progressivo) em EOL e Calibração Doméstica + Remoção da telemetria dinâmica "Tempo de Aquecimento [ t ]" da aba EOL (confirmando também remoção de "Variação Térmica Necessária") + Fix definitivo de corte em 1. Estado (Operação, Passo e Processo ou Ciclo com a mesma solução Grid/no-clip de Status) + "( Feito )" global para esperas de válvulas não calibradas em todas as operações (waitType=7) + Remoção da tip de Variação Térmica Necessária + Calibração BALDE como principal (específicos Balde + comuns) e TORNEIRA exclusiva (somente específicos Torneira) em EOL e Calibração Doméstica + Tempo restante em amarelo alinhado à direita do item Auto-Calibrar somente durante calibração em andamento + Link "( Feito )" em Status também para operações das guias Testes e Utilidades quando algum parâmetro de espera ainda estiver no valor original de fábrica (waitType=7) + Fix corte de mensagens no grupo 1. Estado (todas as informações alinhadas à direita com extensão livre até 4 caracteres de "Processo ou Ciclo", suporte completo a table/tbody e descendentes aninhados/Shadow DOM) + Atualização da tip de Inicializar (zera data/hora Última Atualização) + Diferenciação clara (lógica e tooltips) entre "Inicializar" (Firmeware: reset TOTAL da Flash) e "Restaurar TODOS os Parâmetros" (Grupo 5: apenas Grupos 6 a 10 e calibrações, preservando Firmeware) + Item "Auto-Calibrar" (EOL e Calibração) iniciado pelo botão alinhado aos checkboxes antes do rótulo + Respeito integral ao limite físico da bomba a seco (<= DelayBomba HW - 2 s = 28 s, zero pausas de reset) + Atualização dos tooltips + Calibração EOL Passo 2 (TeB) usando Bomba (zero compressor na EOL) + Espera Pós-Boia 30s pré-calibração (EOL e Esvaziar Tanque) com confirmação do calibrador + Coloração/limpeza de Status em conclusões de ciclos e utilidades + Utilidade "Esvaziar Tanque & Serpentina" usando Bomba (sem compressor) + Novo parâmetro calibrável "Tempo Esvaziar Serpentina ( Bomba )" na aba Calibração (bit 3) e Grupo 7 + Link "( Feito )" para antecipar espera conservadora (30s) de inicialização das válvulas em EOL e Calibração (waitType=7) + Espera Pós-Boia na Descarga como calibração assistida por confirmação do calibrador (rosa COLOR_CHK1) + Atualização de tooltips de Descarga/Utilidades + Fix definitivo dos checkboxes em EOL e Calibração dentro do Shadow DOM (listener change/click direto no checkbox + remoção do stopPropagation em fase de captura + fallback no input oculto) + Layout expandido de 1. Estado (mensagens alinhadas à direita ocupando até 6ch do fim de "Processo ou Ciclo", sem quebra de linha) + Alinhamento pixel-exato à esquerda de 2. Sensores & Feedback com 1. Estado + Checkboxes de pré-seleção e alteração em tempo real nos parâmetros de EOL e Calibração (substituindo ↳, desabilitando após conclusão, mantendo futuros editáveis durante execução) + Ordenação cronológica dos parâmetros EOL + Coloração imediata de TODOS os parâmetros coletados + Símbolo ✓ (+2 espaços) persistente nos parâmetros alterados na última calibração + Cancelamento imediato global no Status (( Reiniciar ) primeiro, ( Cancelar ) sempre depois e visível em 100% da EOL/Calibração) + POST direto /button/.../press com fallback + stopImmediatePropagation (sem abrir tooltip ao clicar Status piscante) + trava anti-pisca pós-cancelamento + Inversão/troca de tamanhos de fonte nos parâmetros numéricos (valor atual maior e em destaque vs. limites mínimo/máximo menores e discretos) + Renomeado "Última Calibração" para "Última Atualização" na guia Firmeware + Item "Última Calibração" + botão "Inicializar" no topo da guia Firmeware (atualização da memória Flash com valores iniciais cravados no código + feedback Inicializando.../Inicializado ✓) + Atualização de nomenclatura/links/tooltips (Pulso Bomba na Diluição substituindo Volume do Dispenser, Tempo Expulsão Balde [ TeB ] direto na EOL, Tc teórico via Ze com serpentina, Td bypass x serpentina) + Cálculo dinâmico exato de largura nas 2 colunas de 2. Sensores & Feedback (zero corte nos labels, folga mínima de 2ch até valores/checklists, 1ª coluna alinhada aos demais grupos, 2ª coluna com indentação de 3ch aproveitando espaço extra) + Layout responsivo em 2 colunas por categoria no grupo 2. Sensores & Feedback (Sensores à esquerda, Feedback à direita quando largura >= 640px) + Correção definitiva da ordem numérica 1..10 (suporte a ShadowRoot, cards por grupo, siblings planos, tabela rows e hosts Shadow DOM + CSS order + dedup wrapper) + Fix ordem estrita dos grupos (1. Estado sempre no topo + ordem numérica 1..10 imune à ordem de chegada SSE) + Troca posição/numeração dos grupos 1. Estado (topo) e 2. Sensores & Feedback (abaixo, recolhível/expansível iniciando expandido) + Push-button condicional "Apagar" (somente quando há calibração EC/CC=1, feedback Apagando.../Apagado ✓) + Calibração "Informar" meramente informativo idêntico à EOL + Todos os 8 itens de Calibração vinculados bidirecionalmente aos Grupos 6 e 9 + Fix links Firmeware + Delegação global em fase de captura imune a reciclagem Lit/tempo + Botão "Desligar Tudo" restrito exclusivamente aos 9 dispositivos da guia Testes + Emergência "Desligar Tudo" (amarelo) no topo de Testes + Calibração reordenada sem 1º separador + Status "Aguardando Calibração..." em âmbar + Link "Última Calibração ( Apagar )" em EOL e Calibração + Exclusividade Utilidades/Ciclos/EOL/Calibração + Bloqueio de edição de parâmetros durante operações + Blindagem anti-travamento de comandos (retry POST + Digest 401 + watchdog SSE /events c/ preservação de abas/grupos + cache de compactação anti-reflow) + "fluxo de água para descarte parou" + Configuração estilo Última Calibração (valor à direita amarelo) + EOL ordem (Configuração, Fonte Externa, Última Calibração, separador) + "fluxo de descarte parou" + Fix scroll centralizado na área livre abaixo dos grupos 1 e 2 + pulso de destaque + Fix links calibrável Grupo 6/Firmeware (normalização de espaços) + Nova ordem abas 3. Manutenção (Firmeware, EOL, Testes, Utilidades, Calibração) + Visibilidade/Bloqueio Local vs Remoto (modo=teste vs demais modos) + Taxa de Aquecimento (s/°C) substituindo Pr+Et+c_agua + Diâmetro Interno das Mangueiras (mm) e Comprimentos dos 3 trechos (cm) com volumes derivados informativos + Aba Calibração com rótulo fixo "Configuração: Com Serpentina" em amarelo (igual à EOL) + EOL Config em amarelo após Última Calibração + Zn Bomba & Torneira juntos na EOL + Fix separador Firmeware + Tips apenas por clique + Defaults (calibrável) com links + Fix estabilidade das tips (ignora auto-scroll de logs/cliques sintéticos; tip permanece aberto com mouse parado) + Aba Firmeware (10 físicas editáveis + 24 informativas) + Fix ordem abas Dev + Tips detalhadas e disparo por clique + Sem cabeçalho ESPHome + Estado fixo no topo + Calibração por Fonte/Serpentina + (opaco + separador) + Grupo Dev com abas horizontais + largura dos títulos sincronizada com o corpo + grupos recolhíveis empilhados + bloqueio remoto (ESPHome Web Server v3)
 (function() {
   const LOCAL_HOSTS = new Set(['192.168.31.86', 'localhost', '127.0.0.1', 'bchope.local']);
   const isRemoteAccess = !LOCAL_HOSTS.has((window.location.hostname || '').toLowerCase());
@@ -42,8 +42,13 @@
   const UI_STATE_KEY = 'bchope_ui_state_v1';
   const SSE_RELOAD_GUARD_KEY = 'bchope_last_sse_reload';
   let lastSseActivityMs = Date.now();
+  let lastDomFlagsRaw = '';
   let activeSseInstance = null;
+  let sseOpenCount = 0;
   let sseWatchdogBusy = false;
+  let tabHiddenSinceMs = 0;
+  let lastUserInteractionMs = Date.now();
+  const pageBootMs = Date.now();
 
   // Estado da UI (restaurado de sessionStorage em caso de recuperação automática do SSE)
   let isTestMode = false;
@@ -95,7 +100,63 @@
 
   const nativeFetch = window.fetch.bind(window);
 
-  function triggerSafeSseRecovery() {
+  function resetTransientUiCaches() {
+    calCancelPendingTs = 0;
+    calDonePendingTs = 0;
+    calDonePendingKey = '';
+    selMaskPending.eol.ts = 0;
+    selMaskPending.cal.ts = 0;
+    calRemState.eol.active = false;
+    calRemState.cal.active = false;
+    opTimerStartMs = null;
+    opLastLabel = '';
+    ['fw', 'eol', 'cal'].forEach(k => {
+      if (apagarBtnState[k] && apagarBtnState[k].phase !== 'idle') {
+        apagarBtnState[k].phase = 'idle';
+      }
+    });
+  }
+
+  async function probeServerFlags(timeoutMs) {
+    const ac = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const tmr = ac ? setTimeout(() => ac.abort(), timeoutMs || 3500) : null;
+    try {
+      let res = await nativeFetch(`/text_sensor/cal_ui_flags?_=${Date.now()}`, {
+        method: 'GET',
+        cache: 'no-store',
+        credentials: 'same-origin',
+        signal: ac ? ac.signal : undefined
+      });
+      if (res && res.status === 401) {
+        // Renegocia nonce Digest fresco e tenta novamente o GET somente leitura
+        await nativeFetch(`/?bchope_auth=${Date.now()}`, {
+          method: 'GET',
+          cache: 'no-store',
+          credentials: 'same-origin',
+          signal: ac ? ac.signal : undefined
+        }).catch(() => {});
+        res = await nativeFetch(`/text_sensor/cal_ui_flags?_=${Date.now()}`, {
+          method: 'GET',
+          cache: 'no-store',
+          credentials: 'same-origin',
+          signal: ac ? ac.signal : undefined
+        });
+      }
+      if (!res || !res.ok) return { ok: false, state: '' };
+      let st = '';
+      try {
+        const j = await res.json();
+        st = (j && typeof j.state === 'string') ? j.state.trim() : '';
+      } catch (e) {}
+      return { ok: true, state: st };
+    } catch (e) {
+      return { ok: false, state: '' };
+    } finally {
+      if (tmr) clearTimeout(tmr);
+    }
+  }
+
+  function triggerSafeSseRecovery(onlyIfDiverged) {
     if (sseWatchdogBusy || document.hidden) return;
     const now = Date.now();
     try {
@@ -104,24 +165,21 @@
     } catch (e) {}
     sseWatchdogBusy = true;
 
-    const ac = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-    const tmr = ac ? setTimeout(() => ac.abort(), 3000) : null;
-    nativeFetch(`/?bchope_ping=${now}`, {
-      method: 'HEAD',
-      cache: 'no-store',
-      credentials: 'same-origin',
-      signal: ac ? ac.signal : undefined
-    }).then((res) => {
-      if (tmr) clearTimeout(tmr);
-      if (res && res.ok) {
-        saveUiState();
-        try { sessionStorage.setItem(SSE_RELOAD_GUARD_KEY, String(Date.now())); } catch (e) {}
-        window.location.reload();
-      } else {
+    probeServerFlags(3500).then(({ ok, state }) => {
+      if (!ok) {
         sseWatchdogBusy = false;
+        return;
       }
+      if (onlyIfDiverged && state && lastDomFlagsRaw && state === lastDomFlagsRaw && activeSseInstance && activeSseInstance.readyState === 1) {
+        // Servidor e página continuam em perfeita sincronia; apenas renova o timestamp
+        lastSseActivityMs = Date.now();
+        sseWatchdogBusy = false;
+        return;
+      }
+      saveUiState();
+      try { sessionStorage.setItem(SSE_RELOAD_GUARD_KEY, String(Date.now())); } catch (e) {}
+      window.location.reload();
     }).catch(() => {
-      if (tmr) clearTimeout(tmr);
       sseWatchdogBusy = false;
     });
   }
@@ -135,12 +193,26 @@
         activeSseInstance = es;
         lastSseActivityMs = Date.now();
         const markAlive = () => { lastSseActivityMs = Date.now(); };
-        ['open', 'message', 'ping', 'state', 'log'].forEach(ev => {
+        es.addEventListener('open', () => {
+          lastSseActivityMs = Date.now();
+          sseOpenCount += 1;
+          if (sseOpenCount > 1) {
+            // Reconectou após queda de rede/stand-by/reboot: limpa caches locais e revalida sincronia
+            resetTransientUiCaches();
+            setTimeout(() => {
+              if (!document.hidden) triggerSafeSseRecovery(true);
+            }, 1200);
+          }
+        });
+        ['message', 'ping', 'state', 'log'].forEach(ev => {
           es.addEventListener(ev, markAlive);
+        });
+        es.addEventListener('state', () => {
+          if (!document.hidden) scheduleFastApply();
         });
         es.addEventListener('error', () => {
           if (es.readyState === 2) {
-            setTimeout(triggerSafeSseRecovery, 1500);
+            setTimeout(() => triggerSafeSseRecovery(false), 1500);
           }
         });
       }
@@ -154,10 +226,9 @@
     window.EventSource = WrappedEventSource;
   }
 
-  // 2) Interceptor resiliente de POST (comandos de switch/button/number)
+  // 2) Interceptor resiliente de POST (renegocia Digest 401 sem duplicar comandos já enviados)
   if (!window.fetch._bchopeWrapped) {
     const CMD_PATH_RE = /^\/(switch|button|number|select|light|fan|text)\//i;
-    const RETRY_DELAYS_MS = [200, 500, 900];
 
     async function fetchWithTimeout(input, init, timeoutMs) {
       if (typeof AbortController === 'undefined' || (init && init.signal)) {
@@ -186,55 +257,46 @@
         return nativeFetch(input, init);
       }
 
+      lastUserInteractionMs = Date.now();
       const baseInit = Object.assign({}, init || {}, {
         cache: 'no-store',
         credentials: (init && init.credentials) || 'same-origin'
       });
       const sseBeforeCmd = lastSseActivityMs;
 
-      let lastErr = null;
-      for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
+      let res = await fetchWithTimeout(input, baseInit, 6000);
+      if (res && res.status === 401) {
+        // 401 garante que o servidor rejeitou antes de executar: renegocia nonce Digest e reenvia 1 única vez
         try {
-          const res = await fetchWithTimeout(input, baseInit, 4000);
-          if (res.ok) {
-            // Se o SSE já estava silencioso (>15s) e não respondeu ao comando em 900ms, recupera a tela
-            if (activeSseInstance && (Date.now() - sseBeforeCmd > 15000)) {
-              setTimeout(() => {
-                if (lastSseActivityMs <= sseBeforeCmd) triggerSafeSseRecovery();
-              }, 900);
-            }
-            return res;
-          }
-          if (res.status === 401) {
-            // Força o navegador a renegociar nonce fresco do Digest Auth antes do retry do POST
-            try {
-              await fetchWithTimeout(`/?bchope_auth=${Date.now()}`, {
-                method: 'GET', cache: 'no-store', credentials: 'same-origin'
-              }, 3000);
-            } catch (e) {}
-          } else if (res.status < 500 && res.status !== 408) {
-            return res;
-          }
-          lastErr = new Error(`HTTP ${res.status}`);
-        } catch (err) {
-          lastErr = err;
-        }
-        if (attempt < RETRY_DELAYS_MS.length) {
-          await new Promise(r => setTimeout(r, RETRY_DELAYS_MS[attempt]));
+          await fetchWithTimeout(`/text_sensor/cal_ui_flags?_auth=${Date.now()}`, {
+            method: 'GET', cache: 'no-store', credentials: 'same-origin'
+          }, 3000);
+        } catch (e) {}
+        res = await fetchWithTimeout(input, baseInit, 6000);
+      }
+
+      if (res && res.ok) {
+        // Se o SSE já estava silencioso (>20s) e não respondeu ao comando em 1500ms, valida/recupera a tela
+        if (activeSseInstance && (Date.now() - sseBeforeCmd > 20000)) {
+          setTimeout(() => {
+            if (lastSseActivityMs <= sseBeforeCmd) triggerSafeSseRecovery(false);
+          }, 1500);
         }
       }
-      throw lastErr;
+      return res;
     }
 
     resilientFetch._bchopeWrapped = true;
     window.fetch = resilientFetch;
   }
 
-  // Watchdog periódico do SSE (ESPHome envia ping a cada 10s; >28s sem sinal = conexão zumbi)
+  // Watchdog periódico do SSE (ESPHome envia ping a cada 10s; >35s sem sinal = verifica/recupera sincronia)
   setInterval(() => {
     if (document.hidden || !activeSseInstance) return;
-    if (activeSseInstance.readyState === 2 || (Date.now() - lastSseActivityMs) > 28000) {
-      triggerSafeSseRecovery();
+    if (activeSseInstance.readyState === 2) {
+      triggerSafeSseRecovery(false);
+    } else if ((Date.now() - lastSseActivityMs) > 35000) {
+      triggerSafeSseRecovery(false);
     }
   }, 5000);
   let restoreLinkColor = '#03a9f4';
@@ -1663,15 +1725,30 @@
 
   window.addEventListener('blur', hideTooltip);
   window.addEventListener('focus', () => {
+    lastUserInteractionMs = Date.now();
     applyAll();
   });
+  document.addEventListener('click', () => { lastUserInteractionMs = Date.now(); }, true);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
+      tabHiddenSinceMs = Date.now();
       hideTooltip();
     } else {
+      const hiddenForMs = tabHiddenSinceMs > 0 ? (Date.now() - tabHiddenSinceMs) : 0;
+      tabHiddenSinceMs = 0;
+      lastUserInteractionMs = Date.now();
       applyAll();
-      if (activeSseInstance && (activeSseInstance.readyState === 2 || (Date.now() - lastSseActivityMs) > 28000)) {
-        triggerSafeSseRecovery();
+      if (activeSseInstance && activeSseInstance.readyState === 2) {
+        triggerSafeSseRecovery(false);
+      } else if (hiddenForMs > 25000) {
+        // Após voltar de segundo plano: dá 1,2s para SSE acordar; se divergir ou não responder, recarrega limpo
+        const tsWake = Date.now();
+        setTimeout(() => {
+          if (document.hidden) return;
+          if (!activeSseInstance || activeSseInstance.readyState !== 1 || lastSseActivityMs < tsWake) {
+            triggerSafeSseRecovery(true);
+          }
+        }, 1200);
       }
     }
   });
@@ -3976,7 +4053,7 @@
               e.preventDefault();
               e.stopPropagation();
               const curRow = labelCell.closest ? labelCell.closest('tr, .entity-row') : row;
-              if (!clickNativeSwitchInRow(curRow) && realBtn) realBtn.click();
+              clickNativeSwitchInRow(curRow);
             };
             labelCell.addEventListener('click', triggerReset);
             labelCell.addEventListener('keydown', (e) => {
@@ -4620,6 +4697,7 @@
       if (raw.startsWith('Cal UI Flags')) {
         const m = raw.match(/M:(\d)\|F:(\d)\|S:(\d)\|I1:(\d)\|EF:(\d)\|R:(\d)\|ER:(\d)\|W:(\d)(?:\|CA:(\d+))?(?:\|EC:(\d)\|CC:(\d))?(?:\|FI:(\d+))?(?:\|ES:(\d+)\|EL:(\d+)\|ED:(\d+)\|CS:(\d+)\|CL:(\d+)\|CD:(\d+))?(?:\|RM:(\d+))?\|ST:(\d{18,21})/);
         if (m) {
+          lastDomFlagsRaw = m[0];
           isTestMode = (m[1] === '1');
           const caVal = (m[9] !== undefined) ? (parseInt(m[9], 10) || 0) : (m[6] === '1' ? 6 : (m[7] === '1' ? 7 : 0));
           const fwSeq = (m[12] !== undefined) ? (parseInt(m[12], 10) || 0) : 0;
@@ -4861,9 +4939,16 @@
     attachEstBadgeToRow(eolAutoCalRow, eolEstText);
     attachEstBadgeToRow(calAutoCalRow, calEstText);
 
-    if (!calFlags) return;
+    if (!calFlags) {
+      window._bchopeAnyCalRunning = false;
+      window._bchopeCurWaitType = 0;
+      window._bchopeCicloAtivo = 0;
+      isParamsLocked = false;
+      return;
+    }
 
     const ca = calFlags.cicloAtivo || 0;
+    window._bchopeCicloAtivo = ca;
     const opCoreRunning = (ca >= 2 && ca <= 7);      // Ciclos (2..5), Calibração (6), EOL (7)
     const utilRunning = (ca >= 10 && ca <= 14);      // Utilidades (10..14)
     const anyOpRunning = opCoreRunning || utilRunning;
@@ -5863,13 +5948,24 @@
     }
   }
 
+  let fastApplyTimer = null;
   function applyAll() {
+    if (document.hidden) return;
     processRoot(document);
     updateOperacaoTimer(document);
   }
 
+  function scheduleFastApply() {
+    if (document.hidden || fastApplyTimer) return;
+    fastApplyTimer = setTimeout(() => {
+      fastApplyTimer = null;
+      applyAll();
+    }, 60);
+  }
+
   window.addEventListener('resize', () => {
     lastKnownBodyMetrics = null;
+    lastUserInteractionMs = Date.now();
     const clearAlignedPads = (r) => {
       if (!r || !r.querySelectorAll) return;
       r.querySelectorAll('[data-bchope-sec-aligned-pad], [data-bchope-param-aligned-pad], [data-bchope-knob-off-offset]').forEach(el => {
@@ -5883,5 +5979,15 @@
     applyAll();
   });
 
-  setInterval(applyAll, 300);
+  // Polling adaptativo: 300ms durante operações/boot/interações, 1200ms em stand-by, pausado se aba oculta
+  (function adaptiveLoop() {
+    if (!document.hidden) {
+      applyAll();
+    }
+    const now = Date.now();
+    const isBusy = !!(window._bchopeAnyCalRunning || (window._bchopeCicloAtivo || 0) !== 0 || opTimerStartMs !== null);
+    const isWarmupOrRecentClick = ((now - pageBootMs) < 8000) || ((now - lastUserInteractionMs) < 4000);
+    const nextDelay = (isBusy || isWarmupOrRecentClick) ? 300 : 1200;
+    setTimeout(adaptiveLoop, nextDelay);
+  })();
 })();
