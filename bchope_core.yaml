@@ -192,7 +192,6 @@ globals:
   - { id: g_cal_st_tc, type: int, restore_value: false, initial_value: "0" }
   - { id: g_cal_st_td, type: int, restore_value: false, initial_value: "0" }
   - { id: g_cal_st_td_extra, type: int, restore_value: false, initial_value: "0" }
-  - { id: g_cal_st_aquec, type: int, restore_value: false, initial_value: "0" }
   - { id: g_cal_st_taxa, type: int, restore_value: false, initial_value: "0" }
   - { id: g_cal_st_hist, type: int, restore_value: false, initial_value: "0" }
   - { id: g_cal_st_ze, type: int, restore_value: false, initial_value: "0" }
@@ -365,7 +364,6 @@ text_sensor:
   - { platform: template, id: emp_pwm_max, name: "  ↳ Velocidade Máxima PWM Misturador", web_server: { sorting_group_id: grp_eol, sorting_weight: 17 } }
   - { platform: template, id: emp_pwm_step, name: "  ↳ Degrau Rampa PWM Misturador", web_server: { sorting_group_id: grp_eol, sorting_weight: 18 } }
   - { platform: template, id: emp_taxa_aquec, name: "  ↳ Taxa de Aquecimento", web_server: { sorting_group_id: grp_eol, sorting_weight: 19 } }
-  - { platform: template, id: tel_aquec, name: "  ↳ Tempo de Aquecimento  [ t ]", web_server: { sorting_group_id: grp_eol, sorting_weight: 20 } }
   - { platform: template, id: emp_histerese, name: "  ↳ Histerese Térmica SW", web_server: { sorting_group_id: grp_eol, sorting_weight: 21 } }
   - { platform: template, id: emp_td, name: "  ↳ Tempo de Descarga  [ Td ]", web_server: { sorting_group_id: grp_eol, sorting_weight: 22 } }
   - { platform: template, id: emp_td_extra, name: "  ↳ Espera Pós-Boia na Descarga", web_server: { sorting_group_id: grp_eol, sorting_weight: 23 } }
@@ -397,7 +395,6 @@ text_sensor:
   - { platform: template, id: p_pa_torneira, name: "Redução de Vazão por Atrito ( Torneira )", web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 26 } }
   - { platform: template, id: p_vs_l, name: "Volume da Serpentina", web_server: { sorting_group_id: grp_p_hidr, sorting_weight: 27 } }
   - { platform: template, id: res_diluicao, name: "Pulsos de Diluição", web_server: { sorting_group_id: grp_p_limp, sorting_weight: 0 } }
-  - { platform: template, id: tel_dt, name: "Variação Térmica Necessária", web_server: { sorting_group_id: grp_p_term, sorting_weight: 0 } }
 
   # --- 4. CICLOS (Tempos previstos — label oculto via custom.js; valor concatenado) ---
   - { platform: template, id: prev_enxague, name: "Tempo Previsto Enxágue", web_server: { sorting_group_id: grp_ciclos, sorting_weight: 12 } }
@@ -1402,7 +1399,6 @@ script:
           id(g_cal_st_zn_t) = 0;
           id(g_cal_st_td) = 0;
           id(g_cal_st_td_extra) = 0;
-          id(g_cal_st_aquec) = 0;
           id(g_cal_st_taxa) = 0;
           id(g_cal_st_hist) = 0;
           id(g_cal_st_teb) = 0;
@@ -1532,7 +1528,7 @@ script:
             id(g_cal_st_tc),
             id(g_cal_st_td),
             id(g_cal_st_td_extra),
-            id(g_cal_st_aquec),
+            0,
             id(g_cal_st_taxa),
             id(g_cal_st_hist),
             id(g_cal_st_ze),
@@ -1850,7 +1846,6 @@ script:
           snprintf(b, sizeof(b), "%.0f%% ( %.2f )", id(g_pa_atrito) * 100.0f, id(g_pa_atrito)); id(fw_pa_atrito).publish_state(b);
           snprintf(b, sizeof(b), "%.0f%% ( %.2f )", id(g_pa_atrito_torneira) * 100.0f, id(g_pa_atrito_torneira)); id(fw_pa_atrito_torneira).publish_state(b);
 
-          snprintf(b, sizeof(b), "%.1f °C", dt_c); id(tel_dt).publish_state(b);
           snprintf(b, sizeof(b), "%d x %d:%02d min", n_pulsos, tp_s / 60, tp_s % 60); id(res_diluicao).publish_state(b);
 
           snprintf(b, sizeof(b), "%d:%02d min", id(g_tv_bomba_s) / 60, id(g_tv_bomba_s) % 60); id(emp_tvb).publish_state(b);
@@ -1866,7 +1861,6 @@ script:
           snprintf(b, sizeof(b), "%d:%02d min", tc_t_s / 60, tc_t_s % 60); id(emp_tc_torneira).publish_state(b); id(p_tc_torneira).publish_state(b);
           snprintf(b, sizeof(b), "%d:%02d min", td_eol_s / 60, td_eol_s % 60); id(emp_td).publish_state(b);
           snprintf(b, sizeof(b), "%d:%02d min", id(g_td_extra_pos_boia_s) / 60, id(g_td_extra_pos_boia_s) % 60); id(emp_td_extra).publish_state(b);
-          snprintf(b, sizeof(b), "%d:%02d min ( Max %d:%02d min )", t_aquec_s / 60, t_aquec_s % 60, to_aquec_s / 60, to_aquec_s % 60); id(tel_aquec).publish_state(b);
           snprintf(b, sizeof(b), "%.1f s/°C", taxa_ef); id(emp_taxa_aquec).publish_state(b);
           snprintf(b, sizeof(b), "%.1f °C", id(g_temp_histerese_c)); id(emp_histerese).publish_state(b);
           snprintf(b, sizeof(b), "%.2f L/min", ze_b); id(emp_ze_bomba).publish_state(b); id(p_ze_bomba).publish_state(b);
@@ -2069,6 +2063,7 @@ script:
       - script.stop: script_esvaziar_tanque
       - script.stop: script_fluxo_limpeza
       - script.stop: script_prepara_valvulas
+      - script.stop: script_aguardar_valvula
       - script.stop: script_misturador_ligar
       - lambda: "id(g_cal_cancelar_etapa_req) = false;"
       - switch.template.publish: { id: teste_misturador, state: OFF }
@@ -2171,7 +2166,7 @@ script:
             id(script_publicar_cal_ui_flags).execute();
           }
 
-  # 3. PREPARAÇÃO INTELIGENTE DE VÁLVULAS (individual por válvula + espera interruptível por cancelamento + "( Feito )" em Utilidades se não calibrada)
+  # 3. PREPARAÇÃO INTELIGENTE DE VÁLVULAS (individual por válvula + "( Feito )" em QUALQUER operação se houver válvula não calibrada)
   # Verifica o estado atual e se a válvula já atingiu o batente (g_v*_pos_ok); só espera o tempo das válvulas que realmente mudarem.
   - id: script_prepara_valvulas
     mode: single
@@ -2219,7 +2214,7 @@ script:
           condition: { lambda: "return id(g_espera_valvula_ms) > 0 && id(g_ciclo_ativo) != 0;" }
           then:
             - if:
-                condition: { lambda: "return id(g_ciclo_ativo) >= 10 && id(g_ciclo_ativo) <= 14 && id(g_espera_valvula_uncal);" }
+                condition: { lambda: "return id(g_espera_valvula_uncal);" }
                 then:
                   - lambda: |- #cpp
                       int w_s = (int)((id(g_espera_valvula_ms) + 999UL) / 1000UL);
@@ -2229,7 +2224,7 @@ script:
                       id(g_cal_wait_type) = 7;
                   - script.execute: script_publicar_cal_ui_flags
                   - while:
-                      condition: { lambda: "return id(g_ciclo_ativo) >= 10 && id(g_ciclo_ativo) <= 14 && id(g_cal_cnt_s) > 0 && !id(g_cal_continuar_clicado);" }
+                      condition: { lambda: "return id(g_ciclo_ativo) != 0 && id(g_cal_cnt_s) > 0 && !id(g_cal_continuar_clicado) && !id(g_cal_cancelar_etapa_req);" }
                       then:
                         - text_sensor.template.publish:
                             id: ultimo_alerta
@@ -2237,25 +2232,85 @@ script:
                               char buf[64];
                               snprintf(buf, sizeof(buf), "Posicionando válvulas ( %02ds )", id(g_cal_cnt_s));
                               return std::string(buf);
-                        - wait_until: { condition: { lambda: "return id(g_ciclo_ativo) == 0 || id(g_cal_continuar_clicado);" }, timeout: 1s }
+                        - wait_until: { condition: { lambda: "return id(g_ciclo_ativo) == 0 || id(g_cal_continuar_clicado) || id(g_cal_cancelar_etapa_req);" }, timeout: 1s }
                         - lambda: "id(g_cal_cnt_s) -= 1;"
                   - lambda: |- #cpp
                       id(g_cal_wait_type) = 0;
                       id(g_cal_continuar_clicado) = false;
-                      if (id(g_ciclo_ativo) != 0) id(ultimo_alerta).publish_state("—");
+                      if (id(g_ciclo_ativo) != 0 && !id(g_cal_cancelar_etapa_req)) id(ultimo_alerta).publish_state("—");
                   - script.execute: script_publicar_cal_ui_flags
                 else:
                   - wait_until:
-                      condition: { lambda: "return id(g_ciclo_ativo) == 0;" }
+                      condition: { lambda: "return id(g_ciclo_ativo) == 0 || id(g_cal_cancelar_etapa_req);" }
                       timeout: !lambda "return id(g_espera_valvula_ms);"
       - lambda: |- #cpp
           // Só confirma posições assentadas se concluiu sem cancelamento
-          if (id(g_ciclo_ativo) != 0) {
+          if (id(g_ciclo_ativo) != 0 && !id(g_cal_cancelar_etapa_req)) {
             id(g_vb_pos_ok) = true;
             id(g_vr_pos_ok) = true;
             id(g_vt_pos_ok) = true;
             if (v_ar_alterar) id(g_va_pos_ok) = true;
           }
+
+  # 3B. ESPERA UNIFICADA DE VÁLVULA INDIVIDUAL (exibe "( Feito )" quando a válvula ainda está no tempo original sem calibração)
+  - id: script_aguardar_valvula
+    mode: single
+    parameters: { segundos: int, nao_calibrada: bool, msg_prefixo: string }
+    then:
+      - if:
+          condition: { lambda: "return segundos <= 0 || id(g_ciclo_ativo) == 0;" }
+          then: [ script.stop: script_aguardar_valvula ]
+      - if:
+          condition: { lambda: "return nao_calibrada;" }
+          then:
+            - lambda: |- #cpp
+                id(g_cal_cnt_s) = segundos;
+                id(g_cal_continuar_clicado) = false;
+                id(g_cal_wait_type) = 7;
+            - script.execute: script_publicar_cal_ui_flags
+            - while:
+                condition: { lambda: "return id(g_ciclo_ativo) != 0 && id(g_cal_cnt_s) > 0 && !id(g_cal_continuar_clicado) && !id(g_cal_cancelar_etapa_req);" }
+                then:
+                  - text_sensor.template.publish:
+                      id: ultimo_alerta
+                      state: !lambda |-
+                        char buf[96];
+                        snprintf(buf, sizeof(buf), "%s ( %02ds )", msg_prefixo.c_str(), id(g_cal_cnt_s));
+                        return std::string(buf);
+                  - wait_until: { condition: { lambda: "return id(g_ciclo_ativo) == 0 || id(g_cal_continuar_clicado) || id(g_cal_cancelar_etapa_req);" }, timeout: 1s }
+                  - lambda: "id(g_cal_cnt_s) -= 1;"
+            - lambda: |- #cpp
+                id(g_cal_wait_type) = 0;
+                id(g_cal_continuar_clicado) = false;
+                if (id(g_ciclo_ativo) != 0 && !id(g_cal_cancelar_etapa_req)) id(ultimo_alerta).publish_state("—");
+            - script.execute: script_publicar_cal_ui_flags
+          else:
+            - if:
+                condition: { lambda: "return id(g_ciclo_ativo) == 6 || id(g_ciclo_ativo) == 7;" }
+                then:
+                  - lambda: |- #cpp
+                      id(g_cal_cnt_s) = segundos;
+                      id(g_cal_wait_type) = 5;
+                  - script.execute: script_publicar_cal_ui_flags
+                  - while:
+                      condition: { lambda: "return id(g_ciclo_ativo) != 0 && id(g_cal_cnt_s) > 0 && !id(g_cal_cancelar_etapa_req);" }
+                      then:
+                        - text_sensor.template.publish:
+                            id: ultimo_alerta
+                            state: !lambda |-
+                              char buf[96];
+                              snprintf(buf, sizeof(buf), "%s ( %02ds )", msg_prefixo.c_str(), id(g_cal_cnt_s));
+                              return std::string(buf);
+                        - wait_until: { condition: { lambda: "return id(g_ciclo_ativo) == 0 || id(g_cal_cancelar_etapa_req);" }, timeout: 1s }
+                        - lambda: "id(g_cal_cnt_s) -= 1;"
+                  - lambda: |- #cpp
+                      id(g_cal_wait_type) = 0;
+                      if (id(g_ciclo_ativo) != 0 && !id(g_cal_cancelar_etapa_req)) id(ultimo_alerta).publish_state("—");
+                  - script.execute: script_publicar_cal_ui_flags
+                else:
+                  - wait_until:
+                      condition: { lambda: "return id(g_ciclo_ativo) == 0;" }
+                      timeout: !lambda "return (uint32_t)segundos * 1000UL;" 
 
   # 4A. FLUXO CARGA (enche até boia_nivel_alto = limite de software VtU; nunca depende do limite físico VtMax)
   - id: script_fluxo_carga
@@ -2317,34 +2372,12 @@ script:
                                   }
                               - text_sensor.template.publish: { id: subpasso_corrente, state: "Carga ( Torneira ): Fechando válvula..." }
                               - lambda: "id(g_vt_pos_ok) = false;"
-                              - if:
-                                  condition: { lambda: "return id(g_ciclo_ativo) >= 10 && id(g_ciclo_ativo) <= 14 && id(g_tv_torneira_s) == ${tv_torneira_s} && id(g_tv_torneira_s) > 0;" }
-                                  then:
-                                    - lambda: |- #cpp
-                                        id(g_cal_cnt_s) = id(g_tv_torneira_s);
-                                        id(g_cal_continuar_clicado) = false;
-                                        id(g_cal_wait_type) = 7;
-                                    - script.execute: script_publicar_cal_ui_flags
-                                    - while:
-                                        condition: { lambda: "return id(g_ciclo_ativo) >= 10 && id(g_ciclo_ativo) <= 14 && id(g_cal_cnt_s) > 0 && !id(g_cal_continuar_clicado);" }
-                                        then:
-                                          - text_sensor.template.publish:
-                                              id: ultimo_alerta
-                                              state: !lambda |-
-                                                char buf[64];
-                                                snprintf(buf, sizeof(buf), "Fechando Válvula Torneira ( %02ds )", id(g_cal_cnt_s));
-                                                return std::string(buf);
-                                          - wait_until: { condition: { lambda: "return id(g_ciclo_ativo) == 0 || id(g_cal_continuar_clicado);" }, timeout: 1s }
-                                          - lambda: "id(g_cal_cnt_s) -= 1;"
-                                    - lambda: |- #cpp
-                                        id(g_cal_wait_type) = 0;
-                                        id(g_cal_continuar_clicado) = false;
-                                        if (id(g_ciclo_ativo) != 0) id(ultimo_alerta).publish_state("—");
-                                    - script.execute: script_publicar_cal_ui_flags
-                                  else:
-                                    - wait_until:
-                                        condition: { lambda: "return id(g_ciclo_ativo) == 0;" }
-                                        timeout: !lambda "return (uint32_t)id(g_tv_torneira_s) * 1000UL;"
+                              - script.execute:
+                                  id: script_aguardar_valvula
+                                  segundos: !lambda "return id(g_tv_torneira_s);"
+                                  nao_calibrada: !lambda "return id(g_tv_torneira_s) == ${tv_torneira_s};"
+                                  msg_prefixo: "Fechando [Válvula Torneira]"
+                              - script.wait: script_aguardar_valvula
                               - lambda: "if (id(g_ciclo_ativo) != 0) id(g_vt_pos_ok) = true;"
           else:
             - script.execute: { id: script_prepara_valvulas, v_bomba: false, v_retorno: true, v_ar_alterar: true, v_ar: false, v_torneira: false }
@@ -2410,8 +2443,15 @@ script:
                   - text_sensor.template.publish: { id: subpasso_corrente, state: "Enxágue (Torneira)" }
                   - delay: !lambda "return duracao_ms + ((uint32_t)id(g_tv_torneira_s) * 1000UL);"
                   - switch.turn_off: rele_valvula_torneira
+                  - lambda: "id(g_vt_pos_ok) = false;"
                   - text_sensor.template.publish: { id: subpasso_corrente, state: "Enxágue (Torneira): Fechando válvula..." }
-                  - delay: !lambda "return (uint32_t)id(g_tv_torneira_s) * 1000UL;"
+                  - script.execute:
+                      id: script_aguardar_valvula
+                      segundos: !lambda "return id(g_tv_torneira_s);"
+                      nao_calibrada: !lambda "return id(g_tv_torneira_s) == ${tv_torneira_s};"
+                      msg_prefixo: "Fechando [Válvula Torneira]"
+                  - script.wait: script_aguardar_valvula
+                  - lambda: "if (id(g_ciclo_ativo) != 0) id(g_vt_pos_ok) = true;"
           else:
             - script.execute: { id: script_prepara_valvulas, v_bomba: false, v_retorno: false, v_ar_alterar: true, v_ar: false, v_torneira: false }
             - script.wait: script_prepara_valvulas
@@ -2750,8 +2790,15 @@ script:
       - text_sensor.template.publish: { id: ultimo_alerta, state: "—" }
       - text_sensor.template.publish: { id: passo_corrente, state: "3/4: Bomba, disp. e tanque" }
       - text_sensor.template.publish: { id: subpasso_corrente, state: "Comutando Válvula Retorno p/ Tanque..." }
+      - lambda: "id(g_vr_pos_ok) = false;"
       - switch.turn_on: rele_valvula_retorno
-      - delay: !lambda "return (uint32_t)id(g_tv_retorno_s) * 1000UL;"
+      - script.execute:
+          id: script_aguardar_valvula
+          segundos: !lambda "return id(g_tv_retorno_s);"
+          nao_calibrada: !lambda "return id(g_tv_retorno_s) == ${tv_retorno_s};"
+          msg_prefixo: "Comutando [Válvula Retorno]"
+      - script.wait: script_aguardar_valvula
+      - lambda: "if (id(g_ciclo_ativo) != 0) id(g_vr_pos_ok) = true;"
 
       - lambda: "id(g_rodada_idx) = 0;"
       - while:
@@ -2908,7 +2955,7 @@ script:
             - text_sensor.template.publish:
                 id: ultimo_alerta
                 state: !lambda |-
-                  char buf[80];
+                  char buf[96];
                   snprintf(buf, sizeof(buf), "%s %02ds", prefixo.c_str(), id(g_cal_cnt_s));
                   return std::string(buf);
             - wait_until: { condition: { lambda: "return id(g_ciclo_ativo) != ciclo_esp || id(g_cal_cancelar_etapa_req);" }, timeout: 1s }
@@ -2971,8 +3018,12 @@ script:
                         - if:
                             condition: { lambda: "return id(g_ciclo_ativo) == 6;" }
                             then:
-                              - text_sensor.template.publish: { id: ultimo_alerta, state: "Fechando Válvula Torneira..." }
-                              - wait_until: { condition: { lambda: "return id(g_ciclo_ativo) != 6 || id(g_cal_cancelar_etapa_req);" }, timeout: !lambda "return (uint32_t)id(g_tv_torneira_s) * 1000UL;" }
+                              - script.execute:
+                                  id: script_aguardar_valvula
+                                  segundos: !lambda "return id(g_tv_torneira_s);"
+                                  nao_calibrada: !lambda "return id(g_tv_torneira_s) == ${tv_torneira_s};"
+                                  msg_prefixo: "Fechando [Válvula Torneira]"
+                              - script.wait: script_aguardar_valvula
                               - lambda: "if (id(g_ciclo_ativo) == 6 && !id(g_cal_cancelar_etapa_req)) id(g_vt_pos_ok) = true;"
           else:
             # Sucção do Balde: Válvula AR DEVE ficar OFF (Torneira) para vedar entrada de ar pelo compressor desligado
@@ -3021,9 +3072,9 @@ script:
                                     - text_sensor.template.publish:
                                         id: ultimo_alerta
                                         state: !lambda |-
-                                          char buf[64];
+                                          char buf[80];
                                           if (id(g_ciclo_ativo) == 7) {
-                                            snprintf(buf, sizeof(buf), "TeB: enchendo mangueira → descarte ( %02ds )", id(g_cal_cnt_s));
+                                            snprintf(buf, sizeof(buf), "Expulsão Balde: enchendo mangueira → descarte ( %02ds )", id(g_cal_cnt_s));
                                           } else {
                                             snprintf(buf, sizeof(buf), "Enchendo linha Balde → descarte ( %02ds )", id(g_cal_cnt_s));
                                           }
@@ -3154,7 +3205,7 @@ script:
                 id: script_cal_contagem_aviso
                 segundos: 3
                 prefixo: !lambda |-
-                  const char* tags[4] = { "Prepare-se: [TvB] em", "Prepare-se: [TvR] em", "Prepare-se: [TvT] em", "Prepare-se: [TvA] em" };
+                  const char* tags[4] = { "Prepare-se: [Válvula Bomba] em", "Prepare-se: [Válvula Retorno] em", "Prepare-se: [Válvula Torneira] em", "Prepare-se: [Válvula Ar] em" };
                   return std::string(tags[(valv_idx >= 0 && valv_idx <= 3) ? valv_idx : 0]);
                 ciclo_esp: 7
             - script.wait: script_cal_contagem_aviso
@@ -3196,8 +3247,8 @@ script:
                   - text_sensor.template.publish:
                       id: ultimo_alerta
                       state: !lambda |-
-                        const char* tags[4] = { "TvB", "TvR", "TvT", "TvA" };
-                        char buf[64];
+                        const char* tags[4] = { "Válvula Bomba", "Válvula Retorno", "Válvula Torneira", "Válvula Ar" };
+                        char buf[80];
                         snprintf(buf, sizeof(buf), "Clique qdo [%s] parar ( %02ds )", tags[(valv_idx >= 0 && valv_idx <= 3) ? valv_idx : 0], id(g_cal_cnt_s));
                         return std::string(buf);
                   - wait_until: { condition: { lambda: "return id(g_ciclo_ativo) != 7 || id(g_cal_valv_clicado) || id(g_cal_reiniciar_req) || id(g_cal_cancelar_etapa_req);" }, timeout: 1s }
@@ -3238,13 +3289,17 @@ script:
                         id(g_va_pos_ok) = false;
                       }
                   - script.execute:
-                      id: script_cal_contagem_aviso
+                      id: script_aguardar_valvula
                       segundos: !lambda "return id(g_bomba_esv_rem_s);"
-                      prefixo: !lambda |-
-                        const char* tags[4] = { "Retornando [TvB]", "Retornando [TvR]", "Retornando [TvT]", "Retornando [TvA]" };
+                      nao_calibrada: !lambda |-
+                        if (valv_idx == 0) return id(g_tv_bomba_s) == ${tv_bomba_s};
+                        if (valv_idx == 1) return id(g_tv_retorno_s) == ${tv_retorno_s};
+                        if (valv_idx == 2) return id(g_tv_torneira_s) == ${tv_torneira_s};
+                        return id(g_tv_ar_s) == ${tv_ar_s};
+                      msg_prefixo: !lambda |-
+                        const char* tags[4] = { "Retornando [Válvula Bomba]", "Retornando [Válvula Retorno]", "Retornando [Válvula Torneira]", "Retornando [Válvula Ar]" };
                         return std::string(tags[(valv_idx >= 0 && valv_idx <= 3) ? valv_idx : 0]);
-                      ciclo_esp: 7
-                  - script.wait: script_cal_contagem_aviso
+                  - script.wait: script_aguardar_valvula
                   - lambda: |- #cpp
                       if (id(g_ciclo_ativo) == 7) {
                         if (valv_idx == 0) id(g_vb_pos_ok) = true;
@@ -3278,11 +3333,11 @@ script:
                       condition: { lambda: "return id(g_ciclo_ativo) == 7 && valv_idx == 2;" }
                       then:
                         - script.execute:
-                            id: script_cal_contagem_aviso
+                            id: script_aguardar_valvula
                             segundos: !lambda "return id(g_bomba_esv_rem_s);"
-                            prefixo: "Fechando [TvT]"
-                            ciclo_esp: 7
-                        - script.wait: script_cal_contagem_aviso
+                            nao_calibrada: !lambda "return id(g_cal_tvt_s) <= 0 && id(g_tv_torneira_s) == ${tv_torneira_s};"
+                            msg_prefixo: "Fechando [Válvula Torneira]"
+                        - script.wait: script_aguardar_valvula
                         - lambda: |- #cpp
                             if (id(g_ciclo_ativo) == 7) {
                               id(g_vt_pos_ok) = true;
@@ -3411,7 +3466,7 @@ script:
               ? "Passo 3/6: Vazão Livre — Torneira [ Zn ]"
               : "Passo 3/6: Vazão Livre — Bomba [ Zn ]";
       # --- PREPARAÇÃO: garante tanque vazio (pula se TeB acabou de esvaziar sem água no tanque) ---
-      - script.execute: { id: script_garantir_tanque_vazio, motivo: "Esvaziando tanque para medir Zn..." }
+      - script.execute: { id: script_garantir_tanque_vazio, motivo: "Esvaziando tanque para medir Vazão Livre..." }
       - script.wait: script_garantir_tanque_vazio
       - if:
           condition: { lambda: "return id(g_ciclo_ativo) != 7;" }
@@ -3420,15 +3475,15 @@ script:
           condition: { binary_sensor.is_off: boia_nivel_baixo }
           then:
             - script.execute: { id: script_encerrar_procedimento, msg: "EOL abortada: tanque não esvaziou", parar_seguro: true }
-            - text_sensor.template.publish: { id: ultimo_alerta, state: "Falha no esvaziamento p/ Zn" }
+            - text_sensor.template.publish: { id: ultimo_alerta, state: "Falha no esvaziamento para Vazão Livre" }
             - script.stop: script_eol_op_zn
       # --- EXECUÇÃO ---
       - text_sensor.template.publish:
           id: ultimo_alerta
           state: !lambda |-
             return id(eol_fonte_torneira).state
-              ? "Medindo Zn Torneira e Ta..."
-              : "Medindo Zn Bomba e Ta...";
+              ? "Medindo Vazão Livre (Torneira) e Temp. Ambiente..."
+              : "Medindo Vazão Livre (Bomba) e Temp. Ambiente...";
       - script.execute: { id: script_fluxo_carga, salvar_emp: false }
       - script.wait: script_fluxo_carga
       - if:
@@ -3744,7 +3799,7 @@ script:
             - lambda: 'id(g_cal_wait_type) = 0; id(g_cal_mist_clicado) = false; id(g_cal_reiniciar_req) = false; id(g_cal_cancelar_etapa_req) = false; id(ultimo_alerta).publish_state("—");'
             - script.execute: script_publicar_cal_ui_flags
 
-  # 6D6. EOL OPERAÇÃO: AQUECIMENTO (+2.0 °C) -> TAXA / TEMPO [ t ] (bit 9) E HISTERESE SW (bit 10)
+  # 6D6. EOL OPERAÇÃO: AQUECIMENTO (+2.0 °C) -> TAXA DE AQUECIMENTO (bit 9) E HISTERESE SW (bit 10)
   - id: script_eol_op_aquecimento
     mode: single
     then:
@@ -3762,7 +3817,7 @@ script:
           float t = id(temp_tanque).state;
           bool want_taxa = ((id(g_eol_sel_mask) & (1UL << 9)) != 0UL);
           if (isnan(t) || t >= (id(g_temp_max_sw_c) - 3.0f)) {
-            if (want_taxa) { id(g_cal_st_taxa) = 2; id(g_cal_st_aquec) = 2; }
+            if (want_taxa) { id(g_cal_st_taxa) = 2; }
             id(ultimo_alerta).publish_state("Temp. alta: Aquecimento cancelado");
             id(g_cal_aq_ok) = false;
           } else {
@@ -3793,7 +3848,7 @@ script:
                 bool want_taxa = ((id(g_eol_sel_mask) & (1UL << 9)) != 0UL);
                 if (isnan(t_desl) || d_temp < 1.8f || dt_s < 2.0f) {
                   id(g_cal_aq_ok) = false;
-                  if (want_taxa) { id(g_cal_st_taxa) = 2; id(g_cal_st_aquec) = 2; }
+                  if (want_taxa) { id(g_cal_st_taxa) = 2; }
                   id(ultimo_alerta).publish_state("Timeout no aquecimento");
                 } else {
                   id(g_cal_temp_ini) = t_desl;
@@ -3801,12 +3856,10 @@ script:
                     float taxa_real = dt_s / d_temp;
                     if (taxa_real < 1.0f || taxa_real > 200.0f) {
                       id(g_cal_st_taxa) = 2;
-                      id(g_cal_st_aquec) = 2;
                       id(ultimo_alerta).publish_state("Taxa fora de faixa: cancelada");
                     } else {
                       id(g_cal_taxa_aquec_s_c) = roundf(taxa_real * 10.0f) / 10.0f;
                       id(g_cal_st_taxa) = 1;
-                      id(g_cal_st_aquec) = 1;
                     }
                   }
                 }
@@ -3851,7 +3904,7 @@ script:
   - id: script_eol_op_descarga
     mode: single
     then:
-      - text_sensor.template.publish: { id: passo_corrente, state: "Passo 6/6: Descarga ( Td + pós-boia )" }
+      - text_sensor.template.publish: { id: passo_corrente, state: "Passo 6/6: Descarga ( Tempo de Descarga + Pós-Boia )" }
       - lambda: "id(g_cal_op_done) = false; id(g_cal_reiniciar_req) = false; id(g_cal_cancelar_etapa_req) = false;"
       - while:
           condition: { lambda: "return id(g_ciclo_ativo) == 7 && !id(g_cal_op_done) && !id(g_cal_cancelar_etapa_req);" }
@@ -3876,7 +3929,7 @@ script:
                 condition: { lambda: "return id(g_ciclo_ativo) != 7;" }
                 then: [ script.stop: script_eol_op_descarga ]
             # --- EXECUÇÃO FASE 1: drenagem até boia_nivel_baixo (Td) ---
-            - text_sensor.template.publish: { id: subpasso_corrente, state: "Descarga: Esvaziando até nível baixo (Td)..." }
+            - text_sensor.template.publish: { id: subpasso_corrente, state: "Descarga: Esvaziando até nível baixo..." }
             - lambda: "id(g_med_last_desc_s) = 0.0f; id(g_med_ts_ini) = millis(); id(g_tanque_esvaziado_sessao) = false;"
             - switch.turn_on: rele_bomba
             - wait_until: { condition: { lambda: "return id(g_ciclo_ativo) != 7 || id(boia_nivel_baixo).state;" }, timeout: !lambda "return id(g_timeout_descarga_ms);" }
@@ -3890,7 +3943,7 @@ script:
                 if (want_td) {
                   if (dt_s <= 2.0f || !id(boia_nivel_baixo).state) {
                     id(g_cal_st_td) = 2;
-                    id(ultimo_alerta).publish_state("Falha em Td: cancelado");
+                    id(ultimo_alerta).publish_state("Falha no Tempo de Descarga: cancelado");
                   } else {
                     id(g_cal_td_s) = dt_s;
                     id(g_cal_st_td) = 1;
@@ -4130,7 +4183,7 @@ script:
           condition: { lambda: "return id(g_ciclo_ativo) == 7 && !id(eol_fonte_torneira).state && ((id(g_eol_sel_mask) & (1UL << 8)) != 0UL);" }
           then: [ script.execute: script_eol_op_misturador_rampa, script.wait: script_eol_op_misturador_rampa ]
 
-      # Passo 5/6: Aquecimento — Taxa + Tempo [ t ] (bit 9) + Histerese SW (bit 10) (comuns: somente BALDE)
+      # Passo 5/6: Aquecimento — Taxa de Aquecimento (bit 9) + Histerese SW (bit 10) (comuns: somente BALDE)
       - if: { condition: { lambda: "return id(g_ciclo_ativo) != 7;" }, then: [ script.stop: script_eol_calibrar ] }
       - lambda: "id(g_eol_locked_mask) |= (1UL << 9); id(g_cal_aq_ok) = false;"
       - script.execute: script_publicar_cal_ui_flags
@@ -4393,7 +4446,7 @@ script:
             - text_sensor.template.publish: { id: ultimo_alerta, state: "Falha no esvaziamento p/ Carga 1" }
             - script.stop: script_cal_op_carga_serpentina
       # --- EXECUÇÃO: Carga 1 (T1) ---
-      - text_sensor.template.publish: { id: passo_corrente, state: "Passo 2/5: Carga 1 ( T1 )" }
+      - text_sensor.template.publish: { id: passo_corrente, state: "Passo 2/5: Carga 1 ( Serpentina + Tanque )" }
       - text_sensor.template.publish: { id: ultimo_alerta, state: "Enchendo serpentina e tanque (Carga 1)" }
       - script.execute: { id: script_fluxo_carga, salvar_emp: false }
       - script.wait: script_fluxo_carga
@@ -4439,15 +4492,15 @@ script:
                       state: !lambda |-
                         bool w_vs = id(g_cal_vs_habilitado) && ((id(g_cal_sel_mask) & (1UL << 1)) != 0UL);
                         return w_vs
-                          ? "Passo 4/5: Carga 2 ( Tc, Ze, Pa, Vs, Qa )"
-                          : "Passo 4/5: Carga 2 ( Tc, Ze e Pa )";
+                          ? "Passo 4/5: Carga 2 ( Carga, Vazão, Atrito, Volume, Ar )"
+                          : "Passo 4/5: Carga 2 ( Tempo de Carga, Vazão e Atrito )";
                   - text_sensor.template.publish:
                       id: ultimo_alerta
                       state: !lambda |-
                         bool w_vs = id(g_cal_vs_habilitado) && ((id(g_cal_sel_mask) & (1UL << 1)) != 0UL);
                         return w_vs
-                          ? "Medindo Tc, Ze, Pa, Vs e Qa"
-                          : "Medindo Tc, Ze e Pa";
+                          ? "Medindo Carga, Vazão, Atrito, Volume e Divisor Ar"
+                          : "Medindo Tempo de Carga, Vazão e Atrito";
                   - script.execute: { id: script_fluxo_carga, salvar_emp: false }
                   - script.wait: script_fluxo_carga
                   - if: { condition: { lambda: "return id(g_ciclo_ativo) != 6;" }, then: [ script.stop: script_cal_op_carga_serpentina ] }
@@ -4491,7 +4544,7 @@ script:
                               id(g_cal_st_vs) = 1;
                             } else {
                               id(g_cal_st_vs) = 2;
-                              id(ultimo_alerta).publish_state("Vs inconsistente: cancelado");
+                              id(ultimo_alerta).publish_state("Volume da Serpentina inconsistente: cancelado");
                             }
                           }
                           if (want_qa) {
@@ -4516,7 +4569,7 @@ script:
                       if (id(g_cal_sel_mask) & (1UL << 0)) { id(g_cal_st_tc) = 2; id(g_cal_st_ze) = 2; id(g_cal_st_pa) = 2; }
                       if (id(g_cal_vs_habilitado) && (id(g_cal_sel_mask) & (1UL << 1))) id(g_cal_st_vs) = 2;
                       if (id(g_cal_vs_habilitado) && (id(g_cal_sel_mask) & (1UL << 2)) && id(g_cal_st_div_qa) == 0) id(g_cal_st_div_qa) = 2;
-                      id(ultimo_alerta).publish_state("Tanque não esvaziou: Tc/Ze/Pa cancelados");
+                      id(ultimo_alerta).publish_state("Tanque não esvaziou: Carga/Vazão/Atrito cancelados");
             - script.execute: script_publicar_cal_ui_flags
           else:
             - lambda: |- #cpp
